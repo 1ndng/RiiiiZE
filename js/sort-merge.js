@@ -4,12 +4,14 @@
  *   這個檔案在 data.js 之後、app.js 之前載入
  *
  * 每一筆：{ id, app, account, images, text, status, ... }
- *   app：ig / x / photos / notes
+ *   app：ig / x / photos / notes / forum（論壇）/ kakao（KakaoTalk）
  *   status（遊戲裡的狀態）：
  *     ig      public = 貼文、private = 典藏、trash / draft = 不放進遊戲
  *     x       public = 貼文、trash / draft = 不放進遊戲
  *     photos  public = 圖庫、private = 已隱藏、trash = 最近刪除、draft = 不放進遊戲
  *     notes   public = 一般、private = 上鎖、trash / draft = 不放進遊戲
+ *     forum   public = 文章列表（position: "top" = 最上面，不寫 = 最下面）、trash / draft = 不放進遊戲
+ *     kakao   public = 放進聊天室（接在原本的訊息後面，照日期排）、trash / draft = 不放進遊戲
  * 只用遊戲原本就有的欄位，不改遊戲的畫面；SORT 裡的備註、收藏數、轉發數等只存在 SORT（遊戲有對應欄位的才會帶過去）
  * ========================================================= */
 (function () {
@@ -27,10 +29,49 @@
   }
 
   // SORT 清單是「新的在前面」；倒著放進去，遊戲裡的順序才會跟 SORT 一樣（最新的在最上面）
+  var chats = [];
   items.slice().reverse().forEach(function (it) {
     if (!it || it.status === 'draft') return;
+    if (it.app === 'kakao') { if (it.status === 'public') chats.push(it); return; }
     try { add(it); } catch (e) { if (window.console) console.warn('SORT：略過一筆', it.id, e); }
   });
+  // KakaoTalk：照日期（同一天照新增的順序）接在聊天室原本的訊息後面
+  chats.sort(function (a, b) {
+    var da = a.dateISO || '', db = b.dateISO || '';
+    return da === db ? (a.created || 0) - (b.created || 0) : (da < db ? -1 : 1);
+  }).forEach(function (it) {
+    try { addChat(it); } catch (e) { if (window.console) console.warn('SORT：略過一筆', it.id, e); }
+  });
+
+  function chatRoom(id) {
+    var K = D.kakao;
+    if (!K || !id) return null;
+    if (id === 'me') return K.me || null;
+    return (K.friends || []).concat(K.groups || []).filter(function (r) { return r.id === id; })[0] || null;
+  }
+  function addChat(it) {
+    var room = chatRoom(it.room);
+    if (!room) return;
+    var list = room.messages = room.messages || [];
+    var msgs = (it.messages || []).map(function (m) {
+      var k = m.kind || 'text', o = { from: m.from || 'me', time: m.time };
+      if (k === 'text') { if (!m.text) return null; o.text = m.text; }
+      else if (k === 'image') { if (!m.image) return null; o.image = m.image; }
+      else if (k === 'recalled') o.recalled = true;
+      else if (k === 'expired') o.expired = true;
+      else if (k === 'voice' || k === 'video') { o.call = k; o.duration = m.duration; }
+      if (m.read && o.from === 'me') o.read = true;
+      return clean(o);
+    }).filter(Boolean);
+    if (!msgs.length) return;
+    // 日期線：和聊天室最後一條日期線不同才加
+    if (it.date) {
+      var last = '';
+      list.forEach(function (m) { if (m.date) last = m.date; });
+      if (last !== it.date) list.push({ date: it.date });
+    }
+    msgs.forEach(function (m) { list.push(m); });
+  }
 
   function add(it) {
     var imgs = (it.images || []).filter(Boolean);
@@ -80,6 +121,17 @@
           from: it.from
         }));
       });
+    } else if (it.app === 'forum') {
+      if (it.status !== 'public' || !D.forum || !it.title) return;
+      D.forum.posts = D.forum.posts || [];
+      var fp = clean({
+        id: 'sort_' + it.id, title: it.title, author: it.account || '', content: it.text || '',
+        comments: (it.comments || []).filter(function (c) { return c && (c.text || c.image); }).map(function (c) {
+          return clean({ name: c.by, text: c.text, replyTo: c.replyTo, image: c.image });
+        }),
+        commentsDisabled: it.commentsDisabled ? true : undefined
+      });
+      if (it.position === 'top') D.forum.posts.unshift(fp); else D.forum.posts.push(fp);
     } else if (it.app === 'notes') {
       if ((it.status !== 'public' && it.status !== 'private') || !D.notes || !it.text) return;
       D.notes.notes = D.notes.notes || [];
