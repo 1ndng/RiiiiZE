@@ -745,7 +745,7 @@ window.SITE_DATA = {
       { image: "images/placeholder.jpg", from: "01-12", hidden: true, clue: "m1_2", date: "2032年3月2日", time: "上午 10:05" }
     ],
     albums: []                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
-    // 介面文字可以在 text: { … } 裡改（預設值寫在 js/apps/photos.js 的 T_DEFAULT）
+    // 介面文字可以在 text: { … } 裡改（預設值寫在 js/engine/photos.js 的 T_DEFAULT）
   },
 
   /* ---------- X ----------

@@ -1,0 +1,12 @@
+{
+  "_說明": "SORT 編輯器讀這個檔案來認識這個遊戲（格式說明在 SORT 的 README）",
+  "id": "riiiize",
+  "name": "RIIIIZE",
+  "pages": "https://1ndng.github.io/RiiiiZE/",
+  "apps": ["ig", "x", "photos", "notes", "kakao"],
+  "css": ["css/style.css", "css/apps.css", "css/photos.css", "css/x.css", "css/notes.css"],
+  "dataScripts": ["js/data.js", "js/story-load.js"],
+  "images": { "dir": "images/sort/", "prefix": "" },
+  "hasFrom": true,
+  "engine": { "dir": "js/engine/", "apps": ["notes", "photos"] }
+}

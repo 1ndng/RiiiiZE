@@ -24,12 +24,13 @@
 | `js/sort-data.js`、`js/sort-merge.js` | [SORT](https://1ndng.github.io/SORT/) 網頁整理的內容（`sort-data.js` 由 SORT 自動產生，不用手改）；`sort-merge.js` 把它併進遊戲資料（IG、X、相簿、備忘錄、KakaoTalk；不改畫面） |
 | `js/story-load.js` | 照 `RIIIZE_STORY_FILES` 載入 `js/story/` 的檔案 |
 | `js/app.js` | 主要程式：密碼鎖、首頁、Instagram、換頁、上滑回首頁、進度旗標 |
-| `js/apps/photos.js` | 相簿（iPhone「照片」風格：圖庫的年／月／所有照片、相簿列表、看照片、收藏、刪除／最近刪除、上鎖的已隱藏） |
+| `js/engine/photos.js` | 相簿（**手機引擎 PhoneKit 的複本，正本在 SORT 的 `engine/`，不要直接改**；iPhone「照片」風格：圖庫的年／月／所有照片、相簿列表、看照片、收藏、刪除／最近刪除、上鎖的已隱藏） |
 | `js/apps/kakao.js` | KakaoTalk（密碼畫面、聊天列表、聊天室、自動回覆、即時訊息） |
 | `js/apps/kakaocall.js` | KakaoTalk 語音通話（打給好友、來電、通話字幕＋選項、通話紀錄） |
 | `js/apps/x.js` | X（時間軸、貼文內頁＋回覆串、個人檔案的貼文／回覆／轉推／喜歡分頁、正在跟隨／跟隨者名單、編輯個人資料（名稱、簡介、不公開）、鎖帳、按讚／轉推／回覆／發文） |
 | `js/apps/settings.js` | 設定（遊戲進度、存檔與讀檔、結局圖鑑（主線結局在上、後日談分區）、劇情回想（沒看過的不顯示日期）、線索收集、名字／稱呼、語言、重新開始、開發者資訊（前作連結）） |
-| `js/apps/notes.js` | 備忘錄（列表、釘選、編輯、新增／刪除、上鎖的備忘錄） |
+| `js/engine-host.js` | 把手機引擎接到這個遊戲（資料、存檔、換頁、遊戲時間、線索） |
+| `js/engine/notes.js` | 備忘錄（**手機引擎 PhoneKit 的複本，正本在 SORT 的 `engine/`，不要直接改**；列表、釘選、編輯、新增／刪除、上鎖的備忘錄） |
 | `js/lang.js`、`js/vendor/opencc-t2cn.js` | 繁體／简体切換 |
 | `css/style.css` | 手機外框、首頁、密碼鎖、Instagram |
 | `css/apps.css` | KakaoTalk（含通話畫面） |

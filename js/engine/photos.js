@@ -4,10 +4,21 @@
  *   #/photos/album/相簿id     某個相簿（fav = 喜好項目、videos = 影片、hidden = 已隱藏、deleted = 最近刪除、all = 最近項目）
  *   #/photos/view/相簿id/編號 看照片（左右滑動換張）
  * 玩家按的「收藏」「刪除」存在瀏覽器（riiiize-photos），重新開始會清掉 */
-(function () {
+/* PhoneKit 手機引擎：相簿（iPhone 內建「照片」風格）
+ *   正本在 SORT 的 engine/；遊戲裡的 js/engine/ 是複本（在 SORT 按「更新引擎」才會換）
+ *   用法：PhoneKit.apps.photos(host) → { route }，host 由遊戲（或 SORT）提供，見 engine/README.md
+ *   #/photos                 圖庫（年／月／所有照片）
+ *   #/photos/albums          相簿列表
+ *   #/photos/album/相簿id     某個相簿（fav = 喜好項目、videos = 影片、hidden = 已隱藏、deleted = 最近刪除、all = 最近項目）
+ *   #/photos/view/相簿id/編號 看照片（左右滑動換張）
+ * 玩家按的「收藏」「刪除」存在瀏覽器（riiiize-photos），重新開始會清掉 */
+(function (root) {
   'use strict';
+  var PK = root.PhoneKit = root.PhoneKit || { apps: {} };
 
-  var KEY = 'riiiize-photos';
+  PK.apps.photos = function (host) {
+
+  var KEY = host.storeKey ? host.storeKey('photos') : 'riiiize-photos';
   var ICON = {
     back: '<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     heart: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-11A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8 2.9c0 6.1-8 11-8 11z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>',
@@ -26,7 +37,15 @@
     del: '<svg viewBox="0 0 32 22"><path d="M10 1.5h19a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H10L1.5 11z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M15.5 7l7 8M22.5 7l-7 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
   };
 
-  function S() { return window.SOSHO; }
+
+  /* ---- 跟遊戲（或 SORT）溝通：全部經過 host ---- */
+  function S() { return host; }
+  function GAME() { return host.game ? host.game() : null; }
+  function STORY() { return host.story ? host.story() : null; }
+  function MEDIA() { return host.media ? host.media() : []; }
+  function DOC() { return host.doc || document; }
+  function HASH() { return host.hash ? host.hash() : location.hash; }
+  function E() { return host.edit || null; }   // SORT 的編輯掛勾（遊戲裡沒有）
   function P() { return S().data.photos || { photos: [], albums: [] }; }
   function esc(s) { return S().esc(s); }
   var T_DEFAULT = {
@@ -59,7 +78,7 @@
   function isVideo(p) { return /\.(mp4|mov|webm)$/i.test(p.image || ''); }
   function poster(src) {
     var p = String(src || '').replace(/\.\w+$/, '') + '_poster.jpg';
-    return (window.SITE_MEDIA || []).indexOf(p) >= 0 ? p : '';
+    return MEDIA().indexOf(p) >= 0 ? p : '';
   }
   function isFav(i) { var st = state(); return i in st.fav ? !!st.fav[i] : !!list()[i].favorite; }
   // data.js 寫 deleted: true = 一開始就在「最近刪除」（剩幾天照 deletedDays，不寫 = 12 天）
@@ -67,7 +86,7 @@
   function isGone(i) { return !!state().gone[i]; }
   // 一般看得到的照片：沒刪除、沒隱藏
   // 照片什麼時候出現：from: "09-15"（那天起）或 if（條件）；js/game.js 的 GAME.unlocked
-  function unlocked(i) { return !window.GAME || window.GAME.unlocked(list()[i]); }
+  function unlocked(i) { return !GAME() || GAME().unlocked(list()[i]); }
   function visible(i) { return unlocked(i) && !isDeleted(i) && !isGone(i) && !list()[i].hidden; }
 
   // 日期「2026年1月1日」→ [年, 月, 日]
@@ -91,12 +110,12 @@
 
   function thumb(i, ctx, extra) {
     var p = list()[i], v = isVideo(p);
-    return '<a class="pt-cell" href="#/photos/view/' + ctx + '/' + i + '">' +
+    return '<a class="pt-cell' + (E() && p._sort ? E().cls(p) : '') + '" href="#/photos/view/' + ctx + '/' + i + '">' +
       (v ? '<video src="' + esc(p.image) + '"' + (poster(p.image) ? ' poster="' + esc(poster(p.image)) + '"' : '') + ' muted playsinline preload="metadata"></video>'
          : '<img src="' + esc(p.image) + '" alt="" loading="lazy">') +
       (v ? '<span class="pt-dur">' + esc(p.duration || '') + '</span>' : '') +
       (isFav(i) && ctx !== 'deleted' ? '<span class="pt-fav">' + ICON.heartFill + '</span>' : '') +
-      (extra || '') +
+      (extra || '') + (E() && p._sort ? E().badge(p) : '') +
     '</a>';
   }
   function countLine(items) {
@@ -261,7 +280,7 @@
     var p = list()[view.items[view.pos]];
     if (!p || !p.image) return;
     var name = p.image.split('/').pop().split('?')[0];
-    function download() { var a = document.createElement('a'); a.href = p.image; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+    function download() { var a = DOC().createElement('a'); a.href = p.image; a.download = name; DOC().body.appendChild(a); a.click(); a.remove(); }
     if (!window.fetch || !navigator.canShare || !window.File) { download(); return; }
     fetch(p.image).then(function (r) { return r.blob(); }).then(function (b) {
       var f = new File([b], name, { type: b.type || 'image/jpeg' });
@@ -324,20 +343,20 @@
   function paintViewer() {
     if (!view) return;
     var p = list()[view.items[view.pos]];
-    if (p.clue) if (window.STORY && window.STORY.clue) window.STORY.clue(p.clue);   // 覺醒線索（clue）
+    if (p.clue) if (STORY() && STORY().clue) STORY().clue(p.clue);   // 覺醒線索（clue）
     S().$('#pt-vdate').textContent = dateText(p);
     S().$('#pt-vtime').textContent = p.time || '';
     var fb = S().$('#pt-favbtn');
     if (fb) { var on = isFav(view.items[view.pos]); fb.innerHTML = on ? ICON.heartFill : ICON.heart; fb.classList.toggle('on', on); }
   }
   function sheet(html) {
-    var w = document.createElement('div');
+    var w = DOC().createElement('div');
     w.className = 'pt-sheet-wrap';
     w.innerHTML = '<div class="pt-sheet-bg" data-sheet-close></div><div class="pt-sheet">' + html + '</div>';
     S().$('#pt-viewer').appendChild(w);
     void w.offsetWidth; w.classList.add('show');
   }
-  function closeSheet() { var w = document.querySelector('.pt-sheet-wrap'); if (w) w.remove(); }
+  function closeSheet() { var w = DOC().querySelector('.pt-sheet-wrap'); if (w) w.remove(); }
   // 刪除／復原後：留在檢視畫面看下一張；這個相簿沒照片了就回到相簿
   function afterChange() {
     var a = albumOf(view.ctx), next = a.items[Math.min(view.pos, a.items.length - 1)];
@@ -349,7 +368,7 @@
   // 換網址但不重畫畫面（檢視照片時滑動換張、刪除後換下一張）
   var skipRoute = false;
   function quietHash(h) {
-    if (location.hash === h) return;
+    if (HASH() === h) return;
     skipRoute = true;
     S().replaceHash(h);
   }
@@ -364,10 +383,12 @@
     else renderLibrary();
   }
   // 離開相簿 App →「已隱藏」重新上鎖
-  window.addEventListener('hashchange', function () { if (location.hash.indexOf('#/photos') !== 0) hiddenOpen = false; });
+  host.onHash(function () { if (HASH().indexOf('#/photos') !== 0) hiddenOpen = false; });
 
-  document.addEventListener('click', function (e) {
-    var app = document.getElementById('app-photos');
+  var API = { current: function () { return view ? { i: view.items[view.pos], p: list()[view.items[view.pos]], ctx: view.ctx } : null; } };
+
+  DOC().addEventListener('click', function (e) {
+    var app = DOC().getElementById('app-photos');
     if (!app || !app.contains(e.target)) return;
     var el;
     if ((el = e.target.closest('[data-pback]'))) { e.preventDefault(); S().goBack(el.getAttribute('href')); return; }
@@ -377,6 +398,9 @@
     if (e.target.closest('[data-sheet-close]')) { closeSheet(); return; }
     if (view) {
       var i = view.items[view.pos], st = state(), t = T();
+      // SORT：收藏、資訊、刪除交給 SORT（SORT 的照片 = 修改；遊戲原本的照片 = 只能看）
+      var act = E() && e.target.closest('[data-fav], [data-info], [data-delete], [data-recover], [data-forever], .pt-vtitle');
+      if (act && E().photoAction(act.className === 'pt-vtitle' || act.classList.contains('pt-vtitle') ? 'title' : Object.keys(act.dataset)[0], list()[i], i) !== false) return;
       if (e.target.closest('[data-fav]')) { st.fav[i] = isFav(i) ? 0 : 1; save(st); paintViewer(); return; }
       if (e.target.closest('[data-info]')) {
         var p = list()[i];
@@ -415,5 +439,6 @@
     if (e.target.closest('[data-save]')) savePhoto();
   });
 
-  (window.SOSHO_APPS = window.SOSHO_APPS || {}).photos = route;
-})();
+  return { route: route, api: API };
+  };
+})(window);
