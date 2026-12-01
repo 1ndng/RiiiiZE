@@ -21,6 +21,7 @@
 | `js/ending.js` | 結局：結局劇情＋後日談＋結局畫面、繼續／重新開始、結局圖鑑 |
 | `js/data.js` | 設定和手機內容：成員、首頁、IG 帳號／貼文／限動、相簿、備忘錄、電話劇本、Kakao 好友與群組、覺醒線索、日程、結局（每段都有中文註解） |
 | `js/story/` | **劇情都在這裡**，每個月一個檔案：`2025-09.js`～`2026-08.js`（那個月的主線排程、劇情、節日、生日、每晚聊天、X 貼文）；`schedule.js` 日程固定劇情和隨機劇情、`weekend.js` 星期日、`gift.js`／`gift-month.js`／`gift-by-month.js` 14 日送禮、`side-extra.js` 支線補充（星期日季節版、日程第 40 次、萬聖節、어버이날）、`awake.js` 覺醒線索的反應、`ending.js` 8/31 最後的選擇和三個結局、`common.js` 其他。寫法和 data.js 一樣；要新增檔案就加進 data.js 最下面的 `RIIIZE_STORY_FILES` |
+| `js/sort-data.js`、`js/sort-merge.js` | [SORT](https://1ndng.github.io/SORT/) 網頁整理的內容（`sort-data.js` 由 SORT 自動產生，不用手改）；`sort-merge.js` 把它併進遊戲資料（IG、X、相簿、備忘錄；不改畫面） |
 | `js/story-load.js` | 照 `RIIIZE_STORY_FILES` 載入 `js/story/` 的檔案 |
 | `js/app.js` | 主要程式：密碼鎖、首頁、Instagram、換頁、上滑回首頁、進度旗標 |
 | `js/apps/photos.js` | 相簿（iPhone「照片」風格：圖庫的年／月／所有照片、相簿列表、看照片、收藏、刪除／最近刪除、上鎖的已隱藏） |
