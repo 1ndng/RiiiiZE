@@ -593,33 +593,5 @@ RIIIZE_ADD({
   ],
 
   // X 貼文（data.js 的 x.tweets）
-  tweets: [
-    // likedBy = 按讚的成員（目前畫面只顯示數字 likes）；replies 的 replyTo = 回覆誰（沒寫 = 回覆發文的人）
-    // x0913：9/14 起才看得到（X 只有星期日晚上能看；試玩版玩到 9/28 晚上）
-    // x0901：元彬 9/1 晚上發的（if：第一天結束後才看得到；開場探索是 9/1 早上，看不到）
-    { id: "x0901", by: "bin032", from: "09-01", if: { any: [{ day: ">=2" }, { phase: "night" }] }, date: "下午 10:30 · 2025/9/1", time: "9月1日", text: "這學期加油⭐️🙏🏻", likes: 5, likedBy: ["shotaroo0", "seokkkk", "sungchan913", "252525252_", "antonnie"] },
-    { id: "x0902", by: "shotaroo0", from: "09-02", date: "下午 9:41 · 2025/9/2", time: "9月2日", text: "韓文太難了 ㅎㅎ", likes: 2, likedBy: ["252525252_", "seokkkk"], replies: [
-      { by: "bin032", time: "9月2日", text: "哥在假裝謙虛嗎" },
-      { by: "shotaroo0", replyTo: "bin032", time: "9月2日", text: "嗯~要教你韓語嗎？" },
-      { by: "bin032", replyTo: "shotaroo0", time: "9月2日", text: "要教你日語嗎？" }
-    ] },
-    { id: "x0903", by: "seokkkk", from: "09-03", date: "下午 10:12 · 2025/9/3", time: "9月3日", text: "下班。", likes: 1, likedBy: ["antonnie"], replies: [
-      { by: "sungchan913", time: "9月3日", text: "你又沒領薪水" },
-      { by: "252525252_", time: "9月3日", text: "吃飯嗎" },
-      { by: "seokkkk", replyTo: "252525252_", time: "9月3日", text: "ok" }
-    ] },
-    { id: "x0904", by: "antonnie", from: "09-04", date: "下午 11:03 · 2025/9/4", time: "9月4日", text: "燦榮一定做得到！", likes: 1, likedBy: ["seokkkk"], replies: [
-      { by: "252525252_", time: "9月4日", text: "？" },
-      { by: "sungchan913", time: "9月4日", text: "不愧是我們Anton" }
-    ] },
-    { id: "x0905", by: "252525252_", from: "09-05", date: "下午 8:20 · 2025/9/5", time: "9月5日", text: "能跟taro哥和元彬哥社練完全程的我好厲害啊？", likes: 1, likedBy: ["sungchan913"], replies: [
-      { by: "shotaroo0", time: "9月5日", text: "ㅋㅋㅋ" },
-      { by: "bin032", time: "9月5日", text: "明天繼續~" },
-      { by: "antonnie", time: "9月5日", text: "I know ;)" }
-    ] },
-    { id: "x0906", by: "sungchan913", from: "09-06", date: "下午 7:55 · 2025/9/6", time: "9月6日", text: "明天KTV誰都別想跟我搶麥！", likes: 2, likedBy: ["252525252_", "antonnie"], replies: [
-      { by: "seokkkk", time: "9月6日", text: "如此霸道。" }
-    ] },
-    { id: "x0913", if: { day: ">=14" }, by: "sungchan913", from: "09-13", date: "下午 11:48 · 2025/9/13", time: "9月13日", text: "謝謝今天給我祝福的你們！\n另外我最想收到的生日禮物是錢", likes: 3, likedBy: ["shotaroo0", "252525252_", "antonnie"] }
-  ]
+  tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
 });

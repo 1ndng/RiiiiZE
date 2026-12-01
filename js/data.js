@@ -616,9 +616,7 @@ window.SITE_DATA = {
     shareProfileLabel: "分享個人檔案",
     highlights: [],
     // 例：{ images: [PH], caption: "內文", time: "1月2日", comments: [{ user: "帳號", text: "留言", time: "1天" }] }
-    posts: [
-      { images: ["images/ig/shotaro_20250716_1.jpg", "images/ig/shotaro_20250716_2.jpg"], caption: "", time: "7月16日" }   // 第一篇（2025/7/16）
-    ],
+    posts: [],   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
     reposts: [],
 
     // IG 互動時出現的文字（{user} 會自動換成帳號）
@@ -685,36 +683,22 @@ window.SITE_DATA = {
         bio: [],
         story: [],
         highlights: [],
-        posts: [],
+        posts: [],   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
         reposts: []
       }
     ],
     // 其他成員的帳號：只能從名單、搜尋點進去看，不能切換成他們的帳號
     searchOnlyAccounts: [
       { username: "seokkkk",     cast: "m2", name: "BLACK SHADOW", private: true, following: others(IG_ALL, "seokkkk"),     bio: [ { text: "☃️", from: "11-01", clue: "m2_1" } ],   // 覺醒線索 m2_1：11 月起簡介多了雪人 highlights: [], reposts: [],
-        posts: [
-          { images: ["images/ig/eunseok_20250709_1.jpg", "images/ig/eunseok_20250709_2.jpg", "images/ig/eunseok_20250709_3.jpg", "images/ig/eunseok_20250709_4.jpg"], caption: "", time: "7月9日" }   // 第一篇（2025/7/9）
-        ] },
+        posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
       { username: "sungchan913", cast: "m3", name: "🦌", private: true, following: others(IG_ALL, "sungchan913"), bio: [], highlights: [], reposts: [],
-        posts: [
-          { images: ["images/ig/sungchan_20250503_1.jpg", "images/ig/sungchan_20250503_2.jpg"], caption: "", time: "5月3日" }   // 第一篇（2025/5/3）
-        ] },
+        posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
       { username: "bin032",      cast: "m4", name: "원빈", private: true, following: others(IG_ALL, "bin032"),      bio: [], highlights: [], reposts: [],
-        posts: [
-          // 覺醒線索 m4_1：11/12 的新貼文（兩張）
-          { images: ["images/ig/wonbin_20251112_1.jpg", "images/ig/wonbin_20251112_2.jpg"], caption: "天氣變冷了", time: "11月12日", from: "11-12", clue: "m4_1" },
-          { images: ["images/ig/wonbin_20250603_1.jpg", "images/ig/wonbin_20250603_2.jpg", "images/ig/wonbin_20250603_3.jpg", "images/ig/wonbin_20250603_4.jpg", "images/ig/wonbin_20250603_5.jpg"], caption: "", time: "6月3日" }   // 第一篇（2025/6/3）
-        ] },
+        posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
       { username: "252525252_",  cast: "m5", name: "이소희", private: true, following: others(IG_ALL, "252525252_"),  bio: [], highlights: [], reposts: [],
-        posts: [
-          // 覺醒線索 m5_3（炤熙③）：5/28 的新貼文（圖片待換：先用 1/21 那篇的照片）
-          { images: ["images/ig/sohee_20250121_2.jpg"], caption: "只給想給的人看。", time: "5月28日", from: "05-28", clue: "m5_3" },
-          { images: ["images/ig/sohee_20250121_1.jpg", "images/ig/sohee_20250121_2.jpg", "images/ig/sohee_20250121_3.jpg"], caption: "", time: "1月21日" }   // 第一篇（2025/1/21）
-        ] },
+        posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
       { username: "antonnie",    cast: "m6", name: "Anton", private: true, following: others(IG_ALL, "antonnie"),    bio: [], highlights: [], reposts: [],
-        posts: [
-          { images: ["images/ig/chanyoung_20250811_1.jpg", "images/ig/chanyoung_20250811_2.jpg", "images/ig/chanyoung_20250811_3.jpg", "images/ig/chanyoung_20250811_4.jpg"], caption: "", time: "8月11日" }   // 第一篇（2025/8/11）
-        ] }
+        posts: [] }   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
     ]
   },
 
@@ -730,20 +714,7 @@ window.SITE_DATA = {
   photos: {
     hiddenPasscode: "0000",
     hiddenAlwaysWrong: true,       // 目前「已隱藏」不管輸入什麼密碼都算錯（之後要開放時改成 false）
-    photos: [                      // 例：{ image: PH, date: "2025年8月20日", time: "下午 6:40", place: "地點" }
-      // 開學週的照片（9/7 晚上第一次自由用手機時看得到）；caption = 照片資訊（ⓘ）裡「加入說明」的地方顯示的一句話
-      { image: "images/photos/0901_wonbin.jpg", from: "09-02", date: "2025年9月1日", time: "下午 12:31", caption: "開學第一天跟元彬吃飯！" },
-      { image: "images/photos/0902_club.jpg", from: "09-02", date: "2025年9月2日", time: "下午 5:18", caption: "這兩個人萌萌地在幹嘛？話說會辦好亂⋯⋯" },
-      { image: "images/photos/0903_chanyoung.jpg", from: "09-03", date: "2025年9月3日", time: "下午 4:26", caption: "完全抵擋不了的狗狗視線⋯⋯" },
-      { image: "images/photos/0903_eunseok.jpg", from: "09-03", date: "2025年9月3日", time: "下午 7:42", caption: "下班後逛了一下，收集少見的感性宋恩奭。" },
-      { image: "images/photos/0904_sungchan.jpg", from: "09-04", date: "2025年9月4日", time: "下午 9:47", caption: "好愛拿我手機自拍啊鄭成燦==" },
-      { image: "images/photos/0905_dance1.jpg", from: "09-05", date: "2025年9月5日", time: "下午 8:03", caption: "練完舞後總是很亢奮呢ㅋㅋㅋ" },
-      { image: "images/photos/0905_dance2.jpg", from: "09-05", date: "2025年9月5日", time: "下午 8:11", caption: "ㅋㅋㅋ捕捉到了" },
-      // 覺醒線索 m5_1（炤熙）：10 月起出現在「最近刪除」。炤熙站在高高的牆上張開雙手，背後是空著的觀眾席和一串燈泡（從下往上拍）
-      { image: "images/photos/sohee_deleted.jpg", from: "10-01", deleted: true, deletedDays: 3, clue: "m5_1", date: "2025年10月4日", time: "下午 9:12" },
-      // 覺醒線索 m1_2（將太郎②）：1/12 起，「已隱藏」裡一張白色房間（復健室）的照片（圖片待換）
-      { image: "images/placeholder.jpg", from: "01-12", hidden: true, clue: "m1_2", date: "2032年3月2日", time: "上午 10:05" }
-    ],
+    photos: [],   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
     albums: []                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
     // 介面文字可以在 text: { … } 裡改（預設值寫在 js/engine/photos.js 的 T_DEFAULT）
   },
@@ -779,8 +750,7 @@ window.SITE_DATA = {
     ],
     // 例：{ id: "t1", by: "shotaroo0", text: "內容", time: "1小時", date: "下午 12:32 · 2025/9/1" }；from = 那天起才出現
     // X 貼文：在 js/story/ 每個月的檔案裡
-    tweets: [
-    ]
+    tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
     // 介面文字可以在 text: { … } 裡改（預設值寫在 js/apps/x.js 的 T_DEFAULT）
   },
 
@@ -793,17 +763,7 @@ window.SITE_DATA = {
    */
   notes: {
     passcode: "0000",
-    notes: [                       // 例：{ id: "n1", text: "標題\n內容", date: "2025年9月1日", time: "下午 3:20", pinned: true }
-      // 覺醒線索 m1_1（將太郎）：10 月起出現在置頂，玩家沒印象寫過
-      { id: "n_council", from: "10-01", pinned: true, clue: "m1_1", date: "2025年9月23日", time: "下午 5:47",
-        text: "學生會：交接\n・總務帳本 → 元彬\n・器材清單 → 恩奭\n・活動企劃書 → 成燦\n・海報檔案 → 燦榮\n・會議紀錄 → 炤熙\n・學生會 IG → 我\n・校慶企劃書 10/15 前交" },
-      // 覺醒線索 m5_2（炤熙②）：1 月起，上鎖的備忘錄（密碼同 notes.passcode）
-      { id: "n_proposal", from: "01-05", locked: true, lockedTitle: "（已鎖定）", clue: "m5_2", date: "2032年3月18日", time: "上午 2:14",
-        text: "提案 v12（最終）\n做了三個月。\n發表的時候，上面寫的是組長的名字。\n……反正每次都這樣。" },
-      // 覺醒線索 m3_3（成燦③）：6 月起，一般備忘錄
-      { id: "n_dinner", from: "06-01", clue: "m3_3", date: "2032年6月3日", time: "下午 7:30",
-        text: "每週晚餐\n・星期三 湯飯（燦榮）\n・星期三 湯飯（燦榮）\n・星期三 湯飯（燦榮）" }
-    ]
+    notes: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
   },
 
   /* ---------- KakaoTalk ---------- */

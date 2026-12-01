@@ -142,7 +142,5 @@ RIIIZE_ADD({
   ],
 
   // X 貼文（data.js 的 x.tweets）
-  tweets: [
-    { id: "x0605", by: "bin032", from: "06-05", date: "下午 9:05 · 2026/6/5", time: "6月5日", text: "說得出來。", clue: "m4_3" }
-  ]
+  tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
 });

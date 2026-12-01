@@ -204,6 +204,5 @@ RIIIZE_ADD({
   ],
 
   // X 貼文（data.js 的 x.tweets）
-  tweets: [
-  ]
+  tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
 });
