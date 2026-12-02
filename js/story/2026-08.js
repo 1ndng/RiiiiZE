@@ -69,14 +69,6 @@ RIIIZE_ADD({
 
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
-    { date: "08-12", room: "f2", steps: [
-      { text: "今天的話" },
-      { text: "不要放在心上" },
-      { choices: [
-        { text: "已經放了。但是沒關係", reply: ["……", "那就一起放著"] },
-        { text: "冰棒很好吃，謝謝", reply: ["下次換你請", "……九月也要"] }
-      ] }
-    ] },
   ],
 
   // X 貼文（data.js 的 x.tweets）
