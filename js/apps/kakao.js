@@ -304,7 +304,7 @@
       var text = form.m.value.trim();
       if (!text) return;
       var chosen = picked, set = activeChoices(f);
-      var mine = { from: 'me', text: text, time: nowTime() };
+      var mine = { from: 'me', text: text, time: (chosen && chosen.o.time) || nowTime() };   // 選項寫了 time = 用那個時間
       if (chosen && chosen.o.image) mine.image = chosen.o.image;   // 選項可以附一張照片（強制傳送照片）
       push(f.id, mine);
       form.m.value = '';
@@ -424,7 +424,7 @@
       setTimeout(function () {
         // 回覆可以寫字串，或 { from: "好友id", text: "..." }（群組用來指定誰回）
         var from = f.group ? ((line && line.from) || (f.members[0] || {}).id) : 'them';
-        var msg = { from: from, time: nowTime() };
+        var msg = { from: from, time: (line && typeof line === 'object' && line.time) || nowTime() };
         if (line && typeof line === 'object') { if (line.image) msg.image = line.image; if (line.clue) msg.clue = line.clue; msg.text = line.text; } else msg.text = line;
         push(f.id, msg);
         if (line && typeof line === 'object' && line.flag) S().setFlag(line.flag);   // 這句回覆傳來時記錄旗標
@@ -509,7 +509,7 @@
       if (sent || dc !== mine) return; sent = true;
       if (dc.pending === pend) dc.pending = null;
       typing[dc.room] = false;
-      var msg = { from: from, time: nowTime() };
+      var msg = { from: from, time: s.time || nowTime() };   // 步驟寫了 time（例如 "下午 9:30"）= 用那個時間
       if (s.text != null) msg.text = s.text;
       if (s.image) msg.image = s.image;
       if (s.clue) msg.clue = s.clue;
