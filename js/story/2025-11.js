@@ -256,49 +256,7 @@ RIIIZE_ADD({
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
     // ↓ 11 月主線的晚上（Claude 草稿）
-    { date: "11-03", room: "g_council", steps: [
-      { from: "f3", text: "校慶倒數 12 天！！！" },
-      { from: "f6", text: "主視覺我今天開始畫！" },
-      { from: "f5", text: "燦榮，草稿明天給我看" },
-      { from: "f1", text: "會議紀錄……誰寫的TT" },
-      { choices: [
-        { text: "我寫的，會長請看", reply: [{ from: "f1", text: "{name}好可靠🥺" }, { from: "f2", text: "字很漂亮。" }] },
-        { text: "會長自己寫的，大家給他掌聲", reply: [{ from: "f1", text: "我寫了三個小時TT" }, { from: "f3", text: "👏👏👏👏👏" }] }
-      ] }
-    ] },
-    { date: "11-15", room: "g_council", steps: [
-      { from: "f3", text: "校慶結束！！！我們辦到了！！！" },
-      { from: "f3", text: "今年不一樣吧！！！" },
-      { from: "f6", text: "手電筒好漂亮……" },
-      { from: "f2", text: "攤位收入：比去年多。" },
-      { from: "f4", text: "預算沒有超支" },
-      { from: "f3", text: "元彬難得誇獎！！！" },
-      { from: "f4", text: "我、我沒有誇" },
-      { choices: [
-        { text: "大家都辛苦了！今年最棒！", reply: [{ from: "f1", text: "😭😭😭" }, { from: "f6", text: "最棒！" }] },
-        { text: "炤熙，那個海報……", reply: [{ from: "f5", text: "{name}，不用說了" }, { from: "f5", text: "你知道就好" }] }
-      ] }
-    ] },
-    { date: "11-17", room: "f5", steps: [
-      { text: "{name}" },
-      { text: "紙箱獎盃我放在書桌上了" },
-      { text: "醜得很可愛" },
-      { choices: [
-        { text: "那是成燦剪的，他會很高興", reply: ["不要跟他說", "他會再剪十個"] },
-        { text: "你值得一個真的獎盃", reply: ["……", "那等我以後拿到真的，第一個給{name}看"] }
-      ] }
-    ] },
-    { date: "11-25", room: "f1", steps: [
-      { text: "{name}~" },
-      { text: "今天是我人生最棒的生日TT" },
-      { text: "護膝我會一直戴著的" },
-      { text: "雖然我的膝蓋明明沒事ㅎㅎ" },
-      { choices: [
-        { text: "生日快樂，將太郎", reply: ["謝謝🥺", "明年也要一起過喔", "約好了"] },
-        { text: "那就戴著跳舞，跳一輩子", reply: ["一輩子……", "嗯！", "一輩子都跟大家跳"] }
-      ] }
-    ] }
-  ],
+],
 
   // X 貼文（data.js 的 x.tweets）
   tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
