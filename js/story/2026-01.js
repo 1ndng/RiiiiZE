@@ -134,36 +134,7 @@ RIIIZE_ADD({
 
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
-    { date: "01-06", room: "g_council", steps: [
-      { from: "f3", text: "（照片：七個人在巴士上睡成一團）" },
-      { from: "f3", text: "誰拍的！！！" },
-      { from: "f5", text: "{name}拍的" },
-      { from: "f6", text: "我的嘴巴是開著的TT" },
-      { from: "f4", text: "刪、刪掉" },
-      { choices: [
-        { text: "不刪，這張是傳家寶", reply: [{ from: "f1", text: "傳家寶ㅋㅋㅋ" }, { from: "f2", text: "我存了。" }] },
-        { text: "燦榮張嘴的樣子很可愛", reply: [{ from: "f6", text: "……真、真的嗎" }, { from: "f4", text: "……嗯" }] }
-      ] }
-    ] },
-    { date: "01-16", room: "f3", steps: [
-      { text: "{name}" },
-      { text: "今天對不起TT" },
-      { text: "讓大家擔心了" },
-      { choices: [
-        { text: "不用道歉，你唱不出來的時候，我們唱給你聽", reply: ["……嗯", "你們唱得好難聽", "ㅋㅋㅋ可是我好開心"] },
-        { text: "那個地鐵的畫面，你還記得嗎？", reply: ["……有一點", "但我不想記得", "我想記得今天的"] }
-      ] },
-      { text: "晚安！！！明天我又是活力成燦了！！！" }
-    ] },
-    { date: "01-21", room: "f5", steps: [
-      { text: "{name}" },
-      { text: "昨天晚上你是不是醒著" },
-      { choices: [
-        { text: "沒有，我睡得很熟", reply: ["……", "騙人", "你的睫毛在動"] },
-        { text: "……嗯。對不起", reply: ["不用對不起", "{name}聽到就算了", "……不要跟別人說"] }
-      ] }
-    ] }
-  ],
+],
 
   // X 貼文（data.js 的 x.tweets）
   tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
