@@ -127,17 +127,6 @@ RIIIZE_ADD({
         { text: "超帥的", reply: ["……", "說完之後腿有點軟", "但是說得出來"] },
         { text: "以後也要繼續說", reply: ["嗯", "不想做的就說不", "想幫的還是會幫"] }
       ] }
-    ] },
-    { date: "06-20", room: "g_council", steps: [
-      { from: "f1", text: "今天謝謝大家😭😭😭" },
-      { from: "f3", text: "我還在哭TT" },
-      { from: "f2", text: "我也是。" },
-      { from: "f5", text: "會長的名牌我會好好保管" },
-      { from: "f6", text: "大聲公放在我的書桌上了……" },
-      { choices: [
-        { text: "畢業了也要常常回來", reply: [{ from: "f3", text: "每天都回來！！！" }, { from: "f4", text: "不要每天" }] },
-        { text: "我會記住的，全部", reply: [{ from: "f1", text: "公關長最可靠了" }, { from: "f2", text: "……謝謝。" }] }
-      ] }
     ] }
   ],
 
