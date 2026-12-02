@@ -288,36 +288,7 @@ RIIIZE_ADD({
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
     // ↓ 12～1 月主線的晚上（Claude 草稿）
-    { date: "12-05", room: "f2", steps: [
-      { text: "{name}" },
-      { text: "今天的雪球" },
-      { text: "我放在冰箱冷凍庫了" },
-      { choices: [
-        { text: "放冰箱幹嘛ㅋㅋㅋ", reply: ["不想讓它融化", "……這是冷笑話嗎", "不是。是真的"] },
-        { text: "那明年拿出來，一起再堆一個", reply: ["……嗯", "明年"] }
-      ] }
-    ] },
-    { date: "12-10", room: "f1", steps: [
-      { text: "{name}，今天謝謝你TT" },
-      { text: "我後來又睡著了，這次沒有做夢" },
-      { text: "（貼圖：一隻小狗抱著枕頭）" },
-      { choices: [
-        { text: "太好了，以後累了就靠著我睡", reply: ["真的嗎！", "那我每天都要累一下ㅎㅎ"] },
-        { text: "考試加油，會長", reply: ["嗯！", "會長會加油的！"] }
-      ] }
-    ] },
-    { date: "12-19", room: "g_council", steps: [
-      { from: "f3", text: "期末考結束！！！聖誕派對倒數 5 天！！！" },
-      { from: "f6", text: "我會把辦公室佈置得超漂亮✨" },
-      { from: "f5", text: "交換禮物不准超過預算" },
-      { from: "f4", text: "一萬元" },
-      { from: "f2", text: "我抽到的人，你等著。" },
-      { choices: [
-        { text: "恩奭你不要劇透！", reply: [{ from: "f2", text: "我什麼都沒說。" }, { from: "f3", text: "你說了！！！" }] },
-        { text: "我已經想好要送什麼了", reply: [{ from: "f1", text: "好期待~~♪" }, { from: "f5", text: "{name}不要送奇怪的東西" }] }
-      ] }
-    ] },
-  ],
+],
 
   // X 貼文（data.js 的 x.tweets）
   tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
