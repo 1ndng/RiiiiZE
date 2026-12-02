@@ -191,7 +191,9 @@ window.SITE_DATA = {
   clues: {
     // 1 將太郎（10/1）：置頂備忘錄「學生會：交接」→ 傳給將太郎
     m1_1: { see: 0, chat: { room: "f1", steps: [
-      { choices: [ { text: "將太郎，我在備忘錄裡看到這個，是不是你要的交接？\n\n「學生會：交接\n・總務帳本 → 元彬\n・器材清單 → 恩奭\n・活動企劃書 → 成燦\n・海報檔案 → 燦榮\n・會議紀錄 → 炤熙\n・學生會 IG → 我\n・校慶企劃書 10/15 前交」" } ] },
+      { choices: [
+        { text: "這是記在我備忘錄裡的 是你需要的嗎？\n\n學生會：交接\n・總務帳本 → 元彬\n・器材清單 → 恩奭\n・活動企劃書 → 成燦\n・海報檔案 → 燦榮\n・會議紀錄 → 炤熙\n・學生會 IG → 我\n・校慶企劃書 10/15 前交" }
+      ] },
       { text: "原來我們討論過這個嗎......？", wait: 1200 },
       { text: "總之幫大忙了🥺" },
       { text: "正愁打不出來呢ㅎㅎ" }
@@ -240,40 +242,25 @@ window.SITE_DATA = {
     /* ---- 第二個線索（1～3 月）、第三個線索（4～6 月）：Claude 草稿，之後再改 ---- */
     // 1 將太郎②（1/12）：相簿「已隱藏」多了一張白色房間的照片 → 傳給將太郎
     m1_2: { chat: { room: "f1", steps: [
-      { choices: [ { text: "將太郎，我在已隱藏的相簿裡找到這張……你知道這是哪裡嗎？", image: "images/placeholder.jpg" } ] },
-      { text: "……", wait: 1500 },
-      { text: "這是我夢到的那個房間。" },
-      { text: "白色的牆、機器、鏡子……" },
-      { text: "我好像，在這裡待過很久很久。" }
+
     ] } },
     // 1 將太郎③（4/12）：X 上一則他不記得發過的貼文 → 問他
     m1_3: { chat: { room: "f1", steps: [
-      { choices: [ { text: "你今天在 X 發的那則……是什麼意思？" } ] },
-      { text: "我不記得我發過。", wait: 1200 },
-      { text: "可是……那是我想說的話。" }
+
     ] } },
     // 2 恩奭②（2 月）：行事曆 2/23 多了「值班 07:00–19:00」→ 問他
     m2_2: { chat: { room: "f2", steps: [
-      { choices: [ { text: "我行事曆上 2/23 有一個「值班 07:00–19:00」，是你的嗎？" } ] },
-      { text: "……值班。", wait: 1500 },
-      { text: "我好像，每天都穿著同一件衣服，站在同一個地方。" },
-      { text: "看著有人受傷，卻什麼都做不了。" }
+
     ] } },
     // 2 恩奭③（5 月起）：KakaoTalk 關鍵字——跟恩奭聊天時提到「雪人」，他的回覆就是線索（沒有強制動作）
     m2_3: { see: 0 },
     // 3 成燦②（1/19）：X 上一則他沒發過的地鐵貼文 → 問他
     m3_2: { chat: { room: "f3", steps: [
-      { choices: [ { text: "你今天發的地鐵那則……你不是都走路上學嗎？" } ] },
-      { text: "地鐵？", wait: 1000 },
-      { text: "我沒發過啊！" },
-      { text: "……可是那個畫面，我好像每天都看到。", typing: 3500 }
+
     ] } },
     // 3 成燦③（6 月）：備忘錄多了一張「每週晚餐」（寫著 2032 年）→ 傳給成燦
     m3_3: { see: 0, chat: { room: "f3", steps: [
-      { choices: [ { text: "成燦，我的備忘錄裡有這個……上面寫 2032 年。\n\n「每週晚餐\n・星期三 湯飯（燦榮）\n・星期三 湯飯（燦榮）\n・星期三 湯飯（燦榮）」" } ] },
-      { text: "2032……", wait: 1500 },
-      { text: "我想起來了。" },
-      { text: "就算每天都一樣，每個星期跟燦榮吃一頓晚餐，就算數了。" }
+
     ] } },
     // 4 元彬②（2/22 星期日晚上）：他傳了一則又收回，再傳「……沒事」→ 問他
     m4_2: { chat: { room: "f4", steps: [
@@ -284,17 +271,11 @@ window.SITE_DATA = {
     ] } },
     // 4 元彬③（6/5）：X「說得出來。」→ 問他
     m4_3: { chat: { room: "f4", steps: [
-      { choices: [ { text: "「說得出來」是指你跟學長說不的事嗎？" } ] },
-      { text: "……不只。", wait: 1200 },
-      { text: "以前的我，在一個很大的地方，一直說不出來。" },
-      { text: "現在說得出來了。" }
+
     ] } },
     // 6 炤熙②（1 月）：上鎖的備忘錄「提案 v12（最終）」→ 傳給炤熙
     m5_2: { see: 0, chat: { room: "f5", steps: [
-      { choices: [ { text: "炤熙，我上鎖的備忘錄裡有這個……是你寫的嗎？\n\n「提案 v12（最終）\n做了三個月。\n發表的時候，上面寫的是組長的名字。\n……反正每次都這樣。」" } ] },
-      { text: "……{name}。", wait: 1500 },
-      { text: "這是我的辦公室。" },
-      { text: "我想起來了。那些在背後說的話。" }
+
     ] } },
     // 6 炤熙③（5/28）：IG 新貼文「只給想給的人看。」→ 強制留言
     m5_3: { see: 0, comment: { steps: [
@@ -303,17 +284,11 @@ window.SITE_DATA = {
     ] } },
     // 7 燦榮②（3/8）：X「4th place. again.」→ 問他
     m6_2: { chat: { room: "f6", steps: [
-      { choices: [ { text: "你說的第四名是什麼？你最近有比賽嗎？" } ] },
-      { text: "……沒有啊。", wait: 1200 },
-      { text: "可是那個游泳池，我好像真的站過。" },
-      { text: "第四名，差零點幾秒。" }
+
     ] } },
     // 7 燦榮③（6 月）：行事曆 6/27 多了「🦕 live house 20:00」→ 問他
     m6_3: { chat: { room: "f6", steps: [
-      { choices: [ { text: "6/27 的 live house 是你要表演嗎？" } ] },
-      { text: "……我沒有要表演啊。", wait: 1200 },
-      { text: "可是，如果有一天我真的站上去，" },
-      { text: "就算只有你一個人來，我也會唱完。", typing: 3500 }
+
     ] } }
   },
 
@@ -785,27 +760,17 @@ window.SITE_DATA = {
       { id: "helper_0914_4", when: "phone_unlocked", if: { date: "09-14", phase: "night" }, room: "helper", text: "說不定⋯⋯也可能收到回禮，或是目睹有趣的場面喔😳" },
       // 客服小精靈：每個月第一個星期日晚上（解鎖手機後）傳兩句：這個月的提醒＋模糊的提示（Claude 草稿）
       { id: "helper_1005_1", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "helper", text: "十月了！這個月學生會要開始忙校慶囉。" },
-      { id: "helper_1005_2", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "helper", delay: 1500, text: "對了，置頂的東西、刪掉的東西，有時候比你想的還重要喔。" },
       { id: "helper_1102_1", when: "phone_unlocked", if: { date: "11-02", phase: "night" }, room: "helper", text: "十一月，校慶月！月曆排好了嗎？" },
-      { id: "helper_1102_2", when: "phone_unlocked", if: { date: "11-02", phase: "night" }, room: "helper", delay: 1500, text: "大家的 IG 主頁，最近有沒有哪裡不太一樣？" },
       { id: "helper_1207_1", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "helper", text: "十二月了，天氣變冷，記得多穿一點。" },
-      { id: "helper_1207_2", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "helper", delay: 1500, text: "行事曆上的每一個行程，你都記得是自己加的嗎？" },
       { id: "helper_0104_1", when: "phone_unlocked", if: { date: "01-04", phase: "night" }, room: "helper", text: "新年快樂！寒假也要好好玩～" },
-      { id: "helper_0104_2", when: "phone_unlocked", if: { date: "01-04", phase: "night" }, room: "helper", delay: 1500, text: "已隱藏的照片、上鎖的備忘錄，你有多久沒打開了？" },
       { id: "helper_0201_1", when: "phone_unlocked", if: { date: "02-01", phase: "night" }, room: "helper", text: "二月了，寒假還剩一點點。" },
-      { id: "helper_0201_2", when: "phone_unlocked", if: { date: "02-01", phase: "night" }, room: "helper", delay: 1500, text: "有些話，是只對你說的。仔細看看聊天室吧。" },
       { id: "helper_0301_1", when: "phone_unlocked", if: { date: "03-01", phase: "night" }, room: "helper", text: "新學期要開始了！" },
-      { id: "helper_0301_2", when: "phone_unlocked", if: { date: "03-01", phase: "night" }, room: "helper", delay: 1500, text: "大家的 X，最近好像有點不一樣。" },
       { id: "helper_0405_1", when: "phone_unlocked", if: { date: "04-05", phase: "night" }, room: "helper", text: "四月，運動會的季節！" },
-      { id: "helper_0405_2", when: "phone_unlocked", if: { date: "04-05", phase: "night" }, room: "helper", delay: 1500, text: "你有多久沒看大家的 X 了？" },
       { id: "helper_0503_1", when: "phone_unlocked", if: { date: "05-03", phase: "night" }, room: "helper", text: "五月了，期末考加油！" },
-      { id: "helper_0503_2", when: "phone_unlocked", if: { date: "05-03", phase: "night" }, room: "helper", delay: 1500, text: "聊天的時候，說說你們一起看過的東西吧。說不定一個詞，就能讓他想起什麼。" },
       { id: "helper_0607_1", when: "phone_unlocked", if: { date: "06-07", phase: "night" }, room: "helper", text: "六月，畢業的季節。" },
-      { id: "helper_0607_2", when: "phone_unlocked", if: { date: "06-07", phase: "night" }, room: "helper", delay: 1500, text: "想記住的東西，就記下來吧。備忘錄、相簿、行事曆，都可以。" },
       { id: "helper_0705_1", when: "phone_unlocked", if: { date: "07-05", phase: "night" }, room: "helper", text: "暑假開始了！瘋狂玩樂吧！" },
-      { id: "helper_0705_2", when: "phone_unlocked", if: { date: "07-05", phase: "night" }, room: "helper", delay: 1500, text: "如果你發現了什麼，記得告訴他們。" },
-      { id: "helper_0802_1", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "八月了。這一年，快要結束了。" },
-      { id: "helper_0802_2", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", delay: 1500, text: "還有沒找到的東西嗎？時間不多了喔。" },
+      { id: "helper_0802_1", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "下一學期就要到來了。" },
+      { id: "helper_0802_2", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", delay: 1500, text: "會到來……嗎？" },
       // 覺醒線索 m6_1（燦榮）：12/7 星期日晚上突然傳來一句話；玩家回任何話 → 觸發
       { id: "anton_1207", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "f6", text: "你有看過〈Another Life〉的歌詞嗎？", flag: "anton_1207" }
     ],
