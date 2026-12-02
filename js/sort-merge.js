@@ -129,7 +129,11 @@
       var post = withRaw(clean({
         images: imgs, caption: it.text || '', time: it.time,
         comments: (it.comments || []).filter(function (c) { return c && c.text; }).map(function (c) {
-          return liveTime(withRaw(clean({ user: c.by, text: c.text, time: c.time }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'igc');
+          // replies = 這則留言下面的回覆（縮排）
+          var reps = (c.replies || []).filter(function (r) { return r && r.text; }).map(function (r) {
+            return liveTime(clean({ user: r.by, text: r.text, time: r.time }), r.dateISO || c.dateISO || it.dateISO, r.dateISO ? r.timeHM : c.dateISO ? c.timeHM : it.timeHM, 'igc');
+          });
+          return liveTime(withRaw(clean({ user: c.by, text: c.text, time: c.time, replies: reps }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'igc');
         }),
         likedBy: it.likedBy ? { name: it.likedBy } : undefined,
         likes: num(it.likes),
@@ -152,7 +156,8 @@
         time: it.time, date: it.date,
         likes: num(it.likes), retweets: num(it.reposts),
         replies: (it.comments || []).filter(function (c) { return c && c.text; }).map(function (c) {
-          return liveTime(withRaw(clean({ by: c.by, text: c.text, time: c.time }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'x');
+          // replyTo = 回覆哪個帳號（接在那則回覆下面，用直線連起來）
+          return liveTime(withRaw(clean({ by: c.by, text: c.text, time: c.time, replyTo: c.replyTo }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'x');
         }),
         from: it.from
       }), it.raw));

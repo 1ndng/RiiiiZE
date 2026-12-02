@@ -598,7 +598,7 @@
   // IG 互動用的固定文字（data.js 的 instagram.text，沒寫就用預設）
   var T_DEFAULT = {
     storyCommentsTitle: '為你推薦', storyCommentAuthor: '作者',
-    commentsTitle: '留言', commentPlaceholder: '為 {user} 新增留言……', postButton: '發佈', reply: '回覆',
+    commentsTitle: '留言', commentPlaceholder: '為 {user} 新增留言……', postButton: '發佈', reply: '回覆', viewReplies: '查看另外 {n} 則回覆', hideReplies: '隱藏回覆',
     noComments: '還沒有留言', justNow: '剛剛',
     linkCopied: '已複製連結',
     reposted: '已轉發到你的個人檔案', unreposted: '已取消轉發',
@@ -986,14 +986,25 @@
   });
 
   /* ---- 留言 ---- */
+  // 留言下面的回覆（replies）：和 IG 一樣先收起來，點「查看另外 N 則回覆」才展開
+  var openReplies = {};
   function commentsListHTML() {
     var list = allComments(curPost), t = T();
     if (!list.length) return '<div class="ig-empty">' + esc(t.noComments) + '</div>';
     return list.map(function (c, i) {
+      var reps = c.replies || [], rk = curPost.key + '#' + i, open = !!openReplies[rk];
+      return oneComment(c, String(i), '') + (reps.length ? '<div class="ig-cmt-more"><button data-more="' + esc(rk) + '"><i></i>' +
+          esc((open ? t.hideReplies : t.viewReplies).replace('{n}', reps.length)) + '</button></div>' : '') +
+        (open ? reps.map(function (r, k) { return oneComment(r, i + 'r' + k, ' ig-cmt-sub'); }).join('') : '');
+    }).join('');
+  }
+  function oneComment(c, i, cls) {
+    var t = T();
+    {
       var ck = actKey(curPost.key + '#' + i), liked = !!store.commentLikes[ck];
       var href = profileByName(c.user) ? (profileByName(c.user) === currentAccount() ? '#/ig' : '#/ig/u/' + encodeURIComponent(c.user)) : null;
       var av = '<img src="' + esc(avatarOf(c.user, c.avatar)) + '" alt="">';
-      return '<div class="ig-cmt">' +
+      return '<div class="ig-cmt' + cls + '">' +
         (href ? '<a href="' + href + '">' + av + '</a>' : av) +
         '<div class="ig-cmt-body">' +
           '<div class="ig-cmt-head"><b>' + esc(c.user) + '</b><span>' + esc(c.time || '') + '</span></div>' +
@@ -1002,7 +1013,7 @@
         '</div>' +
         '<button class="ig-cmt-like' + (liked ? ' on-like' : '') + '" data-clike="' + i + '">' + (liked ? ICON.heartFill : ICON.heart) + '</button>' +
       '</div>';
-    }).join('');
+    }
   }
   function openComments() {
     var t = T(), me = currentAccount();
@@ -1434,6 +1445,11 @@
       var ck = actKey(curPost.key + '#' + el.dataset.clike);
       if (store.commentLikes[ck]) delete store.commentLikes[ck]; else store.commentLikes[ck] = 1;
       saveStore(); $('#ig-cmt-list').innerHTML = commentsListHTML();
+      return;
+    }
+    if ((el = e.target.closest('[data-more]'))) {
+      openReplies[el.dataset.more] = !openReplies[el.dataset.more];
+      var cl = $('#ig-cmt-list'), top0 = cl.scrollTop; cl.innerHTML = commentsListHTML(); cl.scrollTop = top0;
       return;
     }
     if ((el = e.target.closest('[data-reply]'))) {

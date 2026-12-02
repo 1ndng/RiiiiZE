@@ -840,6 +840,20 @@ const TESTS = [
     const r = await p.evaluate(() => [GAME.unlocked({ from: '09-15' }), GAME.unlocked({ from: '09-05' }), GAME.unlocked({ if: { loop: '>=2' } })]);
     if (r.join() !== 'false,true,false') throw new Error(r.join());
     return p;
+  }],
+  ['IG 留言的回覆：縮排在那則留言下面，先收起來，點「查看另外 N 則回覆」才展開', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked');
+      const a = [SITE_DATA.instagram].concat(SITE_DATA.instagram.otherAccounts || [], SITE_DATA.instagram.searchOnlyAccounts || []).filter(x => x.username === 'seokkkk')[0];
+      a.posts[0].comments = [{ user: 'shotaroo0', text: '好帥', replies: [{ user: 'antonnie', text: '同意' }, { user: 'seokkkk', text: '+1' }] }]; });
+    await p.evaluate(() => location.hash = '#/ig/u/seokkkk/post/0'); await sleep(1200);
+    if (!(await p.locator('#ig-cmt-list').count())) { await p.locator('[data-act=comments]').first().click(); await sleep(600); }
+    const before = await p.evaluate(() => ({ sub: document.querySelectorAll('.ig-cmt-sub').length, more: (document.querySelector('[data-more]') || {}).textContent }));
+    if (before.sub !== 0 || !/2/.test(before.more || '')) throw new Error('一開始應該收起來：' + JSON.stringify(before));
+    await p.locator('[data-more]').click(); await sleep(300);
+    const after = await p.evaluate(() => [].map.call(document.querySelectorAll('.ig-cmt-sub .ig-cmt-text'), e => e.textContent));
+    if (after.join() !== '同意,+1') throw new Error('展開後的回覆不對：' + after.join());
+    return p;
   }]
 ];
 async function ending(b, base, allAwake, pick, title) {

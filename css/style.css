@@ -543,3 +543,10 @@ div.ig-frow-main { cursor: default; }
 .lc-time { text-shadow: 0 2px 14px rgba(0,0,0,.28); }
 .phone.on-home .statusbar, .phone.locked .statusbar { filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .day-fade .day-label, .day-stage .day-label { display: block; margin-top: 10px; font-size: 15px; font-style: normal; letter-spacing: 3px; opacity: .9; }
+
+/* IG 留言下面的回覆：縮排、頭貼小一點；「查看另外 N 則回覆」 */
+.ig-cmt.ig-cmt-sub { padding-left: 60px; }
+.ig-cmt.ig-cmt-sub img { width: 24px; height: 24px; }
+.ig-cmt-more { padding: 0 16px 6px 60px; }
+.ig-cmt-more button { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; color: #737373; }
+.ig-cmt-more i { width: 24px; height: 1px; background: #c7c7c7; }
