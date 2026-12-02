@@ -202,33 +202,12 @@ RIIIZE_ADD({
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
     // ↓ 2～3 月主線的晚上（Claude 草稿）
-    { date: "02-04", room: "g_council", steps: [
-      { from: "f3", text: "畢業紀念冊的表交了嗎" },
-      { from: "f1", text: "交了~" },
-      { from: "f2", text: "交了。" },
-      { from: "f6", text: "你們寫了什麼？" },
-      { from: "f3", text: "秘密！！！" },
-      { choices: [
-        { text: "我猜我知道你們寫了什麼", reply: [{ from: "f1", text: "ㅎㅎ" }, { from: "f2", text: "……你知道就好。" }] },
-        { text: "燦榮不要難過，還有四個月", reply: [{ from: "f6", text: "我沒有難過……" }, { from: "f4", text: "他有" }] }
-      ] }
-    ] },
     { date: "02-11", room: "f4", steps: [
       { text: "今天的事" },
       { text: "忘掉" },
       { choices: [
         { text: "不要。我會記得", reply: ["……", "隨便你", "但是不要跟別人說"] },
         { text: "好，忘掉了。下次一起吃烤肉", reply: ["嗯", "我請"] }
-      ] }
-    ] },
-    { date: "02-25", room: "g_council", steps: [
-      { from: "f3", text: "運動會我已經想好十個項目了！！！" },
-      { from: "f4", text: "先、先不要" },
-      { from: "f6", text: "……我還是不想辦畢業典禮TT" },
-      { from: "f1", text: "燦榮~~~（貼圖：小狗抱抱）" },
-      { choices: [
-        { text: "那我們先專心辦運動會", reply: [{ from: "f3", text: "對！！！先運動會！！！" }, { from: "f6", text: "……嗯" }] },
-        { text: "恩奭，白板上那行字是你寫的嗎", reply: [{ from: "f2", text: "……嗯。" }, { from: "f2", text: "寫下來，比較不會忘記時間。" }] }
       ] }
     ] }
   ],
