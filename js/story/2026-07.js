@@ -91,16 +91,7 @@ RIIIZE_ADD({
 
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
-    { date: "07-17", room: "f3", steps: [
-      { text: "{name}" },
-      { text: "燦榮的歌你聽了吧" },
-      { text: "我回家又聽了十次" },
-      { choices: [
-        { text: "你們每週的晚餐，我也要去", reply: ["好！！！", "三個人吃更好吃！！！"] },
-        { text: "「做不到也沒關係」那句好好聽", reply: ["嗯", "……我以前好像一直覺得一定要做到", "現在覺得，有人陪就好"] }
-      ] }
-    ] }
-  ],
+],
 
   // X 貼文（data.js 的 x.tweets）
   tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
