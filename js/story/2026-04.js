@@ -107,26 +107,7 @@ RIIIZE_ADD({
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
     // ↓ 4～8 月主線的晚上（Claude 草稿）
-    { date: "04-08", room: "f2", steps: [
-      { text: "今天謝謝你跟來" },
-      { text: "那個學生說，他會練習" },
-      { choices: [
-        { text: "你是很好的學長", reply: ["……", "只是做我做得到的事"] },
-        { text: "運動會那天我幫你們加油", reply: ["嗯", "要喊大聲一點"] }
-      ] }
-    ] },
-    { date: "04-18", room: "g_council", steps: [
-      { from: "f6", text: "大家……謝謝你們" },
-      { from: "f6", text: "我今天在全校面前唱歌了" },
-      { from: "f3", text: "燦榮最棒！！！！！" },
-      { from: "f4", text: "很、很好聽" },
-      { from: "f5", text: "元彬哥今天說了兩次很好聽" },
-      { choices: [
-        { text: "燦榮，你做到了", reply: [{ from: "f6", text: "🥹🥹🥹" }, { from: "f3", text: "我就說你可以做到的！！！" }] },
-        { text: "下一首什麼時候發？", reply: [{ from: "f6", text: "……已經在寫了" }, { from: "f2", text: "期待。" }] }
-      ] }
-    ] }
-  ],
+],
 
   // X 貼文（data.js 的 x.tweets）
   tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
