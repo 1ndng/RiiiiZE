@@ -5,7 +5,7 @@
 RIIIZE_ADD({
   // 主線排程（data.js 的 story）
   story: [
-    { date: "10-01", phase: "afterschool", scene: "o1001" },   // 10 月主線：學生會——校慶企劃開跑
+    { date: "10-06", phase: "afterschool", scene: "o1001" },
     { date: "10-24", phase: "afterschool", scene: "o1024" }   // 10 月主線：學生會——校慶前的加班（停電、看星星）
   ],
 
@@ -14,7 +14,7 @@ RIIIZE_ADD({
     // ↓ 10 月主線、中秋（Claude 草稿）
     o1001: [
       { bg: "images/bg/council.jpg" },
-      { text: "十月的第一天，學生會辦公室的白板上寫著四個大字：" },
+      { text: "十月六日。" },
       { text: "「校慶企劃」" },
       { who: "me", text: "（字寫得好大……一看就知道是誰寫的。）" },
       { who: "m1", text: "大家~下個月就是校慶了！今年學生會要辦一個大活動~♪" },
@@ -171,37 +171,7 @@ RIIIZE_ADD({
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
     // ↓ 10 月主線的晚上（Claude 草稿）
-    { date: "10-01", room: "g_council", steps: [
-      { from: "f3", text: "各位！！！我回家又想了十個新點子！！！" },
-      { from: "f3", text: "（貼圖：一隻狗狗舉著手）" },
-      { from: "f4", text: "不要" },
-      { from: "f3", text: "我還沒說！" },
-      { from: "f4", text: "預算" },
-      { from: "f1", text: "ㅋㅋㅋㅋ" },
-      { from: "f6", text: "海報我會畫得跟去年不一樣！" },
-      { from: "f5", text: "{name}，公關長的宣傳計畫什麼時候交" },
-      { choices: [
-        { text: "明天！我已經想好了", reply: [{ from: "f5", text: "這麼快？{name}是不是發燒了" }, { from: "f1", text: "{name}好可靠~~♪" }] },
-        { text: "副會長先交場地計畫我再交==", reply: [{ from: "f5", text: "……{name}好狡猾" }, { from: "f2", text: "場地計畫，我跟炤熙明天交。" }] }
-      ] },
-      { from: "f3", text: "總之！今年一定要不一樣！" },
-      { from: "f2", text: "睡覺吧，活動長。" }
-    ] },
-    { date: "10-24", room: "f1", steps: [
-      { text: "{name}，到家了嗎" },
-      { text: "今天停電的時候" },
-      { text: "大家擠在窗邊看星星" },
-      { text: "我好喜歡那個時候^^" },
-      { choices: [
-        { text: "我也是。七個人一起看的", reply: ["嗯", "七個人", "……我會記住的"] },
-        { text: "你今天一直靠在我肩膀上==", reply: ["因為很累嘛TT", "（貼圖：一隻小狗在蹭蹭）", "下次也借我靠"] }
-      ] },
-      { text: "對了" },
-      { text: "我的膝蓋今天有點痠" },
-      { text: "明明沒有受過傷，好奇怪" },
-      { text: "應該是太累了吧，晚安~♪" }
-    ] }
-  ],
+],
 
   // X 貼文（data.js 的 x.tweets）
   tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
