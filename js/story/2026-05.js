@@ -107,15 +107,7 @@ RIIIZE_ADD({
 
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
-    { date: "05-20", room: "f1", steps: [
-      { text: "{name}～" },
-      { text: "今天的 solo 怎麼樣" },
-      { choices: [
-        { text: "是我看過最帥的一次", reply: ["真的嗎🥺", "我也覺得", "用我現在的身體跳，也很開心"] },
-        { text: "我哭了", reply: ["ㅋㅋㅋ我看到了", "你哭得比元彬還慘"] }
-      ] }
-    ] }
-  ],
+],
 
   // X 貼文（data.js 的 x.tweets）
   tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
