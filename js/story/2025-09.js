@@ -491,8 +491,8 @@ RIIIZE_ADD({
       { from: "f2", text: "下次{name}也一起來吧" },
       { from: "f2", text: "小孩都很喜歡你" },
       { choices: [
-        { text: "嗯！", reply: [{ from: "f2", text: "嗯。" }, { from: "f2", text: "Have a good dream." }] },
-        { text: "如果有空的話……", reply: [{ from: "f6", text: "很忙的話不要勉強哦" }, { from: "f6", text: "把自己照顧好還是最優先的呢" }] }
+        { text: "嗯！", reply: [ { from: "f2", text: "嗯。" }, { from: "f2", text: "Have a good dream." } ] },
+        { text: "如果有空的話……", reply: [ { from: "f6", text: "很忙的話不要勉強哦" }, { from: "f6", text: "把自己照顧好還是最優先的呢" } ] }
       ] }
     ] },
     { date: "09-04", room: "f3", steps: [
