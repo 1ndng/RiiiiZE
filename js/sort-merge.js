@@ -13,6 +13,8 @@
  *     notes   public = 一般、private = 上鎖、trash / draft = 不放進遊戲
  *     kakao   public = 放進聊天室（接在原本的訊息後面，照日期排）、trash / draft = 不放進遊戲
  * 只用遊戲原本就有的欄位，不改遊戲的畫面；SORT 裡的備註、收藏數、轉發數等只存在 SORT
+ * IG、X 的時間（含留言、回覆）：有 dateISO 的話，照遊戲裡的「今天」自動換算（3天前、5小時、9月1日…）
+ *   time 欄位只是備用（沒有 GAME 時顯示）
  * ========================================================= */
 (function () {
   'use strict';
@@ -24,6 +26,47 @@
   function clean(o) { Object.keys(o).forEach(function (k) { if (o[k] === undefined || o[k] === '' || (Array.isArray(o[k]) && !o[k].length)) delete o[k]; }); return o; }
   // 遊戲自己的其他欄位：只補 SORT 沒有設定的欄位（在 SORT 改過的不會被蓋掉）；原本的 id 一定用原本的
   function withRaw(o, raw) { if (raw) Object.keys(raw).forEach(function (k) { if (k === 'id' || o[k] === undefined) o[k] = raw[k]; }); return o; }
+  /* ---------- 時間：照遊戲裡的現在自動換算 ---------- */
+  function gameNow() {
+    var G = window.GAME;
+    try {
+      if (!G || !G.date) return null;
+      var d = new Date(G.date().getTime()), c = G.clock ? G.clock() : null;
+      if (c) d.setHours(c.getHours(), c.getMinutes(), 0, 0); else d.setHours(21, 30, 0, 0);
+      return d;
+    } catch (e) { return null; }
+  }
+  function atOf(iso, hm) {
+    var p = String(iso || '').split('-'), t = String(hm || '').split(':');
+    if (p.length !== 3) return null;
+    return new Date(+p[0], p[1] - 1, +p[2], +t[0] || 0, +t[1] || 0);
+  }
+  // style：ig = 貼文（3天前）、igc = IG 留言（3天、2週）、x = X 貼文和回覆（5小時、9月1日）
+  function relTime(at, now, style) {
+    var md = (at.getFullYear() !== now.getFullYear() ? at.getFullYear() + '年' : '') + (at.getMonth() + 1) + '月' + at.getDate() + '日';
+    var min = Math.floor((now - at) / 6e4);
+    if (min < 0) return style === 'igc' ? '剛剛' : md;
+    if (min < 1) return '剛剛';
+    var suf = style === 'ig' ? '前' : '';
+    if (min < 60) return min + '分鐘' + suf;
+    var h = Math.floor(min / 60);
+    if (h < 24) return h + '小時' + suf;
+    var day = Math.floor(h / 24);
+    if (style === 'x') return md;
+    if (day < 7) return day + '天' + suf;
+    return style === 'igc' ? Math.floor(day / 7) + '週' : md;
+  }
+  // o.time 改成每次讀的時候現算；fb = 備用的固定文字
+  function liveTime(o, iso, hm, style) {
+    var at = atOf(iso, hm);
+    if (!at) return o;
+    var fb = o.time;
+    Object.defineProperty(o, 'time', { enumerable: true, configurable: true,
+      get: function () { var n = gameNow(); return n ? relTime(at, n, style) : fb; },
+      set: function (v) { fb = v; } });
+    return o;
+  }
+
   function igAccount(name) {
     var ig = D.instagram;
     if (!ig) return null;
@@ -86,12 +129,13 @@
       var post = withRaw(clean({
         images: imgs, caption: it.text || '', time: it.time,
         comments: (it.comments || []).filter(function (c) { return c && c.text; }).map(function (c) {
-          return withRaw(clean({ user: c.by, text: c.text, time: c.time }), c.raw);
+          return liveTime(withRaw(clean({ user: c.by, text: c.text, time: c.time }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'igc');
         }),
         likedBy: it.likedBy ? { name: it.likedBy } : undefined,
         likes: num(it.likes),
         from: it.from, sort: it.id
       }), it.raw);
+      liveTime(post, it.dateISO, it.timeHM, 'ig');
       if (it.status === 'private') {
         acc.archive = acc.archive || { stories: [], posts: [] };
         acc.archive.posts = acc.archive.posts || [];
@@ -108,10 +152,11 @@
         time: it.time, date: it.date,
         likes: num(it.likes), retweets: num(it.reposts),
         replies: (it.comments || []).filter(function (c) { return c && c.text; }).map(function (c) {
-          return withRaw(clean({ by: c.by, text: c.text, time: c.time }), c.raw);
+          return liveTime(withRaw(clean({ by: c.by, text: c.text, time: c.time }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'x');
         }),
         from: it.from
       }), it.raw));
+      liveTime(D.x.tweets[0], it.dateISO, it.timeHM, 'x');
     } else if (it.app === 'photos') {
       if (!D.photos || !imgs.length) return;
       D.photos.photos = D.photos.photos || [];

@@ -14,6 +14,7 @@ window.SORT_ITEMS = [
   "updated": 1700000000001,
   "account": "shotaroo0",
   "time": "7月16日",
+  "dateISO": "2025-07-16",
   "memo": "第一篇（2025/7/16）",
   "raw": {
    "caption": ""
@@ -35,6 +36,7 @@ window.SORT_ITEMS = [
   "updated": 1700000000002,
   "account": "seokkkk",
   "time": "7月9日",
+  "dateISO": "2025-07-09",
   "memo": "第一篇（2025/7/9）",
   "raw": {
    "caption": ""
@@ -54,6 +56,7 @@ window.SORT_ITEMS = [
   "updated": 1700000000003,
   "account": "sungchan913",
   "time": "5月3日",
+  "dateISO": "2025-05-03",
   "memo": "第一篇（2025/5/3）",
   "raw": {
    "caption": ""
@@ -73,6 +76,7 @@ window.SORT_ITEMS = [
   "updated": 1700000000004,
   "account": "bin032",
   "time": "11月12日",
+  "dateISO": "2025-11-12",
   "from": "11-12",
   "fromISO": "2025-11-12",
   "memo": "覺醒線索 m4_1：11/12 的新貼文（兩張）",
@@ -97,6 +101,7 @@ window.SORT_ITEMS = [
   "updated": 1700000000005,
   "account": "bin032",
   "time": "6月3日",
+  "dateISO": "2025-06-03",
   "memo": "第一篇（2025/6/3）",
   "raw": {
    "caption": ""
@@ -115,6 +120,7 @@ window.SORT_ITEMS = [
   "updated": 1700000000006,
   "account": "252525252_",
   "time": "5月28日",
+  "dateISO": "2026-05-28",
   "from": "05-28",
   "fromISO": "2026-05-28",
   "memo": "覺醒線索 m5_3（炤熙③）：5/28 的新貼文（圖片待換：先用 1/21 那篇的照片）",
@@ -137,6 +143,7 @@ window.SORT_ITEMS = [
   "updated": 1700000000007,
   "account": "252525252_",
   "time": "1月21日",
+  "dateISO": "2025-01-21",
   "memo": "第一篇（2025/1/21）",
   "raw": {
    "caption": ""
@@ -158,6 +165,7 @@ window.SORT_ITEMS = [
   "updated": 1700000000008,
   "account": "antonnie",
   "time": "8月11日",
+  "dateISO": "2025-08-11",
   "memo": "第一篇（2025/8/11）",
   "raw": {
    "caption": ""
