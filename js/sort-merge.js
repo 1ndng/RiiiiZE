@@ -20,6 +20,7 @@
   'use strict';
   var D = window.SITE_DATA, items = window.SORT_ITEMS || [];
   if (!D || !items.length) return;
+  var AT = typeof WeakMap !== 'undefined' ? new WeakMap() : null;   // SORT 貼文的時間（排序用，不會寫進資料）
 
   function num(v) { return v === '' || v == null || isNaN(+v) ? undefined : +v; }
   // 空的欄位（undefined、''、[]）拿掉，和手寫在 data.js 的一樣
@@ -81,6 +82,7 @@
     if (it.app === 'kakao') { if (it.status === 'public') chats.push(it); return; }
     try { add(it); } catch (e) { if (window.console) console.warn('SORT：略過一筆', it.id, e); }
   });
+  sortPosts();
   // KakaoTalk：照日期（同一天照新增的順序）接在聊天室原本的訊息後面
   chats.sort(function (a, b) {
     var da = a.dateISO || '', db = b.dateISO || '';
@@ -88,6 +90,34 @@
   }).forEach(function (it) {
     try { addChat(it); } catch (e) { if (window.console) console.warn('SORT：略過一筆', it.id, e); }
   });
+
+  /* ---------- IG、X 貼文照時間排（新的在前，和真的 App 一樣） ----------
+   *   SORT 的用 dateISO＋timeHM；data.js 手寫的用 from（"10-03"）、date 或 time 裡的「10月3日」；都沒有的放最後 */
+  function mark(o, iso, hm) { if (AT && o && iso) AT.set(o, iso + ' ' + (hm || '00:00')); return o; }
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function y0() { return +String((D.game || {}).startDate || '2025-09-01').slice(0, 4); }
+  function keyOf(o) {
+    var k = AT && AT.get(o); if (k) return k;
+    var f = /^(\d{1,2})-(\d{1,2})$/.exec(o.from || '');
+    if (f) return (+f[1] >= 9 ? y0() : y0() + 1) + '-' + pad2(f[1]) + '-' + pad2(f[2]) + ' 00:00';
+    var t = /(?:(\d{4})\s*[年\/.-]\s*)?(\d{1,2})\s*[月\/.-]\s*(\d{1,2})/.exec(String(o.date || '') + ' ' + String(o.time || ''));
+    if (t) return (t[1] || (+t[2] >= 9 ? y0() : y0() + 1)) + '-' + pad2(t[2]) + '-' + pad2(t[3]) + ' 00:00';
+    return '';
+  }
+  function byTime(list) {
+    if (!Array.isArray(list)) return;
+    var s = list.map(function (o, i) { return { o: o, i: i, k: o && typeof o === 'object' ? keyOf(o) : '' }; }).sort(function (a, b) {
+      if (a.k === b.k) return a.i - b.i;
+      if (!a.k) return 1; if (!b.k) return -1;
+      return a.k < b.k ? 1 : -1;
+    });
+    s.forEach(function (x, i) { list[i] = x.o; });
+  }
+  function sortPosts() {
+    var ig = D.instagram;
+    if (ig) [ig].concat(ig.otherAccounts || [], ig.searchOnlyAccounts || []).forEach(function (a) { byTime(a.posts); if (a.archive) byTime(a.archive.posts); });
+    if (D.x) byTime(D.x.tweets);
+  }
 
   function chatRoom(id) {
     var K = D.kakao;
@@ -139,7 +169,7 @@
         likes: num(it.likes),
         from: it.from, sort: it.id
       }), it.raw);
-      liveTime(post, it.dateISO, it.timeHM, 'ig');
+      liveTime(post, it.dateISO, it.timeHM, 'ig'); mark(post, it.dateISO, it.timeHM);
       if (it.status === 'private') {
         acc.archive = acc.archive || { stories: [], posts: [] };
         acc.archive.posts = acc.archive.posts || [];
@@ -161,7 +191,7 @@
         }),
         from: it.from
       }), it.raw));
-      liveTime(D.x.tweets[0], it.dateISO, it.timeHM, 'x');
+      liveTime(D.x.tweets[0], it.dateISO, it.timeHM, 'x'); mark(D.x.tweets[0], it.dateISO, it.timeHM);
     } else if (it.app === 'photos') {
       if (!D.photos || !imgs.length) return;
       D.photos.photos = D.photos.photos || [];
