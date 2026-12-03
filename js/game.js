@@ -160,10 +160,20 @@
    *     allAwake: true（六位都覺醒）／false, awakened: "m1"（這位已覺醒）, notAwakened: "m1", awakeCount: ">=3",
    *     any: [ 條件, 條件 ]（其中一個成立就好）, not: 條件（不成立才算） }
    *   數字比較可寫 ">=10"、">3"、"<=2"、"<5"、"=4"，或只寫數字（= 至少這個數字）
+   *   好感度、關係也可以寫門檻的名字（THRESHOLD_NAMES）：">=love2" = 到了曖昧、"<confess" = 還沒到告白
+   *     好感度看 plan.bond 的 love1（心動）／love2（曖昧）／confess（告白）；關係看 plan.bond.cp 的同名門檻
+   *     之後在 data.js 改門檻數字，用名字寫的條件會跟著變
    *   只寫一個字串 = 有這個旗標 */
-  function cmp(val, rule) {
+  // THRESHOLD_NAMES：門檻的名字 → 數字（好感度：plan.bond；關係：plan.bond.cp）
+  function threshold(kind, name) {
+    var b = (D.plan || {}).bond || {}, src = kind === 'pair' ? (b.cp || {}) : b;
+    return src[name] != null ? +src[name] : null;
+  }
+  function cmp(val, rule, kind) {
     if (rule == null) return true;
     if (Array.isArray(rule)) return val >= rule[0] && val <= rule[1];
+    var t = /^\s*(>=|<=|>|<|==|=|!=)?\s*(love1|love2|confess)\s*$/.exec(String(rule));
+    if (t && (kind === 'aff' || kind === 'pair')) { var tv = threshold(kind, t[2]); if (tv == null) return true; rule = (t[1] || '>=') + tv; }
     var m = /^\s*(>=|<=|>|<|==|=|!=)?\s*(-?\d+(?:\.\d+)?)\s*$/.exec(String(rule));
     if (!m) return true;
     var n = +m[2];
@@ -237,7 +247,7 @@
     if (c.flag && ![].concat(c.flag).every(hasFlag)) return false;
     if (c.notFlag && [].concat(c.notFlag).some(hasFlag)) return false;
     var ok = ['aff', 'pair', 'awake'].every(function (kind) {
-      return Object.keys(c[kind] || {}).every(function (id) { return cmp(statGet(kind, id), c[kind][id]); });
+      return Object.keys(c[kind] || {}).every(function (id) { return cmp(statGet(kind, id), c[kind][id], kind); });
     });
     if (!ok) return false;
     // pairTop: ["m1-m4", "m1-m5", "m4-m5"] = 第一組的關係比後面每一組都高（一樣高不算）
