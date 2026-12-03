@@ -1,6 +1,40 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mx5yhe7tnz4w",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx5yfyjhetcz_mx5yhe3q2.mov"
+  ],
+  "dateISO": "2026-12-01",
+  "timeHM": "20:31",
+  "date": "2026年12月1日",
+  "time": "下午 8:31",
+  "raw": {
+   "duration": "0:15"
+  },
+  "created": 1796205676601,
+  "updated": 1796205676601
+ },
+ {
+  "id": "mx5yhe75p8k0",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx5yfyjhetcz_mx5yhe3q1.mov"
+  ],
+  "dateISO": "2026-12-01",
+  "timeHM": "20:31",
+  "date": "2026年12月1日",
+  "time": "下午 8:31",
+  "raw": {
+   "duration": "0:16"
+  },
+  "created": 1796205676577,
+  "updated": 1796205676578
+ },
+ {
   "id": "mx5narwlbzug",
   "app": "photos",
   "status": "public",
