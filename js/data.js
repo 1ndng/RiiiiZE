@@ -693,7 +693,7 @@ window.SITE_DATA = {
     albums: [
       { id: "amx87op", name: "🦌別亂撞" },
       { id: "amx87q4", name: "是🐶但能吃🍫" },
-      { id: "amx87s8", name: "映炤下很清熙☀️" },
+      { id: "amx87s8", name: "朝夕與你☀️" },
       { id: "amx87sx", name: "不是笨圓🍪！" },
       { id: "amx87tb", name: "676767" },
       { id: "amx8929", name: "讓🎵傳遍世界" },
@@ -701,7 +701,7 @@ window.SITE_DATA = {
       { id: "amx894n", name: "人生🪑和🪑綁定" },
       { id: "amx895m", name: "芋奶微微🧋" },
       { id: "amx896a", name: "💃直到末日" },
-      { id: "amx896x", name: "89duo" },
+      { id: "amx896x", name: "89笨蛋duo" },
       { id: "amx897m", name: "饅嘟國國王👑" },
       { id: "amx89ae", name: "靈異事件.." },
       { id: "amx89c9", name: "家有兩萌寵" },
