@@ -423,10 +423,10 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx93p4zvo111_mx93uyw46.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-09-20",
+  "timeHM": "09:39",
+  "date": "2025年9月20日",
+  "time": "上午 9:39",
   "people": [
    "m1",
    "m4",
@@ -436,7 +436,7 @@ window.SORT_ITEMS = [
    "album": "amx896a"
   },
   "created": 1796396117674,
-  "updated": 1796400874131
+  "updated": 1796405666849
  },
  {
   "id": "mx93v7f6y4nq",
@@ -445,10 +445,10 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx93p4zvo111_mx93uyw47.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-09-20",
+  "timeHM": "09:39",
+  "date": "2025年9月20日",
+  "time": "上午 9:39",
   "people": [
    "m1",
    "m5"
@@ -457,7 +457,7 @@ window.SORT_ITEMS = [
    "album": "amx96o9"
   },
   "created": 1796396117586,
-  "updated": 1796400878500
+  "updated": 1796405666849
  },
  {
   "id": "mx93v7cnd9ec",
@@ -576,10 +576,10 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx93p4zvo111_mx93uyw414.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-09-20",
+  "timeHM": "09:39",
+  "date": "2025年9月20日",
+  "time": "上午 9:39",
   "people": [
    "m1",
    "m4",
@@ -589,7 +589,7 @@ window.SORT_ITEMS = [
    "album": "amx896a"
   },
   "created": 1796396117069,
-  "updated": 1796401122842
+  "updated": 1796405666849
  },
  {
   "id": "mx93v6yjdgxz",
@@ -1125,15 +1125,22 @@ window.SORT_ITEMS = [
   "id": "mx93v52r5p9n",
   "app": "photos",
   "status": "public",
+  "text": "當志工、當小小領隊。",
   "images": [
    "images/sort/mx93p4zvo111_mx93uyw446.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-09-17",
+  "timeHM": "09:51",
+  "date": "2025年9月17日",
+  "time": "上午 9:51",
+  "people": [
+   "m6"
+  ],
+  "raw": {
+   "album": "amx87q4"
+  },
   "created": 1796396114548,
-  "updated": 1796396114550
+  "updated": 1796405889600
  },
  {
   "id": "mx93om6bkmu8",
@@ -1699,15 +1706,22 @@ window.SORT_ITEMS = [
   "id": "mx93j0wrrij5",
   "app": "photos",
   "status": "public",
+  "text": "是誰在會辦開19度冷氣披大毯子睡覺==",
   "images": [
    "images/sort/mx93f78rwisw_mx93iujp57.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-09-16",
+  "timeHM": "17:27",
+  "date": "2025年9月16日",
+  "time": "下午 5:27",
+  "people": [
+   "m2"
+  ],
+  "raw": {
+   "album": "amx897m"
+  },
   "created": 1796395549275,
-  "updated": 1796395549275
+  "updated": 1796405849497
  },
  {
   "id": "mx93j0voyaqv",
@@ -4273,15 +4287,10 @@ window.SORT_ITEMS = [
    "m3"
   ],
   "raw": {
-   "album": "amx89ae",
-   "if": {
-    "pair": {
-     "m2-m3": "love1"
-    }
-   }
+   "album": "amx89ae"
   },
   "created": 1796344127943,
-  "updated": 1796402971360
+  "updated": 1796405944328
  },
  {
   "id": "mx88wvy7zuh4",
