@@ -29,7 +29,7 @@
   }
   /* ---------- 進遊戲前先把要用到的檔案載好（標題畫面的進度條） ----------
    * 載：字型、遊戲裡的圖（頭像、背景、圖示…）、音樂、開場影片
-   * SORT 上傳的（images/sort/，很大）只載：IG 每則貼文的第一張、相簿裡的影片、X 貼文的影片；其他看到的時候才載
+   * SORT 上傳的（images/sort/，很大）只載：IG 每則貼文的第一張、相簿裡的影片、X 貼文的影片，而且只到目前這天＋明天；其他看到的時候才載
    * 載過一次之後手機會留著（瀏覽器快取），下次打開會很快跑完 */
   var preloaded = false;
   function assetList() {
@@ -46,16 +46,19 @@
       }
     })(D());
     // SORT 上傳的：IG 貼文第一張、相簿影片、X 貼文影片
+    //   跟著遊玩進度：只載到「目前這天＋明天」看得到的（還沒有進度 = 第 1 天）；沒寫 from 的 = 一開始就看得到
     var d = D(), ig = d.instagram || {}, VID = /\.(mp4|mov|webm|m4v)(\?|#|$)/i;
+    var g = G(), upTo = (hasProgress() && g ? g.day : 1) + 1;
+    function soon(x) { var f = x && (x.from || (x.raw || {}).from); return !f || !g || !g.dayOf || g.dayOf(f) <= upTo; }
     [ig].concat(ig.otherAccounts || [], ig.searchOnlyAccounts || []).forEach(function (a) {
       (a && a.posts || []).forEach(function (po) {
-        var u = po && (po.images || [])[0]; if (typeof u !== 'string') return;
+        var u = po && (po.images || [])[0]; if (typeof u !== 'string' || !soon(po)) return;
         add(u);
         if (/images\/sort\/[^?#]+\.(jpe?g|png|webp)$/i.test(u)) add(u.replace(/\.\w+$/, '') + '_s.jpg');   // 個人頁格子用的小圖
       });
     });
-    ((d.photos || {}).photos || []).forEach(function (ph) { if (ph && typeof ph.image === 'string' && VID.test(ph.image)) add(ph.image); });
-    ((d.x || {}).tweets || []).forEach(function (t) { (t && t.images || []).forEach(function (u) { if (typeof u === 'string' && VID.test(u)) add(u); }); });
+    ((d.photos || {}).photos || []).forEach(function (ph) { if (ph && typeof ph.image === 'string' && VID.test(ph.image) && soon(ph)) add(ph.image); });
+    ((d.x || {}).tweets || []).forEach(function (t) { if (soon(t)) (t && t.images || []).forEach(function (u) { if (typeof u === 'string' && VID.test(u)) add(u); }); });
     return out;
   }
   function loadOne(u, cb) {
