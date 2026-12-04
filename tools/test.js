@@ -132,7 +132,7 @@ const TESTS = [
     if (!(await p.$('.vn-name'))) throw new Error('按了開始沒有出現輸入名字');
     return p;
   }],
-  ['第一次遊玩：名字 → 生日 → 照片 → 不想配對 → 開始 → 鬧鐘 → 鎖定畫面 → 開場', async (b, base) => {
+  ['第一次遊玩：名字 → 生日 → 照片 → 不想配對 → 開始 → 鬧鐘 → 鎖定畫面 → 開場 → 探索時打開 IG 首頁 → 9/1', async (b, base) => {
     const p = await open(b, base, {});
     await p.fill('.vn-name input', '小明'); await p.click('.vn-name button[type=submit]'); await sleep(500);
     await p.click('.vn-name button[type=submit]'); await sleep(500);   // 生日（預設值）
@@ -152,9 +152,10 @@ const TESTS = [
     await unlock(p, bday);
     if (!(await p.$('.vn'))) throw new Error('解鎖後沒有開場劇情');
     await clickStory(p, async () => p.evaluate(() => INTRO.exploring()), 200);   // 中間有停在手機畫面的 2、2、2 秒
-    await p.evaluate(() => location.hash = '#/kakao'); await sleep(1500);
+    // 探索時打開 IG（主畫面的 IG = 首頁動態，有成員的貼文）→ 1 秒後想起來，進到 9/1
+    await p.evaluate(() => location.hash = '#/ig/home'); await sleep(1500);
     const ok = await clickStory(p, async () => (await text(p, '.vn-text') || '').indexOf('校門') >= 0, 120);
-    if (!ok) throw new Error('打開 KakaoTalk 後沒有進到 9/1');
+    if (!ok) throw new Error('探索時打開 IG 首頁後沒有進到 9/1');
     return p;
   }],
   ['開學週：9/1 劇情 → 元彬的聊天 → 繼續 → 9/2', async (b, base) => {

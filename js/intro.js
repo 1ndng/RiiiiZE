@@ -252,6 +252,7 @@
   /* 探索中「看到成員的照片」超過 1 秒（data.js 的 intro.seeMs）→ 想起來，探索結束
    *   KakaoTalk：一打開就是（好友列表上有成員的大頭照）
    *   IG：點進成員的主頁或成員的貼文（只打開 IG 看到自己的主頁不算）
+   *   IG 首頁：動態裡有成員的貼文
    *   X：點進成員的主頁
    *   相簿：相簿裡有寫 cast 的照片（例如 { image: "…", cast: "m4" }）才算 */
   var seeTimer = null;
@@ -264,6 +265,13 @@
     var parts = location.hash.replace(/^#\/?/, '').split('/').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
     if (parts[0] === 'kakao') return true;
     if (parts[0] === 'ig' && parts[1] === 'u') return memberIG(parts[2]);
+    // IG 首頁：動態裡有成員的貼文（照開場那天看得到的）就算看到了
+    if (parts[0] === 'ig' && parts[1] === 'home') {
+      var ig = D().instagram || {};
+      return [ig].concat(ig.otherAccounts || [], ig.searchOnlyAccounts || []).some(function (a) {
+        return a.cast && (a.posts || []).some(function (p) { return !window.GAME || window.GAME.unlocked(p); });
+      });
+    }
     if (parts[0] === 'x' && parts[1] === 'u') return memberX(parts[2]);
     if (parts[0] === 'photos') return ((D().photos || {}).photos || []).some(function (ph) { return ph.cast && (!window.GAME || window.GAME.unlocked(ph)); });
     return false;
