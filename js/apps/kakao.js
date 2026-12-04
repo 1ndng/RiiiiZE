@@ -124,8 +124,10 @@
     return day[0] === +t[1] ? day[1] + '月' + day[2] + '日' : day[0] + '/' + day[1] + '/' + day[2];
   }
   // 玩家傳的訊息、即時訊息、通話紀錄：照傳的那天補上日期線
+  // SORT 的聊天紀錄寫了 showFrom（那段的日期）：那天之前不顯示
+  function shown(m) { return !m || !m.showFrom || !window.GAME || window.GAME.unlocked({ from: m.showFrom }); }
   function messagesOf(f) {
-    var base = f.messages || [], extra = state().msgs[f.id] || [];
+    var base = (f.messages || []).filter(shown), extra = state().msgs[f.id] || [];
     if (!extra.length) return base;
     var lastDate = ''; base.forEach(function (m) { if (m.date) lastDate = m.date; });
     var out = base.slice();

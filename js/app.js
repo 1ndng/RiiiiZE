@@ -323,6 +323,7 @@
     star: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/><path d="m12 6.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="currentColor"/></svg>',
     right: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     // 多張照片的貼文：白色實心圓角方塊＋右下的 L 形線
+    reel: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg>',
     multi: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="14.5" height="14.5" rx="3" fill="#fff"/><path d="M21 7.5v10.5a3 3 0 0 1-3 3H7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
     close: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>',
@@ -598,7 +599,10 @@
     return {
       images: p.images && p.images.length ? p.images : [''],
       likes: p.likes, likedBy: p.likedBy, caption: p.caption, time: p.time,
-      comments: p.comments || [], tagged: p.tagged || []
+      // 留言、回覆也可以寫 from／if（SORT 的留言照留言日期）：還沒到的不顯示
+      comments: (p.comments || []).filter(unlocked).map(function (c) {
+        return c && c.replies && c.replies.some(function (r) { return !unlocked(r); }) ? Object.assign({}, c, { replies: c.replies.filter(unlocked) }) : c;
+      }), tagged: p.tagged || []
     };
   }
 
@@ -651,6 +655,17 @@
   }
   // data.js 裡預先儲存的貼文（換成 "帳號/編號"）
   // 影片的封面圖（GitHub 自動產生的 xxx_poster.jpg；沒有就空白）
+  // IG 貼文的照片或影片：grid = 格子縮圖（影片右上角有播放符號）；car = 貼文裡（自動靜音循環播放，點一下開關聲音）
+  function isVid(src) { return /\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(String(src || '')); }
+  function igMedia(src, where) {
+    if (!isVid(src)) return '<img src="' + esc(src) + '" alt="">';
+    var pos = posterOf(src);
+    return where === 'grid' ? '<video src="' + esc(src) + '#t=0.1"' + (pos ? ' poster="' + esc(pos) + '"' : '') + ' muted playsinline preload="metadata"></video>'
+      : '<video src="' + esc(src) + '"' + (pos ? ' poster="' + esc(pos) + '"' : '') + ' muted loop autoplay playsinline preload="metadata" data-igvid></video>';
+  }
+  function gridBadge(po) {
+    return isVid(po.images[0]) ? '<span class="ig-multi">' + ICON.reel + '</span>' : po.images.length > 1 ? '<span class="ig-multi">' + ICON.multi + '</span>' : '';
+  }
   function posterOf(src) {
     var p = String(src || '').replace(/\.\w+$/, '') + '_poster.jpg';
     return (window.SITE_MEDIA || []).indexOf(p) >= 0 ? p : '';
@@ -668,8 +683,7 @@
     if (!refs.length) return emptyText ? '<div class="ig-empty">' + esc(emptyText) + '</div>' : '';
     return '<div class="ig-grid">' + refs.map(function (r) {
       var po = postObj(r.owner.posts[r.idx]);
-      return '<a href="' + postHref(r.owner, r.idx) + '"><img src="' + esc(po.images[0]) + '" alt="">' +
-        (po.images.length > 1 ? '<span class="ig-multi">' + ICON.multi + '</span>' : '') + '</a>';
+      return '<a href="' + postHref(r.owner, r.idx) + '">' + igMedia(po.images[0], 'grid') + gridBadge(po) + '</a>';
     }).join('') + '</div>';
   }
   // 轉發：data.js 的 reposts（"帳號/貼文編號"）＋玩家按的轉發（新的在前）
@@ -767,8 +781,7 @@
         }).join('') + '</div>' : '<div class="ig-empty">' + esc(t.noArchive) + '</div>')
       : (ps.length ? '<div class="ig-grid">' + ps.map(function (x) {
           var po = postObj(x.p);
-          return '<a href="' + x.href + '"><img src="' + esc(po.images[0]) + '" alt="">' +
-            (po.images.length > 1 ? '<span class="ig-multi">' + ICON.multi + '</span>' : '') + '</a>';
+          return '<a href="' + x.href + '">' + igMedia(po.images[0], 'grid') + gridBadge(po) + '</a>';
         }).join('') + '</div>' : '<div class="ig-empty">' + esc(t.noArchive) + '</div>');
     $('#ig-overlay').innerHTML = '';
     $('#ig-scroll').innerHTML =
@@ -882,9 +895,7 @@
         (g === currentAccount() && src !== 'archive' ? '<button class="ig-ico" data-post-menu>' + ICON.more + '</button>' : '') +
       '</div>' +
       '<div class="ig-car-wrap">' +
-        '<div class="ig-car" id="ig-car">' + p.images.map(function (src) {
-          return '<img src="' + esc(src) + '" alt="">';
-        }).join('') + '</div>' +
+        '<div class="ig-car" id="ig-car">' + p.images.map(function (src) { return igMedia(src, 'car'); }).join('') + '</div>' +
         (n > 1 ? '<span class="ig-car-count" id="ig-car-count">1/' + n + '</span>' : '') +
         '<span class="ig-bigheart" id="ig-bigheart">' + ICON.heartFill + '</span>' +
       '</div>' +
@@ -895,13 +906,14 @@
 
     var car = $('#ig-car');
     // 和 IG 一樣：整篇貼文的框照第一張照片的比例（最高 3:4、最寬 1.91:1），其他張填滿同一個框
-    var firstImg = car.querySelector('img');
+    var firstImg = car.firstElementChild, isV = firstImg && firstImg.tagName === 'VIDEO';
     function fitRatio() {
-      if (!firstImg.naturalWidth) return;
-      var r = Math.min(1.91, Math.max(0.75, firstImg.naturalWidth / firstImg.naturalHeight));
+      var w = isV ? firstImg.videoWidth : firstImg.naturalWidth, h = isV ? firstImg.videoHeight : firstImg.naturalHeight;
+      if (!w) return;
+      var r = Math.min(1.91, Math.max(0.75, w / h));
       car.style.setProperty('--ar', r);
     }
-    if (firstImg.complete) fitRatio(); else firstImg.addEventListener('load', fitRatio);
+    if (firstImg) { if (isV ? firstImg.readyState >= 1 : firstImg.complete) fitRatio(); else firstImg.addEventListener(isV ? 'loadedmetadata' : 'load', fitRatio); }
     if (n > 1) car.addEventListener('scroll', function () {
       var i = Math.round(car.scrollLeft / car.clientWidth);
       $('#ig-car-count').textContent = (i + 1) + '/' + n;
@@ -909,8 +921,9 @@
     });
     // 圖片點兩下 → 按讚（只會按讚，不會取消）
     var lastTap = 0;
-    car.addEventListener('click', function () {
-      var now = Date.now();
+    car.addEventListener('click', function (e) {
+      var now = Date.now(), v = e.target.closest && e.target.closest('[data-igvid]');
+      if (v) { v.muted = !v.muted; if (v.paused) v.play().catch(function () {}); }   // 影片：點一下開關聲音
       if (now - lastTap < 320) {
         store.likes[actKey(curPost.key)] = 1; saveStore(); refreshPostActions();
         var h = $('#ig-bigheart'); h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
