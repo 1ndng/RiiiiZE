@@ -1141,34 +1141,6 @@ window.SORT_ITEMS = [
   "updated": 1796398125415
  },
  {
-  "id": "mx93j3506vi8",
-  "app": "photos",
-  "status": "public",
-  "images": [
-   "images/sort/mx93f78rwisw_mx93iujp7.jpg"
-  ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
-  "created": 1796395552164,
-  "updated": 1796395552164
- },
- {
-  "id": "mx93j3340iw8",
-  "app": "photos",
-  "status": "public",
-  "images": [
-   "images/sort/mx93f78rwisw_mx93iujp6.jpg"
-  ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
-  "created": 1796395552096,
-  "updated": 1796395552096
- },
- {
   "id": "mx93j28iwztz",
   "app": "photos",
   "status": "public",
