@@ -785,7 +785,8 @@ window.SITE_DATA = {
       { id: "amx96rx", name: "就要磁一輩子" },
       { id: "amx96sp", name: "一主一貓一狗" },
       { id: "amx96u2", name: "好多人啊.jpg" },
-      { id: "amx96vj", name: "我有哥哥你有嗎" }
+      { id: "amx96vj", name: "我有哥哥你有嗎" },
+      { id: "amx99yr", name: "貓咪兄弟" }
     ]                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
     // 介面文字可以在 text: { … } 裡改（預設值寫在 js/engine/photos.js 的 T_DEFAULT）
   },
