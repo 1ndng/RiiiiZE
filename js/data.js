@@ -396,7 +396,7 @@ window.SITE_DATA = {
      *   from～until 之間才會觸發；一天最多一段 */
     //   cp = 成員之間的 CP 線：關係到 love1 心動 → love2 曖昧 → confess 告白（在一起，記旗標 couple_m1-m2）；和愛情線一樣三個階段
     //   每位成員最多一對；玩家的戀人、已經在一對裡的人不會進第 2 階段以後；CP 成立的人也不會進玩家的愛情線
-    bond: { love1: 50, love2: 85, confess: 110, from: "09-08", until: "08-23",
+    bond: { love1: 50, love2: 85, confess: 130, from: "09-08", until: "08-23",
       cp: { love1: 25, love2: 40, confess: 50 } },   // 專心追一位 → 6 月前告白；專心推一對 → 6 月前在一起；一位＋一對 → 8 月前都可以
     homeBg: "images/bg/home.jpg",   // 回家、星期日待在家的背景
     /* 隨機劇情：去某個日程、遇到某人（或某兩人）時，有 chance 的機率觸發（目前 20%）（一天最多一段：中了就從遇到的人符合的名單裡抽一段；可以重複觸發）
@@ -423,7 +423,7 @@ window.SITE_DATA = {
    * （一年下來的好感度很高，下面的數字是暫定，之後照試玩結果調）
    */
   romance: {
-    lover: { aff: 110, flag: "confess_{id}" },   // 告白過（plan.bond.confess）＝戀人
+    lover: { aff: 130, flag: "confess_{id}" },   // 告白過（plan.bond.confess）＝戀人
     couple: { pair: 50, flag: "couple_{pair}" },   // CP 線走到「在一起」（plan.bond.cp.confess）＝一對
     // 個人覺醒 = 覺醒度到 value（每人一樣、不會下降）
     //   覺醒度只能靠「在手機裡找到線索」增加：IG 貼文／限動、X 貼文、照片、備忘錄、KakaoTalk 訊息寫 clue: "m3_1"，
