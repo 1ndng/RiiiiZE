@@ -1,6 +1,141 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mx94dokk89j2",
+  "app": "x",
+  "status": "public",
+  "text": "可能算社遊",
+  "images": [
+   "images/sort/mx94dokk89j2_mx94fj5y1.jpg",
+   "images/sort/mx94dokk89j2_mx94fj5y2.jpg"
+  ],
+  "dateISO": "2026-01-17",
+  "timeHM": "19:52",
+  "account": "bin032",
+  "comments": [],
+  "time": "1月17日",
+  "date": "下午 7:52 · 2026/1/17",
+  "created": 1796396979620,
+  "updated": 1796397093469
+ },
+ {
+  "id": "mx94bxxvw6kc",
+  "app": "x",
+  "status": "public",
+  "text": "🐈‍⬛君～",
+  "images": [
+   "images/sort/mx94bxxvw6kc_mx94cs281.jpg",
+   "images/sort/mx94bxxvw6kc_mx94cs282.jpg",
+   "images/sort/mx94bxxvw6kc_mx94cs283.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "account": "shotaroo0",
+  "comments": [],
+  "time": "8月31日",
+  "date": "下午 10:00 · 2026/8/31",
+  "created": 1796396898451,
+  "updated": 1796396955598
+ },
+ {
+  "id": "mx949m82qdzv",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx949m82qdzv_mx94a88g2.jpg",
+   "images/sort/mx949m82qdzv_mx94a88g1.jpg"
+  ],
+  "dateISO": "2026-04-27",
+  "timeHM": "21:39",
+  "account": "252525252_",
+  "comments": [],
+  "time": "4月27日",
+  "date": "下午 9:39 · 2026/4/27",
+  "created": 1796396789955,
+  "updated": 1796396891293
+ },
+ {
+  "id": "mx946blj8ylu",
+  "app": "x",
+  "status": "public",
+  "text": "和哥",
+  "images": [
+   "images/sort/mx946blj8ylu_mx946q6t1.jpg"
+  ],
+  "dateISO": "2026-02-24",
+  "timeHM": "16:05",
+  "account": "sungchan913",
+  "comments": [],
+  "time": "2月24日",
+  "date": "下午 4:05 · 2026/2/24",
+  "created": 1796396636215,
+  "updated": 1796396785812
+ },
+ {
+  "id": "mx942i6he892",
+  "app": "x",
+  "status": "public",
+  "text": "HBD to SH🎂",
+  "images": [
+   "images/sort/mx942i6he892_mx942vmd1.jpg"
+  ],
+  "dateISO": "2025-11-21",
+  "timeHM": "22:53",
+  "account": "antonnie",
+  "comments": [],
+  "time": "11月21日",
+  "date": "下午 10:53 · 2025/11/21",
+  "created": 1796396458121,
+  "updated": 1796396540358
+ },
+ {
+  "id": "mx93zjq1mjh9",
+  "app": "x",
+  "status": "public",
+  "text": "今天是粉色💝",
+  "images": [
+   "images/sort/mx93zjq1mjh9_mx941td11.mp4"
+  ],
+  "dateISO": "2025-10-21",
+  "timeHM": "22:00",
+  "account": "shotaroo0",
+  "comments": [],
+  "time": "10月21日",
+  "date": "下午 10:00 · 2025/10/21",
+  "created": 1796396320154,
+  "updated": 1796396576076
+ },
+ {
+  "id": "mx93xm9x0l34",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx93xm9x0l34_mx93z0hq1.mp4"
+  ],
+  "dateISO": "2026-08-22",
+  "timeHM": "19:49",
+  "account": "252525252_",
+  "comments": [],
+  "time": "8月22日",
+  "date": "下午 7:49 · 2026/8/22",
+  "created": 1796396230149,
+  "updated": 1796396609408
+ },
+ {
+  "id": "mx93v7ukxzzl",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx93p4zvo111_mx93uyw41.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "date": "2026年8月31日",
+  "time": "下午 10:00",
+  "created": 1796396118140,
+  "updated": 1796396118140
+ },
+ {
   "id": "mx93v7rwq2c3",
   "app": "photos",
   "status": "public",
