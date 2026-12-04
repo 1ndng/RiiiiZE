@@ -607,6 +607,61 @@ const TESTS = [
     if (await p.evaluate(() => SITE_DATA.photos.photos.filter(x => x.saved).length) !== 2) throw new Error('重新整理之後還要在相簿裡');
     return p;
   }],
+  ['IG 首頁、發文、限動、通知：主畫面點 IG → 首頁動態；從手機選照片發文／限動；下週打開手機有讚（少於粉絲數、名字是成員）→ 通知、鎖定畫面、通知中心', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'night' }, 'riiiize-flags': Object.assign({ freephone_14: 1, 'daychat_09-14': 1, giftdone_14: 1, phone_unlocked: 1 }, NIGHT7_FLAGS) }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn').forEach(v => v.parentNode.removeChild(v)); location.hash = '#/home'; });
+    await sleep(500);
+    const href = await p.$eval('.home-grid a[aria-label="Instagram"]', a => a.getAttribute('href'));
+    if (href !== '#/ig/home') throw new Error('主畫面的 IG 要打開首頁：' + href);
+    await p.evaluate(() => { location.hash = '#/ig/home'; }); await sleep(700);
+    if (!(await p.$('#ig-tabbar:not([hidden])'))) throw new Error('要有分頁列');
+    if (!(await p.$$('.ig-feed-post')).length) throw new Error('首頁要有貼文');
+    if (!(await p.$('.ig-stories-row [data-ig-newstory]'))) throw new Error('限動列第一個是「你的限動」（＋）');
+    // 發文：＋ → 貼文 → 選照片 → 寫說明 → 分享
+    await p.click('[data-ig-new]'); await sleep(300);
+    const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-ig-pick="post"]')]);
+    await fc.setFiles(require('path').join(__dirname, '..', 'images', 'default_avatar.png'));
+    await p.waitForSelector('#ig-compose-cap', { timeout: 8000 });
+    await p.fill('#ig-compose-cap', '測試發文');
+    await p.click('[data-ig-share]'); await sleep(1200);
+    if ((await p.evaluate(() => location.hash)) !== '#/ig') throw new Error('發文後到自己的個人頁');
+    const first = await p.$eval('#ig-scroll .ig-grid a', a => a.getAttribute('href'));
+    if (first !== '#/ig/post/0') throw new Error('新貼文要在第一格：' + first);
+    // 限動：首頁「你的限動」＋
+    await p.evaluate(() => { location.hash = '#/ig/home'; }); await sleep(500);
+    const [fc2] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-ig-newstory]')]);
+    await fc2.setFiles(require('path').join(__dirname, '..', 'images', 'default_avatar.png'));
+    await p.waitForSelector('.ig-compose-story', { timeout: 8000 });
+    await p.click('[data-ig-share]'); await sleep(1200);
+    if (!(await p.$('.ig-stories-row a[href="#/ig/story/me"] .has-story'))) throw new Error('發了限動，「你的限動」要有彩色外框');
+    // 當天還沒有讚
+    if (await p.evaluate(() => JSON.parse(localStorage.getItem('riiiize-igmine')).notifs.length)) throw new Error('當天不該有讚');
+    // 下週（第 21 天）打開手機
+    await p.evaluate(() => { GAME.setDay(21); location.hash = '#/home'; }); await sleep(300);
+    await p.evaluate(() => { location.hash = '#/ig/home'; }); await sleep(800);
+    const m = await p.evaluate(() => JSON.parse(localStorage.getItem('riiiize-igmine')));
+    if (m.notifs.length !== 2) throw new Error('貼文、限動各一則通知：' + m.notifs.length);
+    const members = ['shotaroo0', 'seokkkk', 'sungchan913', 'bin032', '252525252_', 'antonnie'];
+    for (const x of m.posts.concat(m.stories)) {
+      if (!(x.likes > 0 && x.likes < 385)) throw new Error('讚數要少於粉絲數：' + x.likes);
+      if (!x.likers.length || x.likers.some(u => members.indexOf(u) < 0)) throw new Error('顯示的人要是成員：' + x.likers);
+    }
+    if (!(await p.$('#ig-tabbar .ig-tab-dot'))) throw new Error('有新通知：愛心要有紅點');
+    // 通知中心
+    await p.click('#nc-pull'); await sleep(500);
+    const nc = await p.$$eval('#nc .lc-note b', a => a.map(x => x.textContent));
+    if (nc.filter(x => x === 'Instagram').length !== 2) throw new Error('通知中心要有 IG 通知：' + nc.join('、'));
+    await p.click('#nc [data-nc-open]'); await sleep(800);
+    if ((await p.evaluate(() => location.hash)) !== '#/ig/activity') throw new Error('點 IG 通知 → IG 通知頁');
+    const acts = await p.$$eval('.ig-act-t', a => a.map(x => x.textContent));
+    if (acts.length !== 2 || !/說你的貼文讚/.test(acts.join(''))) throw new Error('通知頁：' + acts.join('｜'));
+    if (await p.evaluate(() => JSON.parse(localStorage.getItem('riiiize-igmine')).notifs.some(n => !n.seen))) throw new Error('打開通知頁之後要算看過');
+    // 貼文頁的讚
+    await p.evaluate(() => { location.hash = '#/ig/post/0'; }); await sleep(600);
+    const liked = await text(p, '#ig-post-actions .ig-likedby');
+    if (!/和其他 \d+ 人都說讚/.test(liked || '')) throw new Error('貼文要顯示「XXX 和其他 N 人都說讚」：' + liked);
+    return p;
+  }],
   ['14 日送禮：請別人送（兩次選擇）', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'morning' } }));
     await p.waitForSelector('.sch-col button', { timeout: 8000 });

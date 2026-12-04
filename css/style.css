@@ -552,3 +552,63 @@ div.ig-frow-main { cursor: default; }
 .ig-cmt-more { padding: 0 16px 6px 60px; }
 .ig-cmt-more button { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; color: #737373; }
 .ig-cmt-more i { width: 24px; height: 1px; background: #c7c7c7; }
+
+/* ============ IG：分頁列、首頁動態、通知、發文（js/app.js 的 IG 首頁那一段） ============ */
+.ig-tabbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; height: 82px; padding: 8px 10px 30px; display: flex; justify-content: space-around; align-items: center; background: #fff; border-top: .5px solid #dbdbdb; }
+.ig-tabbar[hidden] { display: none; }
+.ig-tabbar > a, .ig-tabbar > button { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #000; background: none; border: 0; }
+.ig-tabbar svg { width: 26px; height: 26px; }
+.ig-tabbar img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.ig-tabbar a.on img { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #000; }
+.ig-tab-dot { position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #ff3040; }
+.ig.ig-has-tabs .app-scroll { padding-bottom: 92px; }
+.ig-home-top .ig-logo { font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive; font-size: 27px; font-weight: 600; padding-left: 4px; }
+.ig-stories-row { display: flex; gap: 14px; padding: 8px 12px 12px; overflow-x: auto; scrollbar-width: none; border-bottom: .5px solid #efefef; }
+.ig-stories-row::-webkit-scrollbar { display: none; }
+.ig-sr { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 72px; color: #000; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; }
+.ig-sr .ig-avatar { width: 68px; height: 68px; }
+.ig-sr small { max-width: 72px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ig-sr-plus { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; border-radius: 50%; background: #0095f6; color: #fff; border: 2.5px solid #fff; font-style: normal; font-weight: 700; font-size: 16px; line-height: 16px; text-align: center; }
+.ig-feed-post { border-bottom: .5px solid #efefef; padding-bottom: 10px; }
+.ig-feed-cmts { display: block; padding: 2px 14px; color: #737373; text-decoration: none; }
+.ig-acts { padding: 4px 0; }
+.ig-act { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #000; text-decoration: none; }
+.ig-act.new { background: #f0f7ff; }
+.ig-act-avs { position: relative; flex: none; width: 44px; height: 44px; }
+.ig-act-avs img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.ig-act-avs.two img { position: absolute; width: 32px; height: 32px; border: 2px solid #fff; }
+.ig-act-avs.two img:first-child { top: 0; right: 0; } .ig-act-avs.two img:last-child { bottom: 0; left: 0; }
+.ig-act-t { flex: 1; font-size: 14px; line-height: 1.35; }
+.ig-act-t small { color: #737373; font-size: 13px; }
+.ig-act-thumb { width: 44px; height: 44px; object-fit: cover; flex: none; }
+.ig-new-opt { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 20px; font-size: 16px; background: none; border: 0; color: #000; text-align: left; }
+.ig-new-opt svg { width: 26px; height: 26px; }
+.ig-compose { position: absolute; inset: 0; z-index: 30; background: #fff; overflow-y: auto; padding-top: 44px; }
+.ig-share-btn { color: #0095f6; font-weight: 600; font-size: 15px; background: none; border: 0; padding: 0 14px; }
+.ig-compose-car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+.ig-compose-car img { flex: none; width: 100%; aspect-ratio: 1; object-fit: cover; scroll-snap-align: start; }
+.ig-compose-cap { display: block; width: calc(100% - 28px); margin: 12px 14px; min-height: 90px; border: 0; outline: none; resize: none; font: inherit; font-size: 15px; }
+.ig-compose-story { position: relative; margin: 8px; border-radius: 14px; overflow: hidden; background: #000; height: calc(100% - 70px); }
+.ig-compose-story img { width: 100%; height: 100%; object-fit: cover; }
+.ig-story-share { position: absolute; right: 14px; bottom: 16px; padding: 10px 16px; border-radius: 22px; background: #fff; color: #000; font-weight: 600; border: 0; }
+
+/* ============ 通知中心（從最上面往下拉） ============ */
+.nc-pull { position: absolute; left: 0; right: 0; top: 0; height: 22px; z-index: 52; }
+.phone.locked .nc-pull, #phone:has(.vn) .nc-pull, #phone:has(.day-stage) .nc-pull, #phone:has(.pl) .nc-pull, #phone:has(.vn-name) .nc-pull, #phone:has(.kc) .nc-pull { display: none; }
+.nc { position: absolute; inset: 0; z-index: 95; background: #222 center / cover no-repeat; color: #fff; transform: translateY(-100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.nc.show { transform: none; }
+.nc::before { content: ""; position: absolute; inset: 0; background: rgba(20,14,34,.45); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.nc-in { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 56px 12px 18px; }
+.nc .lc-date { font-size: 18px; font-weight: 600; }
+.nc .lc-time { font-size: 72px; font-weight: 700; line-height: 1.05; margin-bottom: 18px; }
+.nc-title { align-self: flex-start; margin: 0 6px 8px; font-size: 20px; font-weight: 700; }
+.nc-list { width: 100%; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.nc-empty { text-align: center; opacity: .7; margin-top: 30px; }
+.nc-handle { width: 134px; height: 5px; border-radius: 3px; background: #fff; margin-top: 10px; cursor: pointer; }
+
+.ig-home-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 12px 0 14px; background: #fff; }
+.ig-home-top .ig-ico svg { width: 26px; height: 26px; }
+.ig-compose-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 44px; padding: 0 6px; border-bottom: .5px solid #efefef; }
+.ig-compose-head b { font-size: 16px; }
+.ig-compose-head > button { justify-self: start; white-space: nowrap; background: none; border: 0; font: inherit; font-size: 15px; padding: 0 8px; color: #000; }
+.ig-compose-head > .ig-share-btn, .ig-compose-head > span { justify-self: end; color: #0095f6; font-weight: 600; }
