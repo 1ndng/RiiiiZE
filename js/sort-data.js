@@ -217,9 +217,9 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx88u3lnyx3g_mx88wv1r10.jpg"
   ],
-  "dateISO": "2026-08-30",
+  "dateISO": "2026-06-23",
   "timeHM": "22:00",
-  "date": "2026年8月30日",
+  "date": "2026年6月23日",
   "time": "下午 10:00",
   "people": [
    "m1",
@@ -229,7 +229,7 @@ window.SORT_ITEMS = [
    "album": "amx89c9"
   },
   "created": 1796344127935,
-  "updated": 1796362939548
+  "updated": 1796363617744
  },
  {
   "id": "mx88wvxzvj4p",
@@ -238,18 +238,26 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx88u3lnyx3g_mx88wv1r9.jpg"
   ],
-  "dateISO": "2026-08-30",
+  "dateISO": "2026-06-15",
   "timeHM": "22:00",
-  "date": "2026年8月30日",
+  "date": "2026年6月15日",
   "time": "下午 10:00",
   "people": [
    "m6"
   ],
   "raw": {
-   "album": "amx87q4"
+   "album": "amx87q4",
+   "if": {
+    "pair": {
+     "m2-m6": "<love2"
+    },
+    "aff": {
+     "m6": "love2"
+    }
+   }
   },
   "created": 1796344127927,
-  "updated": 1796362934742
+  "updated": 1796363691393
  },
  {
   "id": "mx88wvxqcafh",
@@ -258,19 +266,24 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx88u3lnyx3g_mx88wv1r8.jpg"
   ],
-  "dateISO": "2026-08-30",
+  "dateISO": "2026-06-15",
   "timeHM": "22:00",
-  "date": "2026年8月30日",
+  "date": "2026年6月15日",
   "time": "下午 10:00",
   "people": [
    "m2",
    "m6"
   ],
   "raw": {
-   "album": "amx89cr"
+   "album": "amx89cr",
+   "if": {
+    "pair": {
+     "m2-m6": "love2"
+    }
+   }
   },
   "created": 1796344127918,
-  "updated": 1796362931147
+  "updated": 1796363677834
  },
  {
   "id": "mx88wvxcudt5",
@@ -700,9 +713,9 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx86umzxw536_mx86wqor6.jpg"
   ],
-  "dateISO": "2026-08-31",
+  "dateISO": "2026-06-19",
   "timeHM": "22:00",
-  "date": "2026年8月31日",
+  "date": "2026年6月19日",
   "time": "下午 10:00",
   "people": [
    "m1"
@@ -711,7 +724,7 @@ window.SORT_ITEMS = [
    "album": "amx895m"
   },
   "created": 1796340762616,
-  "updated": 1796362958896
+  "updated": 1796363587338
  },
  {
   "id": "mx86wr8yxld8",
