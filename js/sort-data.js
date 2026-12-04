@@ -2449,7 +2449,7 @@ window.SORT_ITEMS = [
   "id": "impxr",
   "app": "x",
   "status": "public",
-  "text": "謝謝今天給我祝福的你們！\n另外我最想收到的生日禮物是錢",
+  "text": "謝謝你們！\n另外我最想收到的生日禮物是錢",
   "images": [
    "images/sort/impxr_mx875jy11.jpg",
    "images/sort/impxr_mx875jy12.jpg"
@@ -2475,6 +2475,6 @@ window.SORT_ITEMS = [
    ]
   },
   "created": 1700000000027,
-  "updated": 1796341173253
+  "updated": 1796360863781
  }
 ];
