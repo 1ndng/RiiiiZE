@@ -424,9 +424,9 @@ window.SORT_ITEMS = [
    "images/sort/mx93p4zvo111_mx93uyw46.jpg"
   ],
   "dateISO": "2025-09-20",
-  "timeHM": "09:39",
+  "timeHM": "23:43",
   "date": "2025年9月20日",
-  "time": "上午 9:39",
+  "time": "下午 11:43",
   "people": [
    "m1",
    "m4",
@@ -436,7 +436,7 @@ window.SORT_ITEMS = [
    "album": "amx896a"
   },
   "created": 1796396117674,
-  "updated": 1796405666849
+  "updated": 1796406861168
  },
  {
   "id": "mx93v7f6y4nq",
@@ -446,9 +446,9 @@ window.SORT_ITEMS = [
    "images/sort/mx93p4zvo111_mx93uyw47.jpg"
   ],
   "dateISO": "2025-09-20",
-  "timeHM": "09:39",
+  "timeHM": "23:42",
   "date": "2025年9月20日",
-  "time": "上午 9:39",
+  "time": "下午 11:42",
   "people": [
    "m1",
    "m5"
@@ -457,7 +457,7 @@ window.SORT_ITEMS = [
    "album": "amx96o9"
   },
   "created": 1796396117586,
-  "updated": 1796405666849
+  "updated": 1796406841504
  },
  {
   "id": "mx93v7cnd9ec",
@@ -573,6 +573,7 @@ window.SORT_ITEMS = [
   "id": "mx93v70thn65",
   "app": "photos",
   "status": "public",
+  "text": "練舞時不知誰提了想去看熊貓，於是就真的來看了......",
   "images": [
    "images/sort/mx93p4zvo111_mx93uyw414.jpg"
   ],
@@ -589,7 +590,7 @@ window.SORT_ITEMS = [
    "album": "amx896a"
   },
   "created": 1796396117069,
-  "updated": 1796405666849
+  "updated": 1796406826353
  },
  {
   "id": "mx93v6yjdgxz",
