@@ -299,7 +299,6 @@ window.SITE_DATA = {
       { image: "images/sort/story_mx91bn7n3.jpg" },
       { image: "images/sort/story_mx91bn7n4.jpg" },
       { image: "images/sort/story_mx91bn7n5.jpg" },
-      { image: "images/sort/story_mx91bn7n6.jpg" },
       { image: "images/sort/story_mx91bn7n7.jpg" },
       { image: "images/sort/story_mx91bn7n8.jpg" }
     ] } },
