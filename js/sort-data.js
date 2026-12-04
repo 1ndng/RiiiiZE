@@ -1,6 +1,55 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mx94zd0cgcxf",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx94zd0cgcxf_mx94zuul1.jpg"
+  ],
+  "dateISO": "2025-11-25",
+  "timeHM": "23:53",
+  "account": "252525252_",
+  "comments": [],
+  "time": "11月25日",
+  "date": "下午 11:53 · 2025/11/25",
+  "created": 1796397991069,
+  "updated": 1796398025305
+ },
+ {
+  "id": "mx94y3d4dzth",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx94y3d4dzth_mx94yxqk1.jpg"
+  ],
+  "dateISO": "2026-04-27",
+  "timeHM": "21:46",
+  "account": "bin032",
+  "comments": [],
+  "time": "4月27日",
+  "date": "下午 9:46 · 2026/4/27",
+  "created": 1796397931913,
+  "updated": 1796397986314
+ },
+ {
+  "id": "mx94vp2a8ku6",
+  "app": "x",
+  "status": "public",
+  "text": "這兩位大叔是？",
+  "images": [
+   "images/sort/mx94vp2a8ku6_mx94w7uy1.jpg"
+  ],
+  "dateISO": "2026-07-21",
+  "timeHM": "22:00",
+  "account": "252525252_",
+  "comments": [],
+  "time": "7月21日",
+  "date": "下午 10:00 · 2026/7/21",
+  "created": 1796397820067,
+  "updated": 1796397868209
+ },
+ {
   "id": "mx94uhaisxgp",
   "app": "x",
   "status": "public",
