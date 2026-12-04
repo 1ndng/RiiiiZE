@@ -544,7 +544,7 @@ const TESTS = [
   ['IG：成員的粉絲／追蹤中是固定數字、點不開；不公開帳號旁邊有鎖頭；玩家的粉絲／追蹤中點開只有六位成員', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
-    const want = { shotaroo0: ['6583', '693', false], seokkkk: ['274', '84', true], sungchan913: ['482', '134', true], bin032: ['239', '61', true], '252525252_': ['1256', '197', false], antonnie: ['2845', '359', false] };
+    const want = { shotaroo0: ['6.5K', '693', false], seokkkk: ['274', '84', true], sungchan913: ['482', '134', true], bin032: ['239', '61', true], '252525252_': ['1.2K', '197', false], antonnie: ['2.8K', '359', false] };
     for (const u in want) {
       await p.evaluate(u => { location.hash = '#/ig/u/' + u; }, u); await sleep(500);
       const r = await p.evaluate(() => ({ nums: [...document.querySelectorAll('.ig-stats > *')].slice(1).map(x => x.querySelector('b').textContent), links: document.querySelectorAll('.ig-stats a').length, lock: !!document.querySelector('.ig-top .ig-user-lock') }));

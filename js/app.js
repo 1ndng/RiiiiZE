@@ -403,6 +403,12 @@
   function followersOf(g) {
     return allProfiles().filter(function (a) { return a !== g && isFollowing(a, g); });
   }
+  // 數字縮寫（和 IG 一樣）：1000 以上 → 6.5K、100 萬以上 → 1.2M（小數一位、無條件捨去；整數不寫 .0）
+  function shortNum(n) {
+    n = +n || 0;
+    var f = function (x, u) { var v = Math.floor(x * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + u; };
+    return n >= 1e6 ? f(n / 1e6, 'M') : n >= 1000 ? f(n / 1000, 'K') : String(n);
+  }
   // 有手動填數字就用手動的，沒有就自動計算
   function counts(g) {
     return {
@@ -514,10 +520,10 @@
             '<div><b>' + esc(c.posts) + '</b>' + esc(L.postsLabel) + '</div>' +
             // 粉絲／追蹤中：只有玩家自己的帳號可以點開名單（成員的只顯示數字）
             (locked || visitor
-              ? '<div><b>' + esc(c.followers) + '</b>' + esc(L.followersLabel) + '</div>' +
-                '<div><b>' + esc(c.following) + '</b>' + esc(L.followingLabel) + '</div>'
-              : '<a href="' + base + '/follows/followers"><b>' + esc(c.followers) + '</b>' + esc(L.followersLabel) + '</a>' +
-                '<a href="' + base + '/follows/following"><b>' + esc(c.following) + '</b>' + esc(L.followingLabel) + '</a>') +
+              ? '<div><b>' + esc(shortNum(c.followers)) + '</b>' + esc(L.followersLabel) + '</div>' +
+                '<div><b>' + esc(shortNum(c.following)) + '</b>' + esc(L.followingLabel) + '</div>'
+              : '<a href="' + base + '/follows/followers"><b>' + esc(shortNum(c.followers)) + '</b>' + esc(L.followersLabel) + '</a>' +
+                '<a href="' + base + '/follows/following"><b>' + esc(shortNum(c.following)) + '</b>' + esc(L.followingLabel) + '</a>') +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -1331,8 +1337,8 @@
 
       '</div>' +
       '<div class="ig-ftabs">' +
-        '<a data-tab href="' + base + '/follows/followers"' + (tab === 'followers' ? ' class="on"' : '') + '>' + esc(c.followers) + ' ' + esc(L.followersLabel) + '</a>' +
-        '<a data-tab href="' + base + '/follows/following"' + (tab === 'following' ? ' class="on"' : '') + '>' + esc(c.following) + ' ' + esc(L.followingLabel) + '</a>' +
+        '<a data-tab href="' + base + '/follows/followers"' + (tab === 'followers' ? ' class="on"' : '') + '>' + esc(shortNum(c.followers)) + ' ' + esc(L.followersLabel) + '</a>' +
+        '<a data-tab href="' + base + '/follows/following"' + (tab === 'following' ? ' class="on"' : '') + '>' + esc(shortNum(c.following)) + ' ' + esc(L.followingLabel) + '</a>' +
       '</div>' +
       list.map(function (a) {
         return personRow(a, '');
