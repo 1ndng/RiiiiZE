@@ -241,8 +241,10 @@ const TESTS = [
     return p;
   }],
   ['日程規劃：每週勾三天（星期幾的地點固定），星期日顯示休息，勾滿才能確認；主線日也能排', async (b, base) => {
-    const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.filter(m => m !== '2025-10').reduce((o, m) => (o[m] = 1, o), {}), days: {} }, 'riiiize-game': { day: 31, phase: 'morning' }, 'riiiize-flags': NIGHT7_FLAGS }));
-    await p.evaluate(() => { document.querySelectorAll('.pl').forEach(x => x.remove()); PLAN.openPlanner(); });
+    // 10/1 沒有主線了：遊戲自己會打開 10 月的月曆（plan_tutorial = 說明卡已經看過），等它出現再換成測試自己開的
+    const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.filter(m => m !== '2025-10').reduce((o, m) => (o[m] = 1, o), {}), days: {} }, 'riiiize-game': { day: 31, phase: 'morning' }, 'riiiize-flags': Object.assign({ plan_tutorial: 1 }, NIGHT7_FLAGS) }));
+    await p.waitForSelector('.pl', { timeout: 4000 }).catch(() => {}); await sleep(400);
+    await p.evaluate(() => { document.querySelectorAll('.pl, .pl-tip').forEach(x => x.remove()); PLAN.openPlanner(); });
     await p.waitForSelector('[data-confirm]', { timeout: 8000 });
     if (!(await p.$eval('[data-confirm]', e => e.disabled))) throw new Error('還沒勾滿不該能確認');
     for (const wd of [3, 4, 5, 6]) await p.click('[data-wk="0"][data-wd="' + wd + '"]');   // 第四個點不上去
@@ -609,16 +611,16 @@ const TESTS = [
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked');
       delete SITE_DATA.clues.m4_2;   // 這個測試只測「看到 1 秒就算」：拿掉 m4_2 的強制聊天
-      SITE_DATA.instagram.searchOnlyAccounts.filter(a => a.username === 'bin032')[0].posts.push({ images: ['images/cast/m4.jpg'], caption: '線索', time: '9月20日', clue: 'm4_2' });
+      window.__clueIdx = SITE_DATA.instagram.searchOnlyAccounts.filter(a => a.username === 'bin032')[0].posts.push({ images: ['images/cast/m4.jpg'], caption: '線索', time: '9月20日', clue: 'm4_2' }) - 1;   // 編號照貼文數（SORT 加的貼文會變）
       GAME.apply({ awake: { m4: 5 } }); });
     if (await p.evaluate(() => GAME.stat('awake', 'm4')) !== 0) throw new Error('劇情效果不該加覺醒度');
-    await p.evaluate(() => location.hash = '#/ig/u/bin032/post/2'); await sleep(1600);
+    await p.evaluate(() => location.hash = '#/ig/u/bin032/post/' + window.__clueIdx); await sleep(1600);
     const r = await p.evaluate(() => ({ awake: GAME.stat('awake', 'm4'), flag: SOSHO.hasFlag('clue_m4_2'), vn: !!document.querySelector('.vn') }));
     if (r.awake !== 1 || !r.flag) throw new Error('沒有算到線索：' + JSON.stringify(r));
     if (!r.vn) throw new Error('找到線索後沒有播 awake_m4_2');
     await clickStory(p);
     await p.evaluate(() => location.hash = '#/ig/u/bin032'); await sleep(300);
-    await p.evaluate(() => location.hash = '#/ig/u/bin032/post/2'); await sleep(1600);
+    await p.evaluate(() => location.hash = '#/ig/u/bin032/post/' + window.__clueIdx); await sleep(1600);
     if (await p.evaluate(() => GAME.stat('awake', 'm4')) !== 1) throw new Error('同一個線索不該算兩次');
     return p;
   }],
@@ -633,10 +635,12 @@ const TESTS = [
     if (await p.evaluate(() => GAME.stat('awake', 'm1')) !== 1) throw new Error('聊完沒有算線索');
     await clickStory(p);
     await p.evaluate(() => location.hash = '#/ig/u/bin032'); await sleep(500);
-    await p.evaluate(() => location.hash = '#/ig/u/bin032/post/0');
+    // 元彬寫了 clue m4_1 的貼文（編號照貼文順序，SORT 加的貼文會變）
+    const postHash = await p.evaluate(() => '#/ig/u/bin032/post/' + SITE_DATA.instagram.searchOnlyAccounts.filter(a => a.username === 'bin032')[0].posts.findIndex(x => x.clue === 'm4_1'));
+    await p.evaluate(h => location.hash = h, postHash);
     await p.waitForSelector('#ig-sheet.forced #ig-cmt-form button:not([disabled])', { timeout: 8000 });
     await p.evaluate(() => location.hash = '#/home'); await sleep(900);
-    if (await p.evaluate(() => location.hash) !== '#/ig/u/bin032/post/0') throw new Error('強制留言時可以離開');
+    if (await p.evaluate(() => location.hash) !== postHash) throw new Error('強制留言時可以離開');
     await p.click('#ig-sheet.forced #ig-cmt-form button');
     // 元彬回覆 → 頭痛的劇情 → 再留一次言 → 🙄
     await p.waitForSelector('.vn', { timeout: 8000 });
