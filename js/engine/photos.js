@@ -95,8 +95,14 @@
     return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
   }
 
+  // 照日期排（舊的在前、新的在最後，和 iPhone 一樣）；沒寫日期的放最後，同一天照原本的順序
+  function byDate(items) {
+    var key = function (i) { var d = ymd(list()[i]); return d[0] ? d[0] * 10000 + d[1] * 100 + d[2] : 99999999; };
+    return items.map(function (i, n) { return { i: i, n: n, k: key(i) }; }).sort(function (a, b) { return a.k - b.k || a.n - b.n; }).map(function (x) { return x.i; });
+  }
   // 相簿 id → { title, items: [照片編號] }
-  function albumOf(id) {
+  function albumOf(id) { var r = albumOf0(id); if (r) r.items = byDate(r.items); return r; }
+  function albumOf0(id) {
     var t = T(), all = list().map(function (_, i) { return i; });
     if (id === 'all') return { title: t.recents, items: all.filter(visible) };
     if (id === 'fav') return { title: t.favorites, items: all.filter(function (i) { return visible(i) && isFav(i); }) };
@@ -105,7 +111,8 @@
     if (id === 'deleted') return { title: t.deleted, items: all.filter(function (i) { return unlocked(i) && isDeleted(i); }) };
     var a = (P().albums || []).filter(function (x) { return String(x.id) === String(id); })[0];
     if (!a) return null;
-    return { title: a.name, items: (a.photos || []).filter(function (i) { return list()[i] && visible(i); }) };
+    // 照片寫 album: "相簿id"（SORT 用這個）或相簿寫 photos: [照片編號]（舊寫法）
+    return { title: a.name, items: all.filter(function (i) { return visible(i) && (String(list()[i].album) === String(a.id) || (a.photos || []).indexOf(i) >= 0); }) };
   }
 
   function thumb(i, ctx, extra) {
@@ -190,7 +197,8 @@
   /* ---- 相簿列表 ---- */
   function renderAlbums() {
     var t = T();
-    var mine = [{ id: 'all' }, { id: 'fav' }].concat((P().albums || []).map(function (a) { return { id: a.id }; }));
+    // 自己建的相簿：裡面有看得到的照片才顯示（SORT 預覽時空的也顯示，才能放照片進去）
+    var mine = [{ id: 'all' }, { id: 'fav' }].concat((P().albums || []).filter(function (a) { return (S().showEmptyAlbums && S().showEmptyAlbums()) || albumOf(a.id).items.length; }).map(function (a) { return { id: a.id }; }));
     function card(id) {
       var a = albumOf(id), c = a.items[a.items.length - 1], cp = c != null ? list()[c] : null;
       var src = cp ? (isVideo(cp) ? poster(cp.image) : cp.image) : '';
