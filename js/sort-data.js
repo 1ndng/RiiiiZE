@@ -3800,6 +3800,7 @@ window.SORT_ITEMS = [
   "id": "mx92qb57a4rz",
   "app": "photos",
   "status": "public",
+  "text": "我也想入鏡^^",
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk49.jpg"
   ],
@@ -3807,8 +3808,19 @@ window.SORT_ITEMS = [
   "timeHM": "15:08",
   "date": "2025年10月20日",
   "time": "下午 3:08",
+  "people": [
+   "m1",
+   "m2",
+   "m3",
+   "m4",
+   "m5",
+   "m6"
+  ],
+  "raw": {
+   "album": "amx894n"
+  },
   "created": 1796394209515,
-  "updated": 1796400498008
+  "updated": 1796403056841
  },
  {
   "id": "mx92qb4vox9f",
@@ -3821,8 +3833,14 @@ window.SORT_ITEMS = [
   "timeHM": "15:08",
   "date": "2025年10月20日",
   "time": "下午 3:08",
+  "people": [
+   "m3"
+  ],
+  "raw": {
+   "album": "amx87op"
+  },
   "created": 1796394209503,
-  "updated": 1796400498009
+  "updated": 1796402887472
  },
  {
   "id": "mx92qb4j4s86",
@@ -3835,8 +3853,14 @@ window.SORT_ITEMS = [
   "timeHM": "15:08",
   "date": "2025年10月20日",
   "time": "下午 3:08",
+  "people": [
+   "m6"
+  ],
+  "raw": {
+   "album": "amx87q4"
+  },
   "created": 1796394209491,
-  "updated": 1796400498009
+  "updated": 1796402881136
  },
  {
   "id": "mx92qb48aoe6",
@@ -3849,8 +3873,15 @@ window.SORT_ITEMS = [
   "timeHM": "15:08",
   "date": "2025年10月20日",
   "time": "下午 3:08",
+  "people": [
+   "m4",
+   "m6"
+  ],
+  "raw": {
+   "album": "amx896x"
+  },
   "created": 1796394209480,
-  "updated": 1796400498009
+  "updated": 1796402874336
  },
  {
   "id": "mx92qb3xqeq8",
@@ -3863,13 +3894,20 @@ window.SORT_ITEMS = [
   "timeHM": "15:08",
   "date": "2025年10月20日",
   "time": "下午 3:08",
+  "people": [
+   "m2"
+  ],
+  "raw": {
+   "album": "amx897m"
+  },
   "created": 1796394209469,
-  "updated": 1796400498009
+  "updated": 1796402866656
  },
  {
   "id": "mx92qb3mzixe",
   "app": "photos",
   "status": "public",
+  "text": "豆兵我們不聽",
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk54.jpg"
   ],
@@ -3877,8 +3915,14 @@ window.SORT_ITEMS = [
   "timeHM": "15:08",
   "date": "2025年10月20日",
   "time": "下午 3:08",
+  "people": [
+   "m5"
+  ],
+  "raw": {
+   "album": "amx87s8"
+  },
   "created": 1796394209458,
-  "updated": 1796400498010
+  "updated": 1796403022697
  },
  {
   "id": "mx92qb3a72rs",
@@ -4061,11 +4105,19 @@ window.SORT_ITEMS = [
   "timeHM": "20:56",
   "date": "2025年11月21日",
   "time": "下午 8:56",
+  "people": [
+   "m1",
+   "m2",
+   "m3",
+   "m4",
+   "m5",
+   "m6"
+  ],
   "raw": {
    "album": "amx894n"
   },
   "created": 1796394209301,
-  "updated": 1796398192768
+  "updated": 1796402914808
  },
  {
   "id": "mx8l2l27rkps",
@@ -4371,6 +4423,7 @@ window.SORT_ITEMS = [
   "id": "mx88wvyfwapm",
   "app": "photos",
   "status": "public",
+  "text": "救宙顏……。",
   "images": [
    "images/sort/mx88u3lnyx3g_mx88wv1r11.jpg"
   ],
@@ -4391,7 +4444,7 @@ window.SORT_ITEMS = [
    }
   },
   "created": 1796344127943,
-  "updated": 1796364880041
+  "updated": 1796402971360
  },
  {
   "id": "mx88wvy7zuh4",
