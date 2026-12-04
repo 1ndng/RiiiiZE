@@ -2870,20 +2870,6 @@ window.SORT_ITEMS = [
   "updated": 1796394210227
  },
  {
-  "id": "mx92qbof4uif",
-  "app": "photos",
-  "status": "public",
-  "images": [
-   "images/sort/mx92malpk4uk_mx92q4sk6.jpg"
-  ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
-  "created": 1796394210207,
-  "updated": 1796394210207
- },
- {
   "id": "mx92qbnu3icf",
   "app": "photos",
   "status": "public",
@@ -3340,12 +3326,12 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk32.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2026-05-19",
+  "timeHM": "23:04",
+  "date": "2026年5月19日",
+  "time": "下午 11:04",
   "created": 1796394209740,
-  "updated": 1796394209740
+  "updated": 1796403855352
  },
  {
   "id": "mx92qbb17ayi",
@@ -3354,12 +3340,18 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk33.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2026-05-19",
+  "timeHM": "23:04",
+  "date": "2026年5月19日",
+  "time": "下午 11:04",
+  "people": [
+   "m4"
+  ],
+  "raw": {
+   "album": "amx87sx"
+  },
   "created": 1796394209725,
-  "updated": 1796394209725
+  "updated": 1796403835216
  },
  {
   "id": "mx92qbam7uif",
