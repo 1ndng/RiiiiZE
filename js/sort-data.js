@@ -750,18 +750,22 @@ window.SORT_ITEMS = [
   "id": "mx93v6g4j6dw",
   "app": "photos",
   "status": "public",
+  "text": "加油……",
   "images": [
    "images/sort/mx93p4zvo111_mx93uyw422.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-09-26",
+  "timeHM": "16:00",
+  "date": "2025年9月26日",
+  "time": "下午 4:00",
+  "people": [
+   "m1"
+  ],
   "raw": {
    "album": "amx895m"
   },
   "created": 1796396116324,
-  "updated": 1796400714656
+  "updated": 1796406227464
  },
  {
   "id": "mx93v6dw3jcd",
@@ -905,18 +909,22 @@ window.SORT_ITEMS = [
   "id": "mx93v5urcb9h",
   "app": "photos",
   "status": "public",
+  "text": "放學路上蹦蹦跳跳、不知在興奮什麼的炤熙><",
   "images": [
    "images/sort/mx93p4zvo111_mx93uyw432.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-09-27",
+  "timeHM": "17:15",
+  "date": "2025年9月27日",
+  "time": "下午 5:15",
+  "people": [
+   "m5"
+  ],
   "raw": {
    "album": "amx87s8"
   },
   "created": 1796396115555,
-  "updated": 1796398125415
+  "updated": 1796406385736
  },
  {
   "id": "mx93v5sr63tm",
@@ -1619,32 +1627,44 @@ window.SORT_ITEMS = [
   "id": "mx93j13h8tfj",
   "app": "photos",
   "status": "public",
+  "text": "今天元彬也來志工服務了^^",
   "images": [
    "images/sort/mx93f78rwisw_mx93iujp50.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-09-23",
+  "timeHM": "17:48",
+  "date": "2025年9月23日",
+  "time": "下午 5:48",
+  "people": [
+   "m2",
+   "m4"
+  ],
+  "raw": {
+   "album": "amx99yr"
+  },
   "created": 1796395549517,
-  "updated": 1796395549518
+  "updated": 1796406365344
  },
  {
   "id": "mx93j12csrhg",
   "app": "photos",
   "status": "public",
+  "text": "對狗狗有萬分耐心的恩奭！",
   "images": [
    "images/sort/mx93f78rwisw_mx93iujp51.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-09-23",
+  "timeHM": "17:48",
+  "date": "2025年9月23日",
+  "time": "下午 5:48",
+  "people": [
+   "m2"
+  ],
   "raw": {
    "album": "amx897m"
   },
   "created": 1796395549476,
-  "updated": 1796400620630
+  "updated": 1796406350152
  },
  {
   "id": "mx93j116gqah",
