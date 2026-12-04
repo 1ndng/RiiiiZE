@@ -789,7 +789,8 @@ window.SITE_DATA = {
       { id: "amx96vj", name: "我有哥哥你有嗎" },
       { id: "amx99yr", name: "貓咪兄弟" },
       { id: "amx9dd4", name: "不需言說的關係" },
-      { id: "amx9ddw", name: "大狗勾們" }
+      { id: "amx9ddw", name: "大狗勾們" },
+      { id: "amx9dyr", name: "鬧麻麻吉吉" }
     ]                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
     // 介面文字可以在 text: { … } 裡改（預設值寫在 js/engine/photos.js 的 T_DEFAULT）
   },
@@ -857,7 +858,8 @@ window.SITE_DATA = {
       { id: "helper_0914_3", when: "phone_unlocked", if: { date: "09-14", phase: "night" }, room: "helper", text: "所以呢！每個月的這一天，你都可以自己送禮物給一個人，或是讓朋友送禮物給另一個人。" },
       { id: "helper_0914_4", when: "phone_unlocked", if: { date: "09-14", phase: "night" }, room: "helper", text: "說不定⋯⋯也可能收到回禮，或是目睹有趣的場面喔😳" },
       // 客服小精靈：每個月第一個星期日晚上（解鎖手機後）傳兩句：這個月的提醒＋模糊的提示（Claude 草稿）
-      { id: "helper_1005_1", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "helper", text: "十月了！這個月學生會要開始忙校慶囉。" },
+      { id: "helper_1005_1", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "helper", text: "十月了！" },
+      { id: "helper_1005_qpr00", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "helper", text: "明天開始學生會就要忙起來囉😖", delay: 1500 },
       { id: "helper_1102_1", when: "phone_unlocked", if: { date: "11-02", phase: "night" }, room: "helper", text: "十一月，校慶月！月曆排好了嗎？" },
       { id: "helper_1207_1", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "helper", text: "十二月了，天氣變冷，記得多穿一點。" },
       { id: "helper_0104_1", when: "phone_unlocked", if: { date: "01-04", phase: "night" }, room: "helper", text: "新年快樂！寒假也要好好玩～" },
