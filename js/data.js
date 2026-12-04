@@ -690,7 +690,23 @@ window.SITE_DATA = {
     hiddenPasscode: "0000",
     hiddenAlwaysWrong: true,       // 目前「已隱藏」不管輸入什麼密碼都算錯（之後要開放時改成 false）
     photos: [],   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
-    albums: []                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
+    albums: [
+      { id: "amx87op", name: "🦌別亂撞" },
+      { id: "amx87q4", name: "是🐶但能吃🍫" },
+      { id: "amx87s8", name: "映炤下很清熙☀️" },
+      { id: "amx87sx", name: "不是笨圓🍪！" },
+      { id: "amx87tb", name: "676767" },
+      { id: "amx8929", name: "讓🎵傳遍世界" },
+      { id: "amx8943", name: "C3H6" },
+      { id: "amx894n", name: "人生🪑和🪑綁定" },
+      { id: "amx895m", name: "芋奶微微🧋" },
+      { id: "amx896a", name: "💃直到末日" },
+      { id: "amx896x", name: "89duo" },
+      { id: "amx897m", name: "饅嘟國國王👑" },
+      { id: "amx89ae", name: "靈異事件.." },
+      { id: "amx89c9", name: "家有兩萌寵" },
+      { id: "amx89cr", name: "考古發現恐龍化石" }
+    ]                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
     // 介面文字可以在 text: { … } 裡改（預設值寫在 js/engine/photos.js 的 T_DEFAULT）
   },
 
