@@ -98,7 +98,9 @@
   function images(list) {
     list = list || [];
     if (!list.length) return '';
+    // 影片（.mp4、.mov、.webm）：直接在貼文裡播（有播放鍵、靜音開始）；照片點了全螢幕
     return '<div class="x-imgs n' + Math.min(list.length, 4) + '">' + list.slice(0, 4).map(function (src) {
+      if (/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(src)) return '<video src="' + esc(src) + '#t=0.1" controls playsinline muted preload="metadata" data-xvid></video>';
       return '<img src="' + esc(src) + '" alt="" data-ximg>';
     }).join('') + '</div>';
   }
@@ -514,7 +516,7 @@
       return;
     }
     // 點貼文其他地方 → 進入貼文內頁
-    if ((el = e.target.closest('[data-xopen]')) && !e.target.closest('a, button')) location.hash = '#/x/t/' + encodeURIComponent(el.dataset.xopen);
+    if ((el = e.target.closest('[data-xopen]')) && !e.target.closest('a, button, video')) location.hash = '#/x/t/' + encodeURIComponent(el.dataset.xopen);
   });
   function T_SHARE() { return (X().text || {}).linkCopied || '已複製連結'; }
   // 按讚／轉推後重畫，保持捲動位置

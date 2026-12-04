@@ -31,6 +31,10 @@
 .x-imgs { margin-top: 10px; border-radius: 16px; overflow: hidden; border: 1px solid #cfd9de; display: grid; gap: 2px; }
 .x-imgs img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
 .x-imgs.n1 img { max-height: 380px; }
+.x-imgs video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+.x-imgs.n1 video { max-height: 380px; object-fit: contain; }
+.x-imgs.n3 video:first-child { grid-row: span 2; }
+.x-imgs.n2 video, .x-imgs.n3 video, .x-imgs.n4 video { min-height: 0; }
 .x-imgs.n2, .x-imgs.n3, .x-imgs.n4 { grid-template-columns: 1fr 1fr; aspect-ratio: 16 / 9; }
 .x-imgs.n3 img:first-child { grid-row: span 2; }
 .x-imgs.n2 img, .x-imgs.n3 img, .x-imgs.n4 img { min-height: 0; }
