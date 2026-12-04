@@ -691,6 +691,15 @@ const TESTS = [
       location.hash = '#/ig/home'; });
     await sleep(700);
     if (!(await p.$('.ig-stories-row a[href*="antonnie"] .has-story'))) throw new Error('成員當天的限動要在限動列');
+    // 精選裡照時間排（舊的在前）
+    await p.evaluate(() => { const a = SITE_DATA.instagram.searchOnlyAccounts.filter(x => x.username === 'antonnie')[0];
+      a.highlights = [{ label: '測試', image: 'images/placeholder.jpg', stories: [{ image: 'images/placeholder.jpg?b', from: '09-12' }, { image: 'images/placeholder.jpg?a', from: '09-05' }, { image: 'images/placeholder.jpg?c', from: '09-05', hm: '20:00' }] }];
+      location.hash = '#/ig/u/antonnie/story/0'; });
+    await sleep(800);
+    const order = [];
+    for (let k = 0; k < 3; k++) { order.push(await p.$eval('#ig-story-media img', x => x.getAttribute('src').slice(-1))); await p.click('.ig-story-tap [data-next]'); await sleep(400); }
+    if (order.join('') !== 'acb') throw new Error('精選要照時間排：' + order.join(''));
+    await p.evaluate(() => { location.hash = '#/ig/home'; }); await sleep(600);
     // 玩家發限動
     const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-ig-newstory]')]);
     await fc.setFiles(require('path').join(__dirname, '..', 'images', 'default_avatar.png'));
