@@ -1,19 +1,19 @@
 /* 存照片到遊戲裡的相簿
- *   IG（貼文、限時動態）、X（貼文、回覆的圖片）、KakaoTalk（聊天室的照片）的圖片：
- *     長按（電腦：按右鍵）→ 不跳出瀏覽器本身的選單，改跳「儲存影像」→ 存進遊戲的相簿（時間 = 玩家操作時遊戲裡的日期、時間）
+ *   IG（貼文）、X（貼文、回覆）、KakaoTalk（聊天室）的照片和影片（限時動態不能存）：
+ *     長按（電腦：按右鍵）→ 不跳出瀏覽器本身的選單，改跳「儲存影像／儲存影片」→ 存進遊戲的相簿（時間 = 玩家操作時遊戲裡的日期、時間）
  *   相簿裡的照片照舊：長按是瀏覽器本身的選單（可以存到真的手機）
  *   存過的照片放在瀏覽器的 riiiize-savedphotos（「重新開始」會清掉）；載入時接在 data.js 的相簿照片後面
  *   相簿程式（js/engine/photos.js）是 SORT 的複本，這裡只往相簿資料加照片，不改它 */
 (function () {
   'use strict';
   var KEY = 'riiiize-savedphotos';
-  // 哪些圖片可以存（影片不行）
+  // 哪些照片、影片可以存（限時動態不行）；KakaoTalk 的影片泡泡是 .kk-video（網址在 data-video）
   var TARGETS = [
-    '#app-ig .ig-car img', '#app-ig #ig-story-media img',
-    '#app-x .x-imgs img', '#app-x .x-viewer img',
-    '#app-kakao .kk-photo img', '#kakao-overlay .kk-viewer img'
+    '#app-ig .ig-car img', '#app-ig .ig-car video',
+    '#app-x .x-imgs img', '#app-x .x-imgs video', '#app-x .x-viewer img',
+    '#app-kakao .kk-photo img', '#app-kakao .kk-video', '#kakao-overlay .kk-viewer img', '#kakao-overlay .kk-viewer video'
   ].join(',');
-  var TXT = { save: '儲存影像', cancel: '取消', saved: '已儲存到相簿' };
+  var TXT = { save: '儲存影像', saveVideo: '儲存影片', cancel: '取消', saved: '已儲存到相簿' };
 
   function S() { return window.SOSHO; }
   function D() { return window.SITE_DATA || {}; }
@@ -44,11 +44,12 @@
   }
 
   // 下面滑出的選單（iPhone 風格）
+  function isVid(src) { return /\.(mp4|mov|webm|m4v)$/i.test(src); }
   function sheet(src) {
     var w = document.createElement('div');
     w.className = 'ps-sheet-wrap';
     w.innerHTML = '<div class="ps-sheet-bg" data-ps-close></div><div class="ps-sheet">' +
-      '<div class="ps-grp"><button type="button" data-ps-save>' + TXT.save + '</button></div>' +
+      '<div class="ps-grp"><button type="button" data-ps-save>' + (isVid(src) ? TXT.saveVideo : TXT.save) + '</button></div>' +
       '<button type="button" class="ps-cancel" data-ps-close>' + TXT.cancel + '</button></div>';
     document.getElementById('phone').appendChild(w);
     void w.offsetWidth; w.classList.add('show');
@@ -60,7 +61,13 @@
     });
   }
 
-  function target(el) { var img = el && el.closest ? el.closest('img') : null; return img && img.matches(TARGETS) ? img : null; }
+  function target(el) {
+    if (!el || !el.closest) return null;
+    var kv = el.closest('.kk-video'); if (kv && kv.matches(TARGETS)) return kv;
+    var m = el.closest('img, video'); return m && m.matches(TARGETS) ? m : null;
+  }
+  // 照片、影片的網址（X 的影片網址後面有 #t=0.1：拿掉）
+  function srcOf(m) { return String(m.getAttribute('data-video') || m.getAttribute('src') || '').replace(/#.*$/, ''); }
 
   // 長按（手指）：0.5 秒不動 → 選單；之後的那一下點擊不算（不會打開／關掉照片）
   var timer = null, start = null, eat = false;
@@ -69,7 +76,7 @@
     var img = target(e.target); if (!img) return;
     start = { x: e.clientX, y: e.clientY };
     clearTimeout(timer);
-    timer = setTimeout(function () { timer = null; eat = true; sheet(img.getAttribute('src')); }, 500);
+    timer = setTimeout(function () { timer = null; eat = true; sheet(srcOf(img)); }, 500);
   }, true);
   document.addEventListener('pointermove', function (e) {
     if (timer && start && Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) > 10) { clearTimeout(timer); timer = null; }
@@ -81,6 +88,6 @@
   document.addEventListener('contextmenu', function (e) {
     var img = target(e.target); if (!img) return;
     e.preventDefault();
-    if (!document.querySelector('.ps-sheet-wrap')) sheet(img.getAttribute('src'));
+    if (!document.querySelector('.ps-sheet-wrap')) sheet(srcOf(img));
   }, true);
 })();

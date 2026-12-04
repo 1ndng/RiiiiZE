@@ -591,8 +591,20 @@ const TESTS = [
     const r = await p.evaluate(() => ({ n: SITE_DATA.photos.photos.length, last: SITE_DATA.photos.photos[SITE_DATA.photos.photos.length - 1], saved: JSON.parse(localStorage.getItem('riiiize-savedphotos') || '[]').length }));
     if (r.n !== before + 1 || r.saved !== 1) throw new Error('要存一張（取消的不算）：' + JSON.stringify(r));
     if (r.last.date !== '2025年9月7日' || !/^下午 10:\d\d$/.test(r.last.time)) throw new Error('日期時間要是遊戲裡的現在：' + r.last.date + ' ' + r.last.time);
+    // 影片：做一則有影片的 X 貼文來試（右鍵 → 儲存影片）；限時動態不能存
+    await p.evaluate(() => { location.hash = '#/x'; }); await sleep(600);
+    await p.evaluate(() => { const box = document.createElement('div'); box.className = 'x-imgs'; box.innerHTML = '<video src="images/test.mp4#t=0.1" style="width:200px;height:120px;display:block"></video>'; document.getElementById('app-x').appendChild(box); });
+    await p.evaluate(() => { const v = document.querySelector('#app-x .x-imgs video[src^="images/test"]'); v.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); });
+    await sleep(400);
+    if (await text(p, '[data-ps-save]') !== '儲存影片') throw new Error('影片要跳出「儲存影片」');
+    await p.click('[data-ps-save]'); await sleep(400);
+    const lastV = await p.evaluate(() => SITE_DATA.photos.photos[SITE_DATA.photos.photos.length - 1].image);
+    if (lastV !== 'images/test.mp4') throw new Error('影片要存進相簿：' + lastV);
+    await p.evaluate(() => { const m = document.createElement('img'); m.src = 'x.jpg'; const d = document.createElement('div'); d.id = 'ig-story-media'; d.appendChild(m); document.getElementById('app-ig').appendChild(d); m.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); });
+    await sleep(300);
+    if (await p.$('.ps-sheet-wrap.show')) throw new Error('限時動態不能存');
     await p.reload(); await sleep(1500);
-    if (await p.evaluate(() => SITE_DATA.photos.photos.filter(x => x.saved).length) !== 1) throw new Error('重新整理之後還要在相簿裡');
+    if (await p.evaluate(() => SITE_DATA.photos.photos.filter(x => x.saved).length) !== 2) throw new Error('重新整理之後還要在相簿裡');
     return p;
   }],
   ['14 日送禮：請別人送（兩次選擇）', async (b, base) => {
