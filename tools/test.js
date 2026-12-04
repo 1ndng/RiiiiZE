@@ -123,6 +123,9 @@ const game = page => page.evaluate(() => ({ day: GAME.day, phase: GAME.phase, lo
 const TESTS = [
   ['標題畫面：五個按鈕，沒進度時「繼續」「讀檔」不能按', async (b, base) => {
     const p = await open(b, base, {}, { title: true });
+    if (!(await p.$('.title-load')) && !(await p.$('.title-v'))) throw new Error('標題畫面沒有進度條');
+    await p.waitForSelector('.title-scr .title-v', { timeout: 60000 });
+    if (await p.$('.title-load')) throw new Error('跑完進度條要收起來');
     const btns = await p.$$eval('.title-scr .title-v', a => a.map(x => x.firstChild.textContent + (x.disabled ? '(不能按)' : '')));
     if (btns.join('、') !== '開始、繼續(不能按)、讀取(不能按)、語言、音效') throw new Error('按鈕：' + btns.join('、'));
     await p.click('.title-scr button[data-t="go"]'); await sleep(800);

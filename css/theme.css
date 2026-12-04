@@ -305,3 +305,12 @@
 .pl-wd { background: rgba(255, 240, 248, .85); color: var(--pk-text); border: 1.5px solid transparent; }
 .pl-wd.on { background: #c75a96; color: #fff; border-color: #a3487f; box-shadow: 0 3px 8px rgba(185, 114, 159, .35); }
 .pl-wk-head { color: var(--pk-text); }
+
+/* 標題畫面的讀取進度條（放在按鈕的位置，跑完才出現按鈕） */
+.title-load { width: 100%; max-width: 260px; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: opacity .35s; }
+.title-box .title-load { max-width: 86%; }
+.title-load.done { opacity: 0; }
+.title-load-track { width: 100%; height: 18px; padding: 3px; border-radius: 999px; background: var(--pk-plate); border: 2px solid var(--pk-plate-line); box-shadow: 0 4px 12px rgba(120, 50, 95, .25); box-sizing: border-box; overflow: hidden; }
+.title-load-track i { display: block; width: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f3a6d4, #d872b2); transition: width .2s ease-out; }
+.title-load span { font-size: 15px; font-weight: 700; color: #7a3d66; letter-spacing: 2px; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.title-load b { font-weight: 700; letter-spacing: 0; }
