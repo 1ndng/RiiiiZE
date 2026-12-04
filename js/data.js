@@ -652,6 +652,8 @@ window.SITE_DATA = {
       // 玩家的帳號（名字＝玩家輸入的名字、頭貼＝玩家上傳的照片）
       {
         username: "briiii1ze._",
+        private: true,                                 // 玩家的帳號：預設不公開（設定 → 帳號隱私設定 可以改）
+        followersCount: 385, followingCount: 294,      // 顯示的數字；點開名單還是只有六位成員
         following: others(IG_ALL, "briiii1ze._"),
         closeFriendsList: [],
         saved: [],

@@ -554,6 +554,9 @@ const TESTS = [
     }
     await p.evaluate(() => { location.hash = '#/ig'; }); await sleep(500);
     if ((await p.$$('.ig-stats a')).length !== 2) throw new Error('玩家的粉絲／追蹤中要點得開');
+    const mine = await p.evaluate(() => ({ n: [...document.querySelectorAll('.ig-stats a b')].map(x => x.textContent).join('/'), lock: !!document.querySelector('.ig-top .ig-user-lock') }));
+    if (mine.n !== '385/294') throw new Error('玩家的粉絲／追蹤中數字：' + mine.n);
+    if (!mine.lock) throw new Error('玩家是不公開帳號，要有鎖頭');
     for (const tab of ['followers', 'following']) {
       await p.evaluate(t => { location.hash = '#/ig/follows/' + t; }, tab); await sleep(500);
       const names = await p.$$eval('#ig-scroll a[href^="#/ig/u/"]', a => [...new Set(a.map(x => decodeURIComponent(x.getAttribute('href').split('/')[3])))].sort().join(','));
