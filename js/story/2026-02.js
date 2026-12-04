@@ -202,15 +202,7 @@ RIIIZE_ADD({
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
     // ↓ 2～3 月主線的晚上（Claude 草稿）
-    { date: "02-11", room: "f4", steps: [
-      { text: "今天的事" },
-      { text: "忘掉" },
-      { choices: [
-        { text: "不要。我會記得", reply: ["……", "隨便你", "但是不要跟別人說"] },
-        { text: "好，忘掉了。下次一起吃烤肉", reply: ["嗯", "我請"] }
-      ] }
-    ] }
-  ],
+],
 
   // X 貼文（data.js 的 x.tweets）
   tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
