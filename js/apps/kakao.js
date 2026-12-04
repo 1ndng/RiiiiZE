@@ -425,7 +425,7 @@
     lines.forEach(function (line, i) {
       setTimeout(function () {
         // 回覆可以寫字串，或 { from: "好友id", text: "..." }（群組用來指定誰回）
-        var from = f.group ? ((line && line.from) || (f.members[0] || {}).id) : 'them';
+        var from = line && line.from === 'me' ? 'me' : f.group ? ((line && line.from) || (f.members[0] || {}).id) : 'them';   // from: "me" = 玩家自己再說一句
         var msg = { from: from, time: (line && typeof line === 'object' && line.time) || nowTime() };
         if (line && typeof line === 'object') { if (line.image) msg.image = line.image; if (line.clue) msg.clue = line.clue; msg.text = line.text; } else msg.text = line;
         push(f.id, msg);
@@ -506,7 +506,25 @@
   //   dc.pending = 還沒傳出來的這一則；計時器沒有觸發時，下面的保險會直接把它傳出來（只會傳一次）
   function dayChatIncoming(s, next) {
     dc.last = Date.now();
-    var f = friend(dc.room), from = f && f.group ? (s.from || (f.members[0] || {}).id) : 'them', mine = dc, sent = false;
+    var f = friend(dc.room), from = s.from === 'me' ? 'me' : f && f.group ? (s.from || (f.members[0] || {}).id) : 'them', mine = dc, sent = false;
+    // 選項的回覆寫 from: "me" = 玩家自己接著再說一句（不顯示「輸入中」，稍等一下就出現）
+    if (from === 'me') {
+      var pm = { at: Date.now(), go: function () { meGo(); }, ms: s.wait || 700 };
+      var meGo = function () {
+        if (sent || dc !== mine) return; sent = true;
+        if (dc.pending === pm) dc.pending = null;
+        var mm = { from: 'me', time: s.time || nowTime() };
+        if (s.text != null) mm.text = s.text;
+        if (s.image) mm.image = s.image;
+        push(dc.room, mm);
+        dc.last = Date.now();
+        dayChatPaint();
+        next();
+      };
+      dc.pending = pm;
+      setTimeout(meGo, s.wait || 700);
+      return;
+    }
     function deliver() {
       if (sent || dc !== mine) return; sent = true;
       if (dc.pending === pend) dc.pending = null;
