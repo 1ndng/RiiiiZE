@@ -1925,7 +1925,7 @@ window.SORT_ITEMS = [
   "app": "ig",
   "status": "public",
   "text": "只給你看。",
-  "memo": "覺醒線索 m5_3（炤熙③）：5/28 的新貼文（圖片待換：先用 1/21 那篇的照片）",
+  "memo": "覺醒線索 m5_3（炤熙③）：5/28 的新貼文",
   "images": [
    "images/sort/impig6_mx5oghx61.jpg",
    "images/sort/impig6_mx5ogslz1.jpg",
@@ -1942,7 +1942,7 @@ window.SORT_ITEMS = [
    "clue": "m5_3"
   },
   "created": 1700000000006,
-  "updated": 1796188865246
+  "updated": 1796357875320
  },
  {
   "id": "impig7",
@@ -2183,49 +2183,6 @@ window.SORT_ITEMS = [
   },
   "created": 1700000000009,
   "updated": 1796344899433
- },
- {
-  "id": "impnotesk",
-  "app": "notes",
-  "status": "public",
-  "images": [],
-  "comments": [],
-  "text": "每週晚餐\n・星期三 湯飯（燦榮）\n・星期三 湯飯（燦榮）\n・星期三 湯飯（燦榮）",
-  "created": 1700000000020,
-  "updated": 1700000000020,
-  "dateISO": "2032-06-03",
-  "timeHM": "19:30",
-  "date": "2032年6月3日",
-  "time": "下午 7:30",
-  "from": "06-01",
-  "fromISO": "2026-06-01",
-  "memo": "覺醒線索 m3_3（成燦③）：6 月起，一般備忘錄",
-  "raw": {
-   "id": "n_dinner",
-   "clue": "m3_3"
-  }
- },
- {
-  "id": "impnotesj",
-  "app": "notes",
-  "status": "private",
-  "images": [],
-  "comments": [],
-  "text": "提案 v12（最終）\n做了三個月。\n發表的時候，上面寫的是組長的名字。\n……反正每次都這樣。",
-  "created": 1700000000019,
-  "updated": 1700000000019,
-  "dateISO": "2032-03-18",
-  "timeHM": "02:14",
-  "date": "2032年3月18日",
-  "time": "上午 2:14",
-  "lockedTitle": "（已鎖定）",
-  "from": "01-05",
-  "fromISO": "2026-01-05",
-  "memo": "覺醒線索 m5_2（炤熙②）：1 月起，上鎖的備忘錄（密碼同 notes.passcode）",
-  "raw": {
-   "id": "n_proposal",
-   "clue": "m5_2"
-  }
  },
  {
   "id": "impnotesi",
