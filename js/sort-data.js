@@ -2035,41 +2035,42 @@ window.SORT_ITEMS = [
   "id": "impphotosa",
   "app": "photos",
   "status": "public",
+  "text": "這兩個人萌萌地在幹嘛？話說會辦好亂⋯⋯",
   "images": [
    "images/photos/0902_club.jpg"
   ],
-  "comments": [],
-  "text": "這兩個人萌萌地在幹嘛？話說會辦好亂⋯⋯",
-  "created": 1700000000010,
-  "updated": 1700000000010,
-  "place": "",
   "dateISO": "2025-09-02",
   "timeHM": "17:18",
   "date": "2025年9月2日",
   "time": "下午 5:18",
-  "from": "09-02",
   "fromISO": "2025-09-02",
-  "memo": ""
+  "from": "09-02",
+  "raw": {
+   "album": "amx897m"
+  },
+  "created": 1700000000010,
+  "updated": 1796344895395
  },
  {
   "id": "impphotos9",
   "app": "photos",
   "status": "public",
+  "text": "開學第一天跟元彬吃飯！",
+  "memo": "例：{ image: PH, date: \"2025年8月20日\", time: \"下午 6:40\", place: \"地點\" } / 開學週的照片（9/7 晚上第一次自由用手機時看得到）；caption = 照片資訊（ⓘ）裡「加入說明」的地方顯示的一句話",
   "images": [
    "images/photos/0901_wonbin.jpg"
   ],
-  "comments": [],
-  "text": "開學第一天跟元彬吃飯！",
-  "created": 1700000000009,
-  "updated": 1700000000009,
-  "place": "",
   "dateISO": "2025-09-01",
   "timeHM": "12:31",
   "date": "2025年9月1日",
   "time": "下午 12:31",
-  "from": "09-02",
   "fromISO": "2025-09-02",
-  "memo": "例：{ image: PH, date: \"2025年8月20日\", time: \"下午 6:40\", place: \"地點\" } / 開學週的照片（9/7 晚上第一次自由用手機時看得到）；caption = 照片資訊（ⓘ）裡「加入說明」的地方顯示的一句話"
+  "from": "09-02",
+  "raw": {
+   "album": "amx87sx"
+  },
+  "created": 1700000000009,
+  "updated": 1796344899433
  },
  {
   "id": "impnotesk",
