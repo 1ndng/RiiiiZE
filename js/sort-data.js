@@ -2003,13 +2003,13 @@ window.SORT_ITEMS = [
   "id": "impphotosh",
   "app": "photos",
   "status": "private",
-  "memo": "覺醒線索 m1_2（將太郎②）：1/12 起，「已隱藏」裡一張白色房間（復健室）的照片（圖片待換）",
+  "memo": "覺醒線索 m1_2（將太郎②）：1/12 起，「已隱藏」出現一張照片",
   "images": [
    "images/sort/impphotosh_mx8bf93r1.jpg"
   ],
   "dateISO": "2025-11-27",
   "timeHM": "10:05",
-  "date": "2026年11月27日",
+  "date": "2025年11月27日",
   "time": "上午 10:05",
   "fromISO": "2026-01-12",
   "from": "01-12",
@@ -2017,7 +2017,7 @@ window.SORT_ITEMS = [
    "clue": "m1_2"
   },
   "created": 1700000000017,
-  "updated": 1796348369076
+  "updated": 1796358196928
  },
  {
   "id": "impphotosg",
