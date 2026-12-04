@@ -464,7 +464,20 @@
   function visibleStory(g) { return (g.story || []).filter(function (it) { return canSee(g, it) && !storyArchived(g, it) && storyLive(it); }); }
   function visibleHighlight(g, h) {
     var items = h.stories && h.stories.length ? h.stories : [{ image: h.image }];
-    return items.filter(function (it) { return canSee(g, it) && !storyArchived(g, it); });
+    return hlSort(items.filter(function (it) { return canSee(g, it) && !storyArchived(g, it); }));
+  }
+  // 精選裡的限動照時間排（舊的在前，和 IG 一樣）：有 from（＋hm）或玩家發的照發的時間；
+  // 沒有的看檔名或 time 裡的日期（storyDate）；都沒有的 = 遊戲開始前，放最前面、照原本的順序
+  function hlKey(it) {
+    var at = storyAt(it);
+    if (at != null) return 'B' + ('00000000' + at).slice(-8);
+    var d = storyDate(it);
+    return d ? 'A' + d : '';
+  }
+  function hlSort(list) {
+    return list.map(function (it, n) { return { it: it, k: hlKey(it), n: n }; })
+      .sort(function (a, b) { return a.k === b.k ? a.n - b.n : a.k < b.k ? -1 : 1; })
+      .map(function (x) { return x.it; });
   }
   // 典藏頁的限時動態：發過的限時動態都會在這裡（有沒有放精選都算）＋ data.js 的 archive.stories，依日期排（舊的在前）
   // mine = 玩家從「⋯」典藏的（典藏頁的「⋯」可以放回個人檔案）
