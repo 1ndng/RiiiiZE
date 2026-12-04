@@ -653,7 +653,8 @@
   function igMedia(src, where) {
     if (!isVid(src)) return '<img src="' + esc(src) + '" alt="">';
     var pos = posterOf(src);
-    return where === 'grid' ? '<video src="' + esc(src) + '#t=0.1"' + (pos ? ' poster="' + esc(pos) + '"' : '') + ' muted playsinline preload="metadata"></video>'
+    if (where === 'grid' && pos) return '<img src="' + esc(pos) + '" alt="">';   // 有封面：格子只放封面圖（比較快）
+    return where === 'grid' ? '<video src="' + esc(src) + '#t=0.1" muted playsinline preload="metadata"></video>'
       : '<video src="' + esc(src) + '"' + (pos ? ' poster="' + esc(pos) + '"' : '') + ' muted loop autoplay playsinline preload="metadata" data-igvid></video>';
   }
   function gridBadge(po) {
