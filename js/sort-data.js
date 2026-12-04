@@ -307,19 +307,24 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx88u3lnyx3g_mx88wv1r11.jpg"
   ],
-  "dateISO": "2026-08-30",
+  "dateISO": "2025-09-29",
   "timeHM": "22:00",
-  "date": "2026年8月30日",
+  "date": "2025年9月29日",
   "time": "下午 10:00",
   "people": [
    "m2",
    "m3"
   ],
   "raw": {
-   "album": "amx89ae"
+   "album": "amx89ae",
+   "if": {
+    "pair": {
+     "m2-m3": "love1"
+    }
+   }
   },
   "created": 1796344127943,
-  "updated": 1796362942530
+  "updated": 1796364880041
  },
  {
   "id": "mx88wvy7zuh4",
