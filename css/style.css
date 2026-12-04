@@ -612,3 +612,10 @@ div.ig-frow-main { cursor: default; }
 .ig-compose-head b { font-size: 16px; }
 .ig-compose-head > button { justify-self: start; white-space: nowrap; background: none; border: 0; font: inherit; font-size: 15px; padding: 0 8px; color: #000; }
 .ig-compose-head > .ig-share-btn, .ig-compose-head > span { justify-self: end; color: #0095f6; font-weight: 600; }
+
+/* 限動「⋯」→ 加到精選 */
+.ig-hl-pick-t { font-weight: 600; font-size: 15px; text-align: center; padding: 4px 0 10px; }
+.ig-sheet-act[disabled] { opacity: .5; }
+.ig-hl-new { display: flex; gap: 8px; padding: 10px 16px 4px; }
+.ig-hl-new input { flex: 1; height: 40px; border: 1px solid #dbdbdb; border-radius: 10px; padding: 0 12px; font-size: 15px; color: #000; background: #fff; }
+.ig-hl-new button { border: 0; border-radius: 10px; padding: 0 16px; background: #0095f6; color: #fff; font-weight: 600; font-size: 15px; }
