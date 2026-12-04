@@ -28,6 +28,8 @@
     var G = D.game || {}, d = it.dateISO || '';
     return G.startDate && G.endDate && d > String(G.startDate) && d <= String(G.endDate) ? d.slice(5) : undefined;
   }
+  // 留言、回覆：寫了自己的日期、而且比貼文晚 → 那天起才看得到
+  function cfrom(iso, it) { return iso && iso > (it.dateISO || '') ? fromOf({ dateISO: iso }) : undefined; }
   function num(v) { return v === '' || v == null || isNaN(+v) ? undefined : +v; }
   // 空的欄位（undefined、''、[]）拿掉，和手寫在 data.js 的一樣
   function clean(o) { Object.keys(o).forEach(function (k) { if (o[k] === undefined || o[k] === '' || (Array.isArray(o[k]) && !o[k].length)) delete o[k]; }); return o; }
@@ -147,11 +149,14 @@
       return withRaw(clean(o), m.raw);
     }).filter(Boolean);
     if (!msgs.length) return;
+    // 遊戲期間內的日期：那天起才看得到（showFrom；和貼文的出現日期一樣）
+    var sf = fromOf(it);
+    if (sf) msgs.forEach(function (m) { m.showFrom = sf; });
     // 日期線：和聊天室最後一條日期線不同才加
     if (it.date) {
       var last = '';
       list.forEach(function (m) { if (m.date) last = m.date; });
-      if (last !== it.date) list.push({ date: it.date });
+      if (last !== it.date) list.push(sf ? { date: it.date, showFrom: sf } : { date: it.date });
     }
     msgs.forEach(function (m) { list.push(m); });
   }
@@ -167,9 +172,9 @@
         comments: (it.comments || []).filter(function (c) { return c && c.text; }).map(function (c) {
           // replies = 這則留言下面的回覆（縮排）
           var reps = (c.replies || []).filter(function (r) { return r && r.text; }).map(function (r) {
-            return liveTime(clean({ user: r.by, text: r.text, time: r.time }), r.dateISO || c.dateISO || it.dateISO, r.dateISO ? r.timeHM : c.dateISO ? c.timeHM : it.timeHM, 'igc');
+            return liveTime(clean({ user: r.by, text: r.text, time: r.time, from: cfrom(r.dateISO || c.dateISO, it) }), r.dateISO || c.dateISO || it.dateISO, r.dateISO ? r.timeHM : c.dateISO ? c.timeHM : it.timeHM, 'igc');
           });
-          return liveTime(withRaw(clean({ user: c.by, text: c.text, time: c.time, replies: reps }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'igc');
+          return liveTime(withRaw(clean({ user: c.by, text: c.text, time: c.time, replies: reps, from: cfrom(c.dateISO, it) }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'igc');
         }),
         likedBy: it.likedBy ? { name: it.likedBy } : undefined,
         likes: num(it.likes),
@@ -193,7 +198,7 @@
         likes: num(it.likes), retweets: num(it.reposts),
         replies: (it.comments || []).filter(function (c) { return c && c.text; }).map(function (c) {
           // replyTo = 回覆哪個帳號（接在那則回覆下面，用直線連起來）
-          return liveTime(withRaw(clean({ by: c.by, text: c.text, time: c.time, replyTo: c.replyTo }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'x');
+          return liveTime(withRaw(clean({ by: c.by, text: c.text, time: c.time, replyTo: c.replyTo, from: cfrom(c.dateISO, it) }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'x');
         }),
         from: fromOf(it)
       }), it.raw));

@@ -592,7 +592,10 @@
     return {
       images: p.images && p.images.length ? p.images : [''],
       likes: p.likes, likedBy: p.likedBy, caption: p.caption, time: p.time,
-      comments: p.comments || [], tagged: p.tagged || []
+      // 留言、回覆也可以寫 from／if（SORT 的留言照留言日期）：還沒到的不顯示
+      comments: (p.comments || []).filter(unlocked).map(function (c) {
+        return c && c.replies && c.replies.some(function (r) { return !unlocked(r); }) ? Object.assign({}, c, { replies: c.replies.filter(unlocked) }) : c;
+      }), tagged: p.tagged || []
     };
   }
 
