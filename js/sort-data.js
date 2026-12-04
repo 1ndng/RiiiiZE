@@ -3258,15 +3258,18 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk12.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-12-23",
+  "timeHM": "20:53",
+  "date": "2025年12月23日",
+  "time": "下午 8:53",
+  "people": [
+   "m1"
+  ],
   "raw": {
    "album": "amx895m"
   },
   "created": 1796394210085,
-  "updated": 1796400714663
+  "updated": 1796403424384
  },
  {
   "id": "mx92qbkifu6e",
@@ -3275,12 +3278,19 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk13.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-12-23",
+  "timeHM": "20:53",
+  "date": "2025年12月23日",
+  "time": "下午 8:53",
+  "people": [
+   "m1",
+   "m6"
+  ],
+  "raw": {
+   "album": "amx89c9"
+  },
   "created": 1796394210066,
-  "updated": 1796394210066
+  "updated": 1796403420681
  },
  {
   "id": "mx92qbjzc9h3",
@@ -3289,15 +3299,18 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk14.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-12-23",
+  "timeHM": "20:53",
+  "date": "2025年12月23日",
+  "time": "下午 8:53",
+  "people": [
+   "m2"
+  ],
   "raw": {
    "album": "amx897m"
   },
   "created": 1796394210047,
-  "updated": 1796400620631
+  "updated": 1796403413008
  },
  {
   "id": "mx92qbjf2oea",
@@ -3306,12 +3319,18 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk15.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-12-23",
+  "timeHM": "20:53",
+  "date": "2025年12月23日",
+  "time": "下午 8:53",
+  "people": [
+   "m3"
+  ],
+  "raw": {
+   "album": "amx87op"
+  },
   "created": 1796394210027,
-  "updated": 1796394210027
+  "updated": 1796403407272
  },
  {
   "id": "mx92qbiw5g0t",
@@ -3320,12 +3339,18 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk16.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-12-23",
+  "timeHM": "20:53",
+  "date": "2025年12月23日",
+  "time": "下午 8:53",
+  "people": [
+   "m4"
+  ],
+  "raw": {
+   "album": "amx87sx"
+  },
   "created": 1796394210008,
-  "updated": 1796394210008
+  "updated": 1796403400920
  },
  {
   "id": "mx92qbieyby6",
@@ -3334,12 +3359,18 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk18.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
+  "dateISO": "2025-12-23",
+  "timeHM": "20:53",
+  "date": "2025年12月23日",
+  "time": "下午 8:53",
+  "people": [
+   "m5"
+  ],
+  "raw": {
+   "album": "amx87s8"
+  },
   "created": 1796394209990,
-  "updated": 1796394209990
+  "updated": 1796403362920
  },
  {
   "id": "mx92qbhvwf6q",
@@ -4190,6 +4221,7 @@ window.SORT_ITEMS = [
   "id": "mx8l2l1azyo2",
   "app": "photos",
   "status": "public",
+  "text": "恩奭看到嘴巴開開喔",
   "images": [
    "images/sort/mx8kwmlojwjx_mx8l2kmt4.jpg"
   ],
@@ -4205,7 +4237,7 @@ window.SORT_ITEMS = [
    "album": "amx89ae"
   },
   "created": 1796364549118,
-  "updated": 1796365005568
+  "updated": 1796403081552
  },
  {
   "id": "mx8l2kz5m7s2",
@@ -5425,6 +5457,7 @@ window.SORT_ITEMS = [
   "id": "mx5narv4836a",
   "app": "photos",
   "status": "public",
+  "text": "還以為在討論事務呢結果在自拍？",
   "images": [
    "images/sort/mx5n4etd107b_mx5napqd15.jpg"
   ],
@@ -5444,7 +5477,7 @@ window.SORT_ITEMS = [
    "album": "amx894n"
   },
   "created": 1796186891920,
-  "updated": 1796362817151
+  "updated": 1796403008849
  },
  {
   "id": "mx5narv1tv6k",
