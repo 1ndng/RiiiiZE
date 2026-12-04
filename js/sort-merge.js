@@ -22,6 +22,12 @@
   if (!D || !items.length) return;
   var AT = typeof WeakMap !== 'undefined' ? new WeakMap() : null;   // SORT 貼文的時間（排序用，不會寫進資料）
 
+  // 哪天起看得到：有寫「出現日期」照它；沒寫的貼文、照片、備忘錄 = 發文日期那天（在遊戲期間內才算）
+  function fromOf(it) {
+    if (it.from || (it.raw || {}).from) return it.from || it.raw.from;
+    var G = D.game || {}, d = it.dateISO || '';
+    return G.startDate && G.endDate && d > String(G.startDate) && d <= String(G.endDate) ? d.slice(5) : undefined;
+  }
   function num(v) { return v === '' || v == null || isNaN(+v) ? undefined : +v; }
   // 空的欄位（undefined、''、[]）拿掉，和手寫在 data.js 的一樣
   function clean(o) { Object.keys(o).forEach(function (k) { if (o[k] === undefined || o[k] === '' || (Array.isArray(o[k]) && !o[k].length)) delete o[k]; }); return o; }
@@ -167,7 +173,7 @@
         }),
         likedBy: it.likedBy ? { name: it.likedBy } : undefined,
         likes: num(it.likes),
-        from: it.from, sort: it.id
+        from: fromOf(it), sort: it.id
       }), it.raw);
       liveTime(post, it.dateISO, it.timeHM, 'ig'); mark(post, it.dateISO, it.timeHM);
       if (it.status === 'private') {
@@ -189,7 +195,7 @@
           // replyTo = 回覆哪個帳號（接在那則回覆下面，用直線連起來）
           return liveTime(withRaw(clean({ by: c.by, text: c.text, time: c.time, replyTo: c.replyTo }), c.raw), c.dateISO || it.dateISO, c.dateISO ? c.timeHM : it.timeHM, 'x');
         }),
-        from: it.from
+        from: fromOf(it)
       }), it.raw));
       liveTime(D.x.tweets[0], it.dateISO, it.timeHM, 'x'); mark(D.x.tweets[0], it.dateISO, it.timeHM);
     } else if (it.app === 'photos') {
@@ -202,7 +208,7 @@
           hidden: it.status === 'private' ? true : undefined,
           deleted: it.status === 'trash' ? true : undefined,
           deletedDays: it.status === 'trash' ? (num(it.deletedDays) || 30) : undefined,
-          from: it.from
+          from: fromOf(it)
         }), it.raw));
       });
     } else if (it.app === 'notes') {
@@ -213,7 +219,7 @@
         pinned: it.pinned ? true : undefined,
         locked: it.status === 'private' ? true : undefined,
         lockedTitle: it.status === 'private' ? (it.lockedTitle || undefined) : undefined,
-        from: it.from
+        from: fromOf(it)
       }), it.raw));
     }
   }
