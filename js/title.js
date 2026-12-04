@@ -29,7 +29,7 @@
   }
   /* ---------- 進遊戲前先把要用到的檔案載好（標題畫面的進度條） ----------
    * 載：字型、遊戲裡的圖（頭像、背景、圖示…）、音樂、開場影片
-   * 不載：SORT 上傳的照片（images/sort/，很大，看到的時候才載）
+   * SORT 上傳的（images/sort/，很大）只載：IG 每則貼文的第一張、相簿裡的影片、X 貼文的影片；其他看到的時候才載
    * 載過一次之後手機會留著（瀏覽器快取），下次打開會很快跑完 */
   var preloaded = false;
   function assetList() {
@@ -45,12 +45,19 @@
         } else walk(v);
       }
     })(D());
+    // SORT 上傳的：IG 貼文第一張、相簿影片、X 貼文影片
+    var d = D(), ig = d.instagram || {}, VID = /\.(mp4|mov|webm|m4v)(\?|#|$)/i;
+    [ig].concat(ig.otherAccounts || [], ig.searchOnlyAccounts || []).forEach(function (a) {
+      (a && a.posts || []).forEach(function (po) { var u = po && (po.images || [])[0]; if (typeof u === 'string') add(u); });
+    });
+    ((d.photos || {}).photos || []).forEach(function (ph) { if (ph && typeof ph.image === 'string' && VID.test(ph.image)) add(ph.image); });
+    ((d.x || {}).tweets || []).forEach(function (t) { (t && t.images || []).forEach(function (u) { if (typeof u === 'string' && VID.test(u)) add(u); }); });
     return out;
   }
   function loadOne(u, cb) {
     var fin = false, tm = setTimeout(end, 20000);   // 太久沒回應就跳過，不會卡住
     function end() { if (!fin) { fin = true; clearTimeout(tm); cb(); } }
-    if (/\.(mp4|mov|webm|mp3|m4a|wav|ogg)(\?|$)/i.test(u)) {
+    if (/\.(mp4|mov|webm|m4v|mp3|m4a|wav|ogg)(\?|#|$)/i.test(u)) {
       if (window.fetch) fetch(u).then(function (r) { return r.blob(); }).then(end, end); else end();
     } else {
       var im = new Image();
