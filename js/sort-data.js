@@ -1984,8 +1984,7 @@ window.SORT_ITEMS = [
   "status": "public",
   "images": [
    "images/sort/mx5k81tv4563_mx5ka2it2.jpg",
-   "images/sort/mx5k81tv4563_mx5ka2it1.jpg",
-   "images/sort/mx5k81tv4563_mx5ka2it3.jpg"
+   "images/sort/mx5k81tv4563_mx5ka2it1.jpg"
   ],
   "dateISO": "2026-01-02",
   "account": "seokkkk",
@@ -2008,7 +2007,7 @@ window.SORT_ITEMS = [
   ],
   "time": "1月2日",
   "created": 1796181820387,
-  "updated": 1796188568744
+  "updated": 1796389867724
  },
  {
   "id": "mx5k4v5m2wm0",
@@ -2017,12 +2016,12 @@ window.SORT_ITEMS = [
   "images": [
    "images/sort/mx5k4v5m2wm0_mx5k4zzi1.jpg"
   ],
-  "dateISO": "2025-12-02",
+  "dateISO": "2025-12-16",
   "account": "bin032",
   "comments": [],
-  "time": "12月2日",
+  "time": "12月16日",
   "created": 1796181583713,
-  "updated": 1796188693370
+  "updated": 1796389206467
  },
  {
   "id": "mx5k0qcd94n5",
