@@ -1,6 +1,144 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mx94uhaisxgp",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx94uhaisxgp_mx94vbeu1.jpg"
+  ],
+  "dateISO": "2026-05-12",
+  "timeHM": "00:57",
+  "account": "sungchan913",
+  "comments": [],
+  "time": "5月12日",
+  "date": "上午 12:57 · 2026/5/12",
+  "created": 1796397763338,
+  "updated": 1796397815705
+ },
+ {
+  "id": "mx94sgpuup83",
+  "app": "x",
+  "status": "public",
+  "text": "💖💖💖",
+  "images": [
+   "images/sort/mx94sgpuup83_mx94tvx71.jpg",
+   "images/sort/mx94sgpuup83_mx94tvx72.jpg"
+  ],
+  "dateISO": "2025-11-14",
+  "timeHM": "21:56",
+  "account": "shotaroo0",
+  "comments": [],
+  "time": "11月14日",
+  "date": "下午 9:56 · 2025/11/14",
+  "created": 1796397669282,
+  "updated": 1796398079592
+ },
+ {
+  "id": "mx94ooact7gk",
+  "app": "x",
+  "status": "public",
+  "text": "放學後必須吃油蕎麥麵～",
+  "images": [
+   "images/sort/mx94ooact7gk_mx94rcid2.jpg",
+   "images/sort/mx94ooact7gk_mx94rcid1.jpg"
+  ],
+  "dateISO": "2026-03-25",
+  "timeHM": "19:39",
+  "account": "252525252_",
+  "comments": [],
+  "time": "3月25日",
+  "date": "下午 7:39 · 2026/3/25",
+  "created": 1796397492468,
+  "updated": 1796397666224
+ },
+ {
+  "id": "mx94lyxf3sks",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx94lyxf3sks_mx94nz281.jpg"
+  ],
+  "dateISO": "2026-06-18",
+  "timeHM": "15:42",
+  "account": "seokkkk",
+  "comments": [],
+  "time": "6月18日",
+  "date": "下午 3:42 · 2026/6/18",
+  "created": 1796397366292,
+  "updated": 1796397477604
+ },
+ {
+  "id": "mx94krfh8o6j",
+  "app": "x",
+  "status": "public",
+  "text": "😘",
+  "images": [
+   "images/sort/mx94krfh8o6j_mx94levy2.jpg",
+   "images/sort/mx94krfh8o6j_mx94levy1.jpg"
+  ],
+  "dateISO": "2026-08-26",
+  "timeHM": "17:48",
+  "account": "antonnie",
+  "comments": [],
+  "time": "8月26日",
+  "date": "下午 5:48 · 2026/8/26",
+  "created": 1796397309917,
+  "updated": 1796397362672
+ },
+ {
+  "id": "mx94j9wlmobn",
+  "app": "x",
+  "status": "public",
+  "text": "睫毛很漂亮",
+  "images": [
+   "images/sort/mx94j9wlmobn_mx94k6su1.jpg",
+   "images/sort/mx94j9wlmobn_mx94k6su2.jpg"
+  ],
+  "dateISO": "2026-08-17",
+  "timeHM": "19:57",
+  "account": "antonnie",
+  "comments": [],
+  "time": "8月17日",
+  "date": "下午 7:57 · 2026/8/17",
+  "created": 1796397240549,
+  "updated": 1796397306147
+ },
+ {
+  "id": "mx94hjtar25e",
+  "app": "x",
+  "status": "public",
+  "text": "開會中～",
+  "images": [
+   "images/sort/mx94hjtar25e_mx94imvy1.jpg"
+  ],
+  "dateISO": "2025-10-08",
+  "timeHM": "17:21",
+  "account": "252525252_",
+  "comments": [],
+  "time": "10月8日",
+  "date": "下午 5:21 · 2025/10/8",
+  "created": 1796397160079,
+  "updated": 1796397236262
+ },
+ {
+  "id": "mx94g7et74n2",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx94g7et74n2_mx94gsll1.jpg",
+   "images/sort/mx94g7et74n2_mx94gsll2.jpg"
+  ],
+  "dateISO": "2026-01-09",
+  "timeHM": "22:13",
+  "account": "252525252_",
+  "comments": [],
+  "time": "1月9日",
+  "date": "下午 10:13 · 2026/1/9",
+  "created": 1796397097349,
+  "updated": 1796397150998
+ },
+ {
   "id": "mx94dokk89j2",
   "app": "x",
   "status": "public",
