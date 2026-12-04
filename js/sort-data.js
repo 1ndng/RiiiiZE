@@ -1,6 +1,24 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mx9d942pansm",
+  "app": "x",
+  "status": "public",
+  "text": "訓練後吃冰！",
+  "images": [
+   "images/sort/mx9d942pansm_mx9d9n2f2.jpg",
+   "images/sort/mx9d942pansm_mx9d9n2f1.jpg"
+  ],
+  "dateISO": "2025-09-24",
+  "timeHM": "19:56",
+  "account": "sungchan913",
+  "comments": [],
+  "time": "9月24日",
+  "date": "下午 7:56 · 2025/9/24",
+  "created": 1796411882977,
+  "updated": 1796411941448
+ },
+ {
   "id": "mx9d7px7jb9n",
   "app": "photos",
   "status": "public",
