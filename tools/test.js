@@ -564,6 +564,37 @@ const TESTS = [
     }
     return p;
   }],
+  ['存照片：IG 貼文的照片長按（手指）／右鍵（電腦）→「儲存影像」→ 存進遊戲相簿，日期時間是遊戲裡的現在', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn').forEach(v => v.parentNode.removeChild(v)); });
+    // 找一則有照片的 IG 貼文
+    const u = await p.evaluate(() => { for (const g of [SITE_DATA.instagram].concat(SITE_DATA.instagram.searchOnlyAccounts)) { if ((g.posts || []).some(x => !/\.(mp4|mov|webm)$/i.test((x.images || [x])[0] || ''))) return g.username; } return null; });
+    if (!u) throw new Error('找不到有貼文的 IG 帳號');
+    // 找第一則是照片（不是影片）的貼文
+    let img = null;
+    for (let i = 0; i < 12 && !img; i++) {
+      await p.evaluate(([u, i]) => { location.hash = '#/ig/u/' + u + '/post/' + i; }, [u, i]); await sleep(500);
+      img = await p.$('#app-ig .ig-car img');
+    }
+    if (!img) throw new Error('找不到有照片的 IG 貼文');
+    const before = await p.evaluate(() => SITE_DATA.photos.photos.length);
+    // 手指長按
+    await p.evaluate(() => { const i = document.querySelector('#app-ig .ig-car img'), r = i.getBoundingClientRect(); i.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: r.x + 20, clientY: r.y + 20 })); });
+    await sleep(700);
+    if (!(await p.$('.ps-sheet-wrap.show [data-ps-save]'))) throw new Error('長按沒有跳出「儲存影像」');
+    await p.evaluate(() => document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' })));
+    await p.click('[data-ps-save]'); await sleep(500);
+    // 電腦右鍵
+    await p.click('#app-ig .ig-car img', { button: 'right' }); await sleep(400);
+    if (!(await p.$('.ps-sheet-wrap.show [data-ps-save]'))) throw new Error('右鍵沒有跳出「儲存影像」');
+    await p.click('[data-ps-close] >> nth=1'); await sleep(400);
+    const r = await p.evaluate(() => ({ n: SITE_DATA.photos.photos.length, last: SITE_DATA.photos.photos[SITE_DATA.photos.photos.length - 1], saved: JSON.parse(localStorage.getItem('riiiize-savedphotos') || '[]').length }));
+    if (r.n !== before + 1 || r.saved !== 1) throw new Error('要存一張（取消的不算）：' + JSON.stringify(r));
+    if (r.last.date !== '2025年9月7日' || !/^下午 10:\d\d$/.test(r.last.time)) throw new Error('日期時間要是遊戲裡的現在：' + r.last.date + ' ' + r.last.time);
+    await p.reload(); await sleep(1500);
+    if (await p.evaluate(() => SITE_DATA.photos.photos.filter(x => x.saved).length) !== 1) throw new Error('重新整理之後還要在相簿裡');
+    return p;
+  }],
   ['14 日送禮：請別人送（兩次選擇）', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'morning' } }));
     await p.waitForSelector('.sch-col button', { timeout: 8000 });

@@ -271,3 +271,15 @@ button.kk-mem { width: 100%; background: none; border: 0; font: inherit; text-al
   .kk-choices, .ig-hl, .ig-car, .pt-strip { cursor: grab; }
   .dt-dragging, .dt-dragging * { cursor: grabbing !important; user-select: none; }
 }
+
+/* 存照片到遊戲相簿（js/photo-save.js）：長按不出瀏覽器本身的選單，改出「儲存影像」 */
+#app-ig .ig-car img, #app-ig #ig-story-media img, #app-x .x-imgs img, #app-x .x-viewer img,
+#app-kakao .kk-photo img, #kakao-overlay .kk-viewer img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.ps-sheet-wrap { position: absolute; inset: 0; z-index: 120; }
+.ps-sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,0); transition: background .25s; }
+.ps-sheet { position: absolute; left: 8px; right: 8px; bottom: 34px; transform: translateY(130%); transition: transform .3s cubic-bezier(.2,.8,.2,1); font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang TC", "Noto Sans TC", sans-serif; }
+.ps-sheet-wrap.show .ps-sheet-bg { background: rgba(0,0,0,.35); }
+.ps-sheet-wrap.show .ps-sheet { transform: none; }
+.ps-grp { border-radius: 14px; overflow: hidden; background: rgba(250,250,252,.96); }
+.ps-grp button, .ps-cancel { display: block; width: 100%; height: 56px; font-size: 19px; color: #007aff; background: none; border: 0; }
+.ps-cancel { margin-top: 8px; border-radius: 14px; background: #fff; font-weight: 600; }
