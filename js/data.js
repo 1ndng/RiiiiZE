@@ -780,7 +780,12 @@ window.SITE_DATA = {
       { id: "amx897m", name: "饅嘟國國王👑" },
       { id: "amx89ae", name: "靈異事件.." },
       { id: "amx89c9", name: "家有兩萌寵" },
-      { id: "amx89cr", name: "考古發現恐龍化石" }
+      { id: "amx89cr", name: "考古發現恐龍化石" },
+      { id: "amx96o9", name: "中樂透了！" },
+      { id: "amx96rx", name: "就要磁一輩子" },
+      { id: "amx96sp", name: "一主一貓一狗" },
+      { id: "amx96u2", name: "好多人啊.jpg" },
+      { id: "amx96vj", name: "我有哥哥你有嗎" }
     ]                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
     // 介面文字可以在 text: { … } 裡改（預設值寫在 js/engine/photos.js 的 T_DEFAULT）
   },
