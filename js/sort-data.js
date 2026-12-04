@@ -1,6 +1,121 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mx93v67jw81i",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx93p4zvo111_mx93uyw426.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "date": "2026年8月31日",
+  "time": "下午 10:00",
+  "created": 1796396116015,
+  "updated": 1796396116015
+ },
+ {
+  "id": "mx93v65d2t48",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx93p4zvo111_mx93uyw427.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "date": "2026年8月31日",
+  "time": "下午 10:00",
+  "created": 1796396115937,
+  "updated": 1796396115937
+ },
+ {
+  "id": "mx93v63bnn3x",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx93p4zvo111_mx93uyw428.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "date": "2026年8月31日",
+  "time": "下午 10:00",
+  "created": 1796396115863,
+  "updated": 1796396115863
+ },
+ {
+  "id": "mx93v6138mo3",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx93p4zvo111_mx93uyw429.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "date": "2026年8月31日",
+  "time": "下午 10:00",
+  "created": 1796396115783,
+  "updated": 1796396115783
+ },
+ {
+  "id": "mx93v5yvvrcp",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx93p4zvo111_mx93uyw430.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "date": "2026年8月31日",
+  "time": "下午 10:00",
+  "created": 1796396115703,
+  "updated": 1796396115703
+ },
+ {
+  "id": "mx93v5wqnqdo",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx93p4zvo111_mx93uyw431.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "date": "2026年8月31日",
+  "time": "下午 10:00",
+  "created": 1796396115626,
+  "updated": 1796396115626
+ },
+ {
+  "id": "mx93v5urcb9h",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx93p4zvo111_mx93uyw432.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "date": "2026年8月31日",
+  "time": "下午 10:00",
+  "raw": {
+   "album": "amx87s8"
+  },
+  "created": 1796396115555,
+  "updated": 1796398125415
+ },
+ {
+  "id": "mx93v5sr63tm",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx93p4zvo111_mx93uyw433.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "date": "2026年8月31日",
+  "time": "下午 10:00",
+  "created": 1796396115483,
+  "updated": 1796396115483
+ },
+ {
   "id": "mx93v5qp6qzf",
   "app": "photos",
   "status": "public",
