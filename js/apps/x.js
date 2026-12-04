@@ -100,7 +100,9 @@
     if (!list.length) return '';
     // 影片（.mp4、.mov、.webm）：直接在貼文裡播（有播放鍵、靜音開始）；照片點了全螢幕
     return '<div class="x-imgs n' + Math.min(list.length, 4) + '">' + list.slice(0, 4).map(function (src) {
-      if (/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(src)) return '<video src="' + esc(src) + '#t=0.1" controls playsinline muted preload="metadata" data-xvid></video>';
+      var pos = String(src).replace(/\.\w+$/, '') + '_poster.jpg';
+      pos = (window.SITE_MEDIA || []).indexOf(pos) >= 0 ? ' poster="' + esc(pos) + '"' : '';
+      if (/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(src)) return '<video src="' + esc(src) + '#t=0.1"' + pos + ' controls playsinline muted preload="metadata" data-xvid></video>';
       return '<img src="' + esc(src) + '" alt="" data-ximg>';
     }).join('') + '</div>';
   }

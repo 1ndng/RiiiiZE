@@ -20,6 +20,9 @@
   'use strict';
   var D = window.SITE_DATA, items = window.SORT_ITEMS || [];
   if (!D || !items.length) return;
+  // SORT 上傳影片時自動做的封面（xxx_poster.jpg）→ 讓遊戲知道有這張圖
+  var MEDIA = window.SITE_MEDIA = window.SITE_MEDIA || [];
+  items.forEach(function (it) { (it.posters || []).forEach(function (p) { if (MEDIA.indexOf(p) < 0) MEDIA.push(p); }); });
   var AT = typeof WeakMap !== 'undefined' ? new WeakMap() : null;   // SORT 貼文的時間（排序用，不會寫進資料）
 
   // 哪天起看得到：有寫「出現日期」照它；沒寫的貼文、照片、備忘錄 = 發文日期那天（在遊戲期間內才算）
