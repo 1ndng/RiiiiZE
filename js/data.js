@@ -690,7 +690,9 @@ window.SITE_DATA = {
         posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
       { username: "252525252_",  cast: "m5", name: "이소희", private: false, followersCount: 1256, followingCount: 197, following: others(IG_ALL, "252525252_"),  bio: [], highlights: [], reposts: [],
         posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
-      { username: "antonnie",    cast: "m6", name: "Anton", private: false, followersCount: 2845, followingCount: 359, following: others(IG_ALL, "antonnie"),    bio: [], highlights: [], reposts: [],
+      { username: "antonnie",    cast: "m6", name: "Anton", private: false, followersCount: 2845, followingCount: 359, following: others(IG_ALL, "antonnie"),    bio: [], highlights: [
+        { label: "✌🏻", image: "images/sort/ighl_antonnie_mx8u0x5w1.jpg", stories: [ { image: "images/sort/ighl_antonnie_mx8u0x5w1.jpg", time: "9月2日", from: "09-02", hm: "18:26" }, { image: "images/sort/ighl_antonnie_mx8u7yu11.jpg", time: "9月21日", from: "09-21", hm: "22:26" }, { image: "images/sort/ighl_antonnie_mx8u7yu12.jpg", time: "7月14日", from: "07-14", hm: "19:27" }, { image: "images/sort/ighl_antonnie_mx8u7yu13.jpg", time: "2月28日", from: "02-28", hm: "20:56" }, { image: "images/sort/ighl_antonnie_mx8u7yu14.jpg", time: "5月7日", from: "05-07", hm: "11:43" }, { image: "images/sort/ighl_antonnie_mx8u7yu15.jpg", time: "11月3日", from: "11-03", hm: "13:13" }, { image: "images/sort/ighl_antonnie_mx8u7yu16.jpg", time: "11月16日", hm: "23:29" }, { image: "images/sort/ighl_antonnie_mx8u7yu18.jpg", time: "4月15日", from: "04-15", hm: "15:34" }, { image: "images/sort/ighl_antonnie_mx8u7yu19.jpg", time: "7月18日", from: "07-18", hm: "14:30" }, { image: "images/sort/ighl_antonnie_mx8u7yu110.jpg", time: "6月24日", from: "06-24", hm: "03:07" } ] }
+      ], reposts: [],
         posts: [] }   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
     ]
   },
