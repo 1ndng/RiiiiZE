@@ -728,6 +728,27 @@ const TESTS = [
     if ((await p.$$eval('.ig-set-label', a => a.map(x => x.textContent))).indexOf('摯友') >= 0) throw new Error('設定不該有「摯友」');
     return p;
   }],
+  ['IG 貼文頁：留言直接顯示在貼文下面（首頁點留言進來也看得到）；可以按讚、回覆、在下面直接留言', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 365, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn').forEach(v => v.parentNode.removeChild(v));
+      // 留言是 SORT 的內容（目前可能沒有）：先幫一則成員的貼文加一則留言
+      const g = SITE_DATA.instagram.searchOnlyAccounts.filter(a => (a.posts || []).length)[0]; g.posts[0].comments = [{ user: g.username, text: '測試留言', time: '1天' }];
+      location.hash = '#/ig/home'; });
+    await sleep(800);
+    const link = await p.$('#ig-scroll .ig-cmt-n:has(span)');   // 首頁貼文的留言鍵（有留言數的那則）
+    if (!link) throw new Error('首頁要有留言數');
+    await link.click(); await sleep(700);
+    const n = await p.$$eval('#ig-cmt-inline .ig-cmt:not(.ig-cmt-sub)', a => a.length);
+    if (!n) throw new Error('貼文頁要直接顯示留言');
+    if (process.env.SHOT) { await p.evaluate(() => { const sc = document.getElementById('ig-scroll'); sc.scrollTop = sc.scrollHeight; }); await sleep(300); await p.screenshot({ path: process.env.SHOT }); }
+    await p.click('#ig-cmt-inline [data-clike] >> nth=0'); await sleep(200);
+    if (!(await p.$('#ig-cmt-inline [data-clike].on-like'))) throw new Error('貼文頁的留言要能按讚');
+    await p.click('#ig-cmt-inline [data-reply] >> nth=0'); await sleep(200);
+    if (!/^@/.test(await p.$eval('#ig-cmt-form-inline input', e => e.value))) throw new Error('按回覆要帶入 @帳號');
+    await p.fill('#ig-cmt-form-inline input', '貼文頁留言測試'); await p.click('#ig-cmt-form-inline button'); await sleep(300);
+    if ((await p.$eval('#ig-cmt-inline', e => e.textContent)).indexOf('貼文頁留言測試') < 0) throw new Error('留言要出現在下面');
+    return p;
+  }],
   ['14 日送禮：請別人送（兩次選擇）', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'morning' } }));
     await p.waitForSelector('.sch-col button', { timeout: 8000 });
@@ -1039,10 +1060,10 @@ const TESTS = [
       a.posts[0].comments = [{ user: 'shotaroo0', text: '好帥', replies: [{ user: 'antonnie', text: '同意' }, { user: 'seokkkk', text: '+1' }] }]; });
     await p.evaluate(() => location.hash = '#/ig/u/seokkkk/post/0'); await sleep(1200);
     if (!(await p.locator('#ig-cmt-list').count())) { await p.locator('[data-act=comments]').first().click(); await sleep(600); }
-    const before = await p.evaluate(() => ({ sub: document.querySelectorAll('.ig-cmt-sub').length, more: (document.querySelector('[data-more]') || {}).textContent }));
+    const before = await p.evaluate(() => ({ sub: document.querySelectorAll('#ig-cmt-list .ig-cmt-sub').length, more: (document.querySelector('#ig-cmt-list [data-more]') || {}).textContent }));   // 留言面板（貼文頁下面也有一份，會一起展開）
     if (before.sub !== 0 || !/2/.test(before.more || '')) throw new Error('一開始應該收起來：' + JSON.stringify(before));
-    await p.locator('[data-more]').click(); await sleep(300);
-    const after = await p.evaluate(() => [].map.call(document.querySelectorAll('.ig-cmt-sub .ig-cmt-text'), e => e.textContent));
+    await p.locator('#ig-cmt-list [data-more]').click(); await sleep(300);
+    const after = await p.evaluate(() => [].map.call(document.querySelectorAll('#ig-cmt-list .ig-cmt-sub .ig-cmt-text'), e => e.textContent));
     if (after.join() !== '同意,+1') throw new Error('展開後的回覆不對：' + after.join());
     return p;
   }]

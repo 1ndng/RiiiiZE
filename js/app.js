@@ -947,7 +947,25 @@
       (n > 1 ? '<div class="ig-dots" id="ig-dots">' + p.images.map(function (_, i) {
         return '<i' + (i ? '' : ' class="on"') + '></i>';
       }).join('') + '</div>' : '<div class="ig-dots"></div>') +
-      '<div id="ig-post-actions">' + postActionsHTML() + '</div>';
+      '<div id="ig-post-actions">' + postActionsHTML() + '</div>' +
+      // 留言直接顯示在貼文下面（和留言面板同一份；最下面可以直接留言）
+      '<div class="ig-cmt-inline" id="ig-cmt-inline">' + commentsListHTML() + '</div>' +
+      '<form class="ig-cmt-form ig-cmt-form-inline" id="ig-cmt-form-inline" autocomplete="off">' +
+        '<img src="' + esc(currentAccount().avatar) + '" alt="">' +
+        '<input name="c" placeholder="' + esc(fill(T().commentPlaceholder, { user: g.username })) + '" autocomplete="off">' +
+        '<button type="submit" disabled>' + esc(T().postButton) + '</button>' +
+      '</form>';
+    var fi = $('#ig-cmt-form-inline');
+    fi.c.addEventListener('input', function () { fi.querySelector('button').disabled = !fi.c.value.trim(); });
+    fi.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = fi.c.value.trim();
+      if (!text || !curPost) return;
+      (store.comments[curPost.key] = store.comments[curPost.key] || []).push({ user: currentAccount().username, text: text });
+      saveStore();
+      fi.c.value = ''; fi.querySelector('button').disabled = true;
+      refreshCmts(); refreshPostActions();
+    });
 
     var car = $('#ig-car');
     // 和 IG 一樣：整篇貼文的框照第一張照片的比例（最高 3:4、最寬 1.91:1），其他張填滿同一個框
@@ -1035,6 +1053,7 @@
       (store.comments[key] = store.comments[key] || []).push({ user: st.user, text: fillName(st.text, 'member') });
       saveStore();
       var list = $('#ig-cmt-list'); if (list) { list.innerHTML = commentsListHTML(); list.scrollTop = list.scrollHeight; }
+      var il = $('#ig-cmt-inline'); if (il) il.innerHTML = commentsListHTML();
       fc.i++; forcedRun();
     }, st.wait != null ? st.wait : 2200);
   }
@@ -1051,6 +1070,13 @@
   });
 
   /* ---- 留言 ---- */
+  // 兩個地方都有留言列表：貼文頁下面（#ig-cmt-inline）、留言面板（#ig-cmt-list）→ 一起更新
+  function refreshCmts() {
+    ['#ig-cmt-list', '#ig-cmt-inline'].forEach(function (sel) {
+      var el = $(sel); if (!el) return;
+      var top0 = el.scrollTop; el.innerHTML = commentsListHTML(); el.scrollTop = top0;
+    });
+  }
   // 留言下面的回覆（replies）：和 IG 一樣先收起來，點「查看另外 N 則回覆」才展開
   var openReplies = {};
   function commentsListHTML() {
@@ -1525,16 +1551,17 @@
     if ((el = e.target.closest('[data-clike]'))) {
       var ck = actKey(curPost.key + '#' + el.dataset.clike);
       if (store.commentLikes[ck]) delete store.commentLikes[ck]; else store.commentLikes[ck] = 1;
-      saveStore(); $('#ig-cmt-list').innerHTML = commentsListHTML();
+      saveStore(); refreshCmts();
       return;
     }
     if ((el = e.target.closest('[data-more]'))) {
       openReplies[el.dataset.more] = !openReplies[el.dataset.more];
-      var cl = $('#ig-cmt-list'), top0 = cl.scrollTop; cl.innerHTML = commentsListHTML(); cl.scrollTop = top0;
+      refreshCmts();
       return;
     }
     if ((el = e.target.closest('[data-reply]'))) {
-      var inp = $('#ig-cmt-form').c;
+      // 回覆：在貼文頁下面按 → 用下面的留言框；在留言面板裡按 → 用面板的留言框
+      var inp = (el.closest('#ig-cmt-inline') && $('#ig-cmt-form-inline') ? $('#ig-cmt-form-inline') : $('#ig-cmt-form')).c;
       inp.value = '@' + el.dataset.reply + ' '; inp.focus();
       inp.dispatchEvent(new Event('input'));
       return;
@@ -1607,9 +1634,8 @@
     if (forcedCmt && forcedCmt.waiting) forcedPosted();
     e.target.c.value = '';
     e.target.querySelector('button').disabled = true;
-    var list = $('#ig-cmt-list');
-    list.innerHTML = commentsListHTML();
-    list.scrollTop = list.scrollHeight;
+    refreshCmts();
+    var list = $('#ig-cmt-list'); if (list) list.scrollTop = list.scrollHeight;
     refreshPostActions();
   });
 
