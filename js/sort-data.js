@@ -614,8 +614,16 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m2",
+   "m3"
+  ],
+  "raw": {
+   "album": "amx96vj"
+  },
   "created": 1796396116905,
-  "updated": 1796396116905
+  "updated": 1796401183502
  },
  {
   "id": "mx93v6tyuml5",
