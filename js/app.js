@@ -595,7 +595,7 @@
 
       (locked ? '' : (highlights.length ? '<div class="ig-hl">' + highlights.map(function (x) {
         var h = x.h, i = x.i;
-        return '<a class="ig-hl-item" href="' + base + '/story/' + i + '"><span class="ig-hl-img"><img src="' + esc(h.image) + '" alt=""></span>' +
+        return '<a class="ig-hl-item" href="' + base + '/story/' + i + '"><span class="ig-hl-img">' + smallImg(h.image) + '</span>' +
           '<span class="ig-hl-label">' + esc(h.label) + '</span></a>';
       }).join('') + '</div>' : '') +
 
@@ -694,10 +694,16 @@
   // 影片的封面圖（GitHub 自動產生的 xxx_poster.jpg；沒有就空白）
   // IG 貼文的照片或影片：grid = 格子縮圖（影片右上角有播放符號）；car = 貼文裡（自動靜音循環播放，點一下開關聲音）
   function isVid(src) { return /\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(String(src || '')); }
+  // 格子用的小圖：SORT 的照片 images/sort/xxx.jpg 另外有 xxx_s.jpg（短邊 360px）；找不到就換回原圖
+  function thumbOf(p) { p = String(p || ''); return /(^|\/)images\/sort\/[^?#]+\.(jpe?g|png|webp)$/i.test(p) && !/_s\.jpg$/i.test(p) ? p.replace(/\.\w+$/, '') + '_s.jpg' : ''; }
+  function smallImg(src) {
+    var th = thumbOf(src);
+    return '<img src="' + esc(th || src) + '"' + (th ? ' data-full="' + esc(src) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-full\')"' : '') + ' alt="" loading="lazy" decoding="async">';
+  }
   function igMedia(src, where) {
-    if (!isVid(src)) return '<img src="' + esc(src) + '" alt="">';
+    if (!isVid(src)) return where === 'grid' ? smallImg(src) : '<img src="' + esc(src) + '" alt="">';
     var pos = posterOf(src);
-    if (where === 'grid' && pos) return '<img src="' + esc(pos) + '" alt="">';   // 有封面：格子只放封面圖（比較快）
+    if (where === 'grid' && pos) return smallImg(pos);   // 有封面：格子只放封面的小圖（比較快）
     return where === 'grid' ? '<video src="' + esc(src) + '#t=0.1" muted playsinline preload="metadata"></video>'
       : '<video src="' + esc(src) + '"' + (pos ? ' poster="' + esc(pos) + '"' : '') + ' muted loop autoplay playsinline preload="metadata" data-igvid></video>';
   }
@@ -814,7 +820,7 @@
       ? (st.length ? '<div class="ig-grid ig-arch-grid">' + st.map(function (it, i) {
           var isVideo = /\.(mp4|mov|webm)$/i.test(it.image || '');
           return '<a href="#/ig/story/archive-' + i + '">' +
-            (isVideo ? '<video src="' + esc(it.image) + '" poster="' + esc(posterOf(it.image)) + '" muted playsinline preload="metadata"></video>' : '<img src="' + esc(it.image) + '" alt="">') +
+            (isVideo ? (posterOf(it.image) ? smallImg(posterOf(it.image)) : '<video src="' + esc(it.image) + '" muted playsinline preload="metadata"></video>') : smallImg(it.image)) +
             (it.time ? '<span class="ig-arch-date">' + esc(it.time) + '</span>' : '') + '</a>';
         }).join('') + '</div>' : '<div class="ig-empty">' + esc(t.noArchive) + '</div>')
       : (ps.length ? '<div class="ig-grid">' + ps.map(function (x) {

@@ -48,7 +48,11 @@
     // SORT 上傳的：IG 貼文第一張、相簿影片、X 貼文影片
     var d = D(), ig = d.instagram || {}, VID = /\.(mp4|mov|webm|m4v)(\?|#|$)/i;
     [ig].concat(ig.otherAccounts || [], ig.searchOnlyAccounts || []).forEach(function (a) {
-      (a && a.posts || []).forEach(function (po) { var u = po && (po.images || [])[0]; if (typeof u === 'string') add(u); });
+      (a && a.posts || []).forEach(function (po) {
+        var u = po && (po.images || [])[0]; if (typeof u !== 'string') return;
+        add(u);
+        if (/images\/sort\/[^?#]+\.(jpe?g|png|webp)$/i.test(u)) add(u.replace(/\.\w+$/, '') + '_s.jpg');   // 個人頁格子用的小圖
+      });
     });
     ((d.photos || {}).photos || []).forEach(function (ph) { if (ph && typeof ph.image === 'string' && VID.test(ph.image)) add(ph.image); });
     ((d.x || {}).tweets || []).forEach(function (t) { (t && t.images || []).forEach(function (u) { if (typeof u === 'string' && VID.test(u)) add(u); }); });
