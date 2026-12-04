@@ -254,7 +254,16 @@ window.SITE_DATA = {
     ] } },
     // 1 將太郎③（4/12）：X 上一則他不記得發過的貼文 → 問他
     m1_3: { chat: { room: "f1", steps: [
-
+      { image: "images/sort/story_mx91szai1.jpg" },
+      { image: "images/sort/story_mx91szai2.jpg" },
+      { image: "images/sort/story_mx91szai3.jpg" },
+      { image: "images/sort/story_mx91szai4.jpg" },
+      { image: "images/sort/story_mx91szai5.jpg" },
+      { image: "images/sort/story_mx91szai6.jpg" },
+      { image: "images/sort/story_mx91szai7.jpg" },
+      { image: "images/sort/story_mx91szai8.jpg" },
+      { image: "images/sort/story_mx91szai9.jpg" },
+      { image: "images/sort/story_mx91szai10.jpg" }
     ] } },
     // 2 恩奭②（2 月）：行事曆 2/23 多了「值班 07:00–19:00」→ 問他
     m2_2: { chat: { room: "f2", steps: [
@@ -267,7 +276,15 @@ window.SITE_DATA = {
       { choices: [ { text: "記錯什麼？" } ] },
       { text: "時間。我們17:00才要去。" },
       { text: "值班應該是開玩笑打錯的吧" },
-      { choices: [ { text: "是這樣嗎……" } ] }
+      { choices: [ { text: "是這樣嗎……" } ] },
+      { image: "images/sort/story_mx91hcgn1.jpg" },
+      { image: "images/sort/story_mx91hcgn2.jpg" },
+      { image: "images/sort/story_mx91hcgn3.jpg" },
+      { image: "images/sort/story_mx91hcgn4.jpg" },
+      { image: "images/sort/story_mx91hcgn5.jpg" },
+      { image: "images/sort/story_mx91hcgn6.jpg" },
+      { image: "images/sort/story_mx91hcgn7.jpg" },
+      { image: "images/sort/story_mx91hcgn8.jpg" }
     ] } },
     // 2 恩奭③（5 月起）：KakaoTalk 關鍵字——跟恩奭聊天時提到「雪人」，他的回覆就是線索（沒有強制動作）
     m2_3: { see: 0 },
@@ -277,7 +294,14 @@ window.SITE_DATA = {
     ] } },
     // 3 成燦③（6 月）：備忘錄多了一張「每週晚餐」（寫著 2032 年）→ 傳給成燦
     m3_3: { see: 0, chat: { room: "f3", steps: [
-
+      { image: "images/sort/story_mx91bn7n1.jpg" },
+      { image: "images/sort/story_mx91bn7n2.jpg" },
+      { image: "images/sort/story_mx91bn7n3.jpg" },
+      { image: "images/sort/story_mx91bn7n4.jpg" },
+      { image: "images/sort/story_mx91bn7n5.jpg" },
+      { image: "images/sort/story_mx91bn7n6.jpg" },
+      { image: "images/sort/story_mx91bn7n7.jpg" },
+      { image: "images/sort/story_mx91bn7n8.jpg" }
     ] } },
     // 4 元彬②（2/22 星期日晚上）：他傳了一則又收回，再傳「……沒事」→ 問他
     m4_2: { chat: { room: "f4", steps: [
@@ -285,11 +309,27 @@ window.SITE_DATA = {
     ] } },
     // 4 元彬③（6/5）：X「說得出來。」→ 問他
     m4_3: { chat: { room: "f4", steps: [
-
+      { image: "images/sort/story_mx9166zf1.jpg" },
+      { image: "images/sort/story_mx9166zf2.jpg" },
+      { image: "images/sort/story_mx9166zf3.jpg" },
+      { image: "images/sort/story_mx9166zf4.jpg" },
+      { image: "images/sort/story_mx9166zf5.jpg" },
+      { image: "images/sort/story_mx9166zf6.jpg" },
+      { image: "images/sort/story_mx9166zf7.jpg" },
+      { image: "images/sort/story_mx9166zf8.jpg" }
     ] } },
     // 6 炤熙②（1 月）：上鎖的備忘錄「提案 v12（最終）」→ 傳給炤熙
     m5_2: { see: 0, chat: { room: "f5", steps: [
-
+      { image: "images/sort/story_mx911sbb1.jpg" },
+      { image: "images/sort/story_mx911sbb2.jpg" },
+      { image: "images/sort/story_mx911sbb3.jpg" },
+      { image: "images/sort/story_mx911sbb4.jpg" },
+      { image: "images/sort/story_mx911sbb5.jpg" },
+      { image: "images/sort/story_mx911sbb6.jpg" },
+      { image: "images/sort/story_mx911sbb7.jpg" },
+      { image: "images/sort/story_mx911sbb8.jpg" },
+      { image: "images/sort/story_mx911sbb9.jpg" },
+      { image: "images/sort/story_mx911sbb10.jpg" }
     ] } },
     // 6 炤熙③（5/28）：IG 新貼文「只給想給的人看。」→ 強制留言
     m5_3: { see: 0, comment: { steps: [
@@ -298,7 +338,14 @@ window.SITE_DATA = {
     ] } },
     // 7 燦榮②（3/8）：X「4th place. again.」→ 問他
     m6_2: { chat: { room: "f6", steps: [
-
+      { image: "images/sort/story_mx90scog1.jpg" },
+      { image: "images/sort/story_mx90scog2.jpg" },
+      { image: "images/sort/story_mx90scog3.jpg" },
+      { image: "images/sort/story_mx90scog4.jpg" },
+      { image: "images/sort/story_mx90scog5.jpg" },
+      { image: "images/sort/story_mx90yztk1.jpg" },
+      { image: "images/sort/story_mx90yztk2.jpg" },
+      { image: "images/sort/story_mx90yztk3.jpg" }
     ] } },
     // 7 燦榮③（6 月）：行事曆 6/27 多了「🦕 live house 20:00」→ 問他
     m6_3: { chat: { room: "f6", steps: [
@@ -684,7 +731,7 @@ window.SITE_DATA = {
     searchOnlyAccounts: [
       { username: "seokkkk",     cast: "m2", name: "BLACK SHADOW", private: true, followersCount: 274, followingCount: 84, following: others(IG_ALL, "seokkkk"),     bio: [ { text: "☃️", from: "11-01", clue: "m2_1" } ],   // 覺醒線索 m2_1：11 月起簡介多了雪人 highlights: [], reposts: [],
         posts: [], highlights: [
-          { label: "ㅇ", image: "images/sort/ighl_seokkkk_mx8xid4f1.jpg", stories: [ { image: "images/sort/ighl_seokkkk_mx8xid4f1.jpg", time: "8月6日", from: "08-06", hm: "22:36" }, { image: "images/sort/ighl_seokkkk_mx8xid4f2.jpg", time: "2月13日", from: "02-13", hm: "21:33" }, { image: "images/sort/ighl_seokkkk_mx8xid4f3.jpg", time: "5月28日", from: "05-28", hm: "21:13" }, { image: "images/sort/ighl_seokkkk_mx8xid4f4.jpg", time: "7月10日", from: "07-10", hm: "15:06" }, { image: "images/sort/ighl_seokkkk_mx8xid4f5.jpg", time: "6月5日", from: "06-05", hm: "13:27" }, { image: "images/sort/ighl_seokkkk_mx8xid4f6.jpg", time: "3月27日", from: "03-27", hm: "19:34" }, { image: "images/sort/ighl_seokkkk_mx8xid4f7.jpg", time: "10月12日", from: "10-12", hm: "19:00" }, { image: "images/sort/ighl_seokkkk_mx8xid4f8.jpg", time: "10月25日", from: "10-25", hm: "21:40" }, { image: "images/sort/ighl_seokkkk_mx8xid4f9.jpg", time: "1月2日", from: "01-02", hm: "21:11" }, { image: "images/sort/ighl_seokkkk_mx8xid4f10.jpg", time: "12月29日", from: "12-29", hm: "22:20" } ] }
+          { label: "ㅇ", image: "images/sort/ighl_seokkkk_mx8xid4f1.jpg", stories: [ { image: "images/sort/ighl_seokkkk_mx8xid4f1.jpg", time: "8月6日", from: "08-06", hm: "22:36" }, { image: "images/sort/ighl_seokkkk_mx8xid4f2.jpg", time: "2月13日", from: "02-13", hm: "21:33" }, { image: "images/sort/ighl_seokkkk_mx8xid4f3.jpg", time: "5月28日", from: "05-28", hm: "21:13" }, { image: "images/sort/ighl_seokkkk_mx8xid4f4.jpg", time: "7月10日", from: "07-10", hm: "15:06" }, { image: "images/sort/ighl_seokkkk_mx8xid4f5.jpg", time: "6月5日", from: "06-05", hm: "13:27" }, { image: "images/sort/igstory_seokkkk_mx91jqql1.jpg", time: "3月27日", from: "03-27", hm: "19:34" }, { image: "images/sort/igstory_seokkkk_mx91nf2w1.jpg", time: "10月12日", from: "10-12", hm: "19:00" }, { image: "images/sort/ighl_seokkkk_mx8xid4f8.jpg", time: "10月25日", from: "10-25", hm: "21:40" }, { image: "images/sort/ighl_seokkkk_mx8xid4f9.jpg", time: "1月2日", from: "01-02", hm: "21:11" }, { image: "images/sort/ighl_seokkkk_mx8xid4f10.jpg", time: "12月29日", from: "12-29", hm: "22:20" } ] }
         ] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
       { username: "sungchan913", cast: "m3", name: "🦌", private: true, followersCount: 482, followingCount: 134, following: others(IG_ALL, "sungchan913"), bio: [], highlights: [
         { label: "sc!!", image: "images/sort/ighl_sungchan913_mx8yt99z1.jpg", stories: [ { image: "images/sort/ighl_sungchan913_mx8yt99z1.jpg", time: "7月10日", from: "07-10", hm: "23:30" }, { image: "images/sort/ighl_sungchan913_mx8yt99z2.jpg", time: "11月1日", from: "11-01", hm: "20:15" }, { image: "images/sort/ighl_sungchan913_mx8yt99z3.jpg", time: "4月16日", from: "04-16", hm: "02:25" }, { image: "images/sort/ighl_sungchan913_mx8yt99z4.jpg", time: "8月24日", from: "08-24", hm: "14:51" }, { image: "images/sort/ighl_sungchan913_mx8yt99z5.jpg", time: "11月6日", from: "11-06", hm: "23:37" }, { image: "images/sort/ighl_sungchan913_mx8yt99z6.jpg", time: "3月27日", from: "03-27", hm: "00:46" }, { image: "images/sort/ighl_sungchan913_mx8yt99z7.jpg", time: "9月25日", from: "09-25", hm: "17:17" }, { image: "images/sort/ighl_sungchan913_mx8yt99z8.jpg", time: "2月18日", from: "02-18", hm: "18:17" }, { image: "images/sort/ighl_sungchan913_mx8yt99z9.jpg", time: "4月30日", from: "04-30", hm: "19:38" }, { image: "images/sort/ighl_sungchan913_mx8yt99z10.jpg", time: "12月18日", from: "12-18", hm: "19:31" } ] }
