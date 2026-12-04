@@ -1,6 +1,146 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mx88p3umdr1m",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx88p3umdr1m_mx88pcty1.jpg",
+   "images/sort/mx88p3umdr1m_mx88pcty2.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "account": "seokkkk",
+  "comments": [],
+  "time": "8月30日",
+  "date": "下午 10:00 · 2026/8/30",
+  "created": 1796343764927,
+  "updated": 1796343776699
+ },
+ {
+  "id": "mx88ht1rqxgc",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx88ht1rqxgc_mx88it371.jpg",
+   "images/sort/mx88ht1rqxgc_mx88it372.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "account": "252525252_",
+  "comments": [],
+  "time": "8月30日",
+  "date": "下午 10:00 · 2026/8/30",
+  "created": 1796343424335,
+  "updated": 1796343471215
+ },
+ {
+  "id": "mx88hixetrdj",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx88hixetrdj_mx88hp8w1.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "account": "bin032",
+  "comments": [],
+  "time": "8月30日",
+  "date": "下午 10:00 · 2026/8/30",
+  "created": 1796343411218,
+  "updated": 1796343419465
+ },
+ {
+  "id": "mx88fuobutlr",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx88fuobutlr_mx88hf7r1.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "account": "bin032",
+  "comments": [],
+  "time": "8月30日",
+  "date": "下午 10:00 · 2026/8/30",
+  "created": 1796343333131,
+  "updated": 1796343406477
+ },
+ {
+  "id": "mx88de4kyi5a",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mx88de4kyi5a_mx88dqr21.jpg",
+   "images/sort/mx88de4kyi5a_mx88dqr22.jpg",
+   "images/sort/mx88de4kyi5a_mx88dqr23.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "account": "seokkkk",
+  "comments": [],
+  "time": "8月30日",
+  "date": "下午 10:00 · 2026/8/30",
+  "created": 1796343218373,
+  "updated": 1796343241637
+ },
+ {
+  "id": "mx889o64djf6",
+  "app": "ig",
+  "status": "public",
+  "images": [
+   "images/sort/mx889o64djf6_mx88a6el1.jpg",
+   "images/sort/mx889o64djf6_mx88a6el2.jpg",
+   "images/sort/mx889o64djf6_mx88a6el3.jpg",
+   "images/sort/mx889o64djf6_mx88a6el4.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "account": "252525252_",
+  "comments": [],
+  "time": "8月30日",
+  "created": 1796343068648,
+  "updated": 1796343068649
+ },
+ {
+  "id": "mx882cm31ukx",
+  "app": "ig",
+  "status": "public",
+  "images": [
+   "images/sort/mx882cm31ukx_mx882vsq1.jpg",
+   "images/sort/mx882cm31ukx_mx882vsq2.jpg",
+   "images/sort/mx882cm31ukx_mx882vsq3.jpg",
+   "images/sort/mx882cm31ukx_mx882vsq4.jpg",
+   "images/sort/mx882cm31ukx_mx882vsq5.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "account": "shotaroo0",
+  "comments": [],
+  "time": "8月30日",
+  "created": 1796342728588,
+  "updated": 1796342728588
+ },
+ {
+  "id": "mx881ickymvk",
+  "app": "ig",
+  "status": "public",
+  "images": [
+   "images/sort/mx881ickymvk_mx881vn71.jpg",
+   "images/sort/mx881ickymvk_mx881vn72.jpg",
+   "images/sort/mx881ickymvk_mx881vn73.jpg",
+   "images/sort/mx881ickymvk_mx881vn74.jpg",
+   "images/sort/mx881ickymvk_mx881vn75.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "account": "antonnie",
+  "comments": [],
+  "time": "8月31日",
+  "created": 1796342681415,
+  "updated": 1796342681415
+ },
+ {
   "id": "mx880x84wxm6",
   "app": "ig",
   "status": "public",
