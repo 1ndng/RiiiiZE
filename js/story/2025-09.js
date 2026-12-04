@@ -599,8 +599,8 @@ RIIIZE_ADD({
       { text: "吃漢堡", time: "下午 10:01" },
       { image: "images/sort/story_mx91bn7n6.jpg", time: "下午 10:01" },
       { choices: [
-        { text: "我也想吃……", reply: ["嘿嘿 下次幫你訂"] },
-        { text: "現在都幾點了！", reply: ["十點呀", "我很克制的只單點了一顆漢堡！"] }
+        { text: "我也想吃……", reply: [ "嘿嘿 下次幫你訂", { from: "me", text: "😳❤️‍🔥" }, { from: "me", text: "漢堡我來惹" } ] },
+        { text: "現在都幾點了！", reply: [ "十點呀", "我很克制的只單點了一顆漢堡！", { from: "me", text: "那還真是辛苦你了！" } ] }
       ] }
     ] },
   ],
