@@ -541,6 +541,26 @@ const TESTS = [
     }
     return null;
   }],
+  ['IG：成員的粉絲／追蹤中是固定數字、點不開；不公開帳號旁邊有鎖頭；玩家的粉絲／追蹤中點開只有六位成員', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    const want = { shotaroo0: ['6583', '693', false], seokkkk: ['274', '84', true], sungchan913: ['482', '134', true], bin032: ['239', '61', true], '252525252_': ['1256', '197', false], antonnie: ['2845', '359', false] };
+    for (const u in want) {
+      await p.evaluate(u => { location.hash = '#/ig/u/' + u; }, u); await sleep(500);
+      const r = await p.evaluate(() => ({ nums: [...document.querySelectorAll('.ig-stats > *')].slice(1).map(x => x.querySelector('b').textContent), links: document.querySelectorAll('.ig-stats a').length, lock: !!document.querySelector('.ig-top .ig-user-lock') }));
+      if (r.nums.join('/') !== want[u][0] + '/' + want[u][1]) throw new Error(u + ' 的數字：' + r.nums.join('/'));
+      if (r.links) throw new Error(u + ' 的粉絲／追蹤中不該點得開');
+      if (r.lock !== want[u][2]) throw new Error(u + (want[u][2] ? ' 是不公開帳號，要有鎖頭' : ' 是公開帳號，不該有鎖頭'));
+    }
+    await p.evaluate(() => { location.hash = '#/ig'; }); await sleep(500);
+    if ((await p.$$('.ig-stats a')).length !== 2) throw new Error('玩家的粉絲／追蹤中要點得開');
+    for (const tab of ['followers', 'following']) {
+      await p.evaluate(t => { location.hash = '#/ig/follows/' + t; }, tab); await sleep(500);
+      const names = await p.$$eval('#ig-scroll a[href^="#/ig/u/"]', a => [...new Set(a.map(x => decodeURIComponent(x.getAttribute('href').split('/')[3])))].sort().join(','));
+      if (names !== '252525252_,antonnie,bin032,seokkkk,shotaroo0,sungchan913') throw new Error(tab + ' 名單：' + names);
+    }
+    return p;
+  }],
   ['14 日送禮：請別人送（兩次選擇）', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'morning' } }));
     await p.waitForSelector('.sch-col button', { timeout: 8000 });

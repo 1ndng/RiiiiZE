@@ -490,12 +490,12 @@
       (visitor
         ? '<div class="ig-top">' +
             '<a class="ig-ico" href="#/ig" data-back>' + ICON.back + '</a>' +
-            '<span class="ig-user">' + esc(g.username) + '</span>' +
+            '<span class="ig-user">' + (isPrivate(g) ? '<i class="ig-user-lock">' + ICON.lock + '</i>' : '') + esc(g.username) + '</span>' +   // 不公開帳號：帳號旁邊有鎖頭
             '<span class="ig-top-r"></span>' +
           '</div>'
         : '<div class="ig-top">' +
             '<span></span>' +   // 沒有搜尋功能：只能從粉絲／追蹤中名單找到其他帳號
-            '<button class="ig-user" data-sheet>' + esc(g.username) + ICON.chevron + '</button>' +
+            '<button class="ig-user" data-sheet>' + (isPrivate(g) ? '<i class="ig-user-lock">' + ICON.lock + '</i>' : '') + esc(g.username) + ICON.chevron + '</button>' +
             '<span class="ig-top-r">' +
               '<a class="ig-ico" href="#/ig/settings">' + ICON.menu + '</a>' +
             '</span>' +
@@ -512,7 +512,8 @@
           '<div class="ig-name">' + esc(g.name || g.username) + '</div>' +
           '<div class="ig-stats">' +
             '<div><b>' + esc(c.posts) + '</b>' + esc(L.postsLabel) + '</div>' +
-            (locked
+            // 粉絲／追蹤中：只有玩家自己的帳號可以點開名單（成員的只顯示數字）
+            (locked || visitor
               ? '<div><b>' + esc(c.followers) + '</b>' + esc(L.followersLabel) + '</div>' +
                 '<div><b>' + esc(c.following) + '</b>' + esc(L.followingLabel) + '</div>'
               : '<a href="' + base + '/follows/followers"><b>' + esc(c.followers) + '</b>' + esc(L.followersLabel) + '</a>' +
@@ -1607,7 +1608,7 @@
         var base = '#/ig/u/' + encodeURIComponent(who.username);
         if (parts[3] && isLocked(who)) { replaceHash(base); return; }   // 非公開又沒追蹤：不能看貼文、限時、名單
         if (parts[3] === 'post') renderIGPost(+parts[4], who, base);
-        else if (parts[3] === 'follows') renderIGFollows(parts[4], who, base);
+        else if (parts[3] === 'follows') replaceHash(base);   // 成員的粉絲／追蹤中名單不開放（只有玩家自己的可以看）
         else if (parts[3] === 'story') renderIGStory(parts[4] === 'me' ? 'me' : +parts[4], who, base);
         else renderIG(who, base);
       }

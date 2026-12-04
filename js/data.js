@@ -576,7 +576,8 @@ window.SITE_DATA = {
   instagram: {
     defaultAccount: "briiii1ze._",   // 打開 IG 時已經登入的帳號（玩家）
     username: "shotaroo0",
-    private: true,                 // 非公開帳號：沒追蹤的人看不到貼文、限時、名單
+    private: false,                // 公開帳號（true = 非公開：沒追蹤的人看不到貼文、限時、名單；帳號名稱旁邊有鎖頭）
+    followersCount: 6583, followingCount: 693,   // 粉絲、追蹤中的數字（成員的數字點不開；只有玩家自己的可以點開看名單）
     name: "SHOTARO",
     cast: "m1",                    // 成員帳號：名字、大頭照用 cast 的（不寫 cast → 用 avatar、name；沒有名字 → 顯示帳號 id）
     // 貼文數、粉絲、追蹤會自動計算；想顯示固定數字就加 postsCount / followersCount / followingCount
@@ -664,15 +665,15 @@ window.SITE_DATA = {
     ],
     // 其他成員的帳號：只能從名單、搜尋點進去看，不能切換成他們的帳號
     searchOnlyAccounts: [
-      { username: "seokkkk",     cast: "m2", name: "BLACK SHADOW", private: true, following: others(IG_ALL, "seokkkk"),     bio: [ { text: "☃️", from: "11-01", clue: "m2_1" } ],   // 覺醒線索 m2_1：11 月起簡介多了雪人 highlights: [], reposts: [],
+      { username: "seokkkk",     cast: "m2", name: "BLACK SHADOW", private: true, followersCount: 274, followingCount: 84, following: others(IG_ALL, "seokkkk"),     bio: [ { text: "☃️", from: "11-01", clue: "m2_1" } ],   // 覺醒線索 m2_1：11 月起簡介多了雪人 highlights: [], reposts: [],
         posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
-      { username: "sungchan913", cast: "m3", name: "🦌", private: true, following: others(IG_ALL, "sungchan913"), bio: [], highlights: [], reposts: [],
+      { username: "sungchan913", cast: "m3", name: "🦌", private: true, followersCount: 482, followingCount: 134, following: others(IG_ALL, "sungchan913"), bio: [], highlights: [], reposts: [],
         posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
-      { username: "bin032",      cast: "m4", name: "원빈", private: true, following: others(IG_ALL, "bin032"),      bio: [], highlights: [], reposts: [],
+      { username: "bin032",      cast: "m4", name: "원빈", private: true, followersCount: 239, followingCount: 61, following: others(IG_ALL, "bin032"),      bio: [], highlights: [], reposts: [],
         posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
-      { username: "252525252_",  cast: "m5", name: "이소희", private: true, following: others(IG_ALL, "252525252_"),  bio: [], highlights: [], reposts: [],
+      { username: "252525252_",  cast: "m5", name: "이소희", private: false, followersCount: 1256, followingCount: 197, following: others(IG_ALL, "252525252_"),  bio: [], highlights: [], reposts: [],
         posts: [] },   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
-      { username: "antonnie",    cast: "m6", name: "Anton", private: true, following: others(IG_ALL, "antonnie"),    bio: [], highlights: [], reposts: [],
+      { username: "antonnie",    cast: "m6", name: "Anton", private: false, followersCount: 2845, followingCount: 359, following: others(IG_ALL, "antonnie"),    bio: [], highlights: [], reposts: [],
         posts: [] }   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
     ]
   },
