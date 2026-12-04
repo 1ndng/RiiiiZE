@@ -1,6 +1,91 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mx88ww05lshc",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx88u3lnyx3g_mx88wv1r1.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "date": "2026年8月30日",
+  "time": "下午 10:00",
+  "raw": {
+   "album": "amx897m"
+  },
+  "created": 1796344128005,
+  "updated": 1796344667064
+ },
+ {
+  "id": "mx88wvzxsf01",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx88u3lnyx3g_mx88wv1r2.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "date": "2026年8月30日",
+  "time": "下午 10:00",
+  "raw": {
+   "album": "amx897m"
+  },
+  "created": 1796344127997,
+  "updated": 1796344669928
+ },
+ {
+  "id": "mx88wvzo1suv",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx88u3lnyx3g_mx88wv1r3.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "date": "2026年8月30日",
+  "time": "下午 10:00",
+  "raw": {
+   "album": "amx897m"
+  },
+  "created": 1796344127988,
+  "updated": 1796344672693
+ },
+ {
+  "id": "mx88wvzasdpt",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx88u3lnyx3g_mx88wv1r6.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "date": "2026年8月30日",
+  "time": "下午 10:00",
+  "raw": {
+   "album": "amx897m"
+  },
+  "created": 1796344127974,
+  "updated": 1796344675396
+ },
+ {
+  "id": "mx88wvz38l7v",
+  "app": "photos",
+  "status": "public",
+  "images": [
+   "images/sort/mx88u3lnyx3g_mx88wv1r5.jpg"
+  ],
+  "dateISO": "2026-08-30",
+  "timeHM": "22:00",
+  "date": "2026年8月30日",
+  "time": "下午 10:00",
+  "raw": {
+   "album": "amx897m"
+  },
+  "created": 1796344127967,
+  "updated": 1796344677843
+ },
+ {
   "id": "mx88wvyv1d7q",
   "app": "photos",
   "status": "public",
@@ -576,10 +661,11 @@ window.SORT_ITEMS = [
   "date": "2026年12月1日",
   "time": "下午 8:31",
   "raw": {
-   "duration": "0:15"
+   "duration": "0:15",
+   "album": "amx8929"
   },
   "created": 1796205676601,
-  "updated": 1796205676601
+  "updated": 1796344378519
  },
  {
   "id": "mx5yhe75p8k0",
@@ -593,10 +679,11 @@ window.SORT_ITEMS = [
   "date": "2026年12月1日",
   "time": "下午 8:31",
   "raw": {
-   "duration": "0:16"
+   "duration": "0:16",
+   "album": "amx8929"
   },
   "created": 1796205676577,
-  "updated": 1796205676578
+  "updated": 1796344382271
  },
  {
   "id": "mx5narwlbzug",
@@ -851,8 +938,11 @@ window.SORT_ITEMS = [
   "timeHM": "20:28",
   "date": "2026年12月1日",
   "time": "下午 8:28",
+  "raw": {
+   "album": "amx8943"
+  },
   "created": 1796186891923,
-  "updated": 1796186891923
+  "updated": 1796344463782
  },
  {
   "id": "mx5narv4836a",
