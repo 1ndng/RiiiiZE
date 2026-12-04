@@ -646,7 +646,8 @@ const TESTS = [
       if (!(x.likes > 0 && x.likes < 385)) throw new Error('讚數要少於粉絲數：' + x.likes);
       if (!x.likers.length || x.likers.some(u => members.indexOf(u) < 0)) throw new Error('顯示的人要是成員：' + x.likers);
     }
-    if (!(await p.$('#ig-tabbar .ig-tab-dot'))) throw new Error('有新通知：愛心要有紅點');
+    if (!(await p.$('.ig-home-top .ig-tab-dot'))) throw new Error('有新通知：首頁右上角的愛心要有紅點');
+    if ((await p.$$('#ig-tabbar > a, #ig-tabbar > button')).length !== 3) throw new Error('分頁列只有首頁、＋、個人主頁');
     // 通知中心
     await p.click('#nc-pull'); await sleep(500);
     const nc = await p.$$eval('#nc .lc-note b', a => a.map(x => x.textContent));

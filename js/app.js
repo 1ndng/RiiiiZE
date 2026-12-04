@@ -1802,7 +1802,7 @@
 
   // ---- 分頁列 ----
   function igTabbar(on) {
-    var bar = $('#ig-tabbar'), me = currentAccount(), dot = mine().notifs.some(function (n) { return !n.seen; });
+    var bar = $('#ig-tabbar'), me = currentAccount();   // 首頁、＋、個人主頁（通知在首頁右上角的 ♡）
     if (!bar) return;
     bar.hidden = !on;
     if (!on) { $('#app-ig').classList.remove('ig-has-tabs'); return; }
@@ -1810,7 +1810,6 @@
     bar.innerHTML =
       '<a href="#/ig/home"' + (on === 'home' ? ' class="on"' : '') + ' aria-label="' + esc(MT.home) + '">' + ICON.igHome + '</a>' +
       '<button type="button" data-ig-new aria-label="' + esc(MT.newTitle) + '">' + ICON.igNew + '</button>' +
-      '<a href="#/ig/activity"' + (on === 'activity' ? ' class="on"' : '') + ' aria-label="' + esc(MT.activity) + '">' + (on === 'activity' ? ICON.heartFill : ICON.heart) + (dot ? '<i class="ig-tab-dot"></i>' : '') + '</a>' +
       '<a href="#/ig"' + (on === 'me' ? ' class="on"' : '') + ' aria-label="me"><img src="' + esc(me.avatar) + '" alt=""></a>';
   }
 
@@ -1867,7 +1866,7 @@
     $('#ig-overlay').innerHTML = '';
     $('#ig-scroll').innerHTML =
       '<div class="ig-home-top"><button type="button" class="ig-ico" data-ig-new aria-label="' + esc(MT.newTitle) + '">' + ICON.igPlus + '</button><b class="ig-logo">Instagram</b>' +
-        '<a class="ig-ico" href="#/ig/activity" aria-label="' + esc(MT.activity) + '">' + ICON.heart + '</a></div>' +
+        '<a class="ig-ico ig-act-ico" href="#/ig/activity" aria-label="' + esc(MT.activity) + '">' + ICON.heart + (mine().notifs.some(function (n) { return !n.seen; }) ? '<i class="ig-tab-dot"></i>' : '') + '</a></div>' +
       '<div class="ig-stories-row">' +
         (myVis
           ? '<a class="ig-sr" href="#/ig/story/me"><span class="ig-avatar' + storyRing(me) + '"><img src="' + esc(me.avatar) + '" alt=""></span><small>' + esc(MT.yourStory) + '</small></a>'

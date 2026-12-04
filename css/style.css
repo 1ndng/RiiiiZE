@@ -622,7 +622,9 @@ div.ig-frow-main { cursor: default; }
 
 /* ---------- IG 首頁：大小、間距照真的 IG（390 寬的手機） ---------- */
 .ig-home-top { display: grid; grid-template-columns: 44px 1fr 44px; height: 52px; padding: 0 6px; }
-.ig-home-top .ig-logo { text-align: center; padding: 0; font-size: 30px; line-height: 52px; }
+.ig-home-top .ig-logo { text-align: center; padding: 0; line-height: 52px; }   /* 字型、大小和原本一樣 */
+.ig-act-ico { position: relative; }
+.ig-act-ico .ig-tab-dot { bottom: 6px; }
 .ig-home-top .ig-ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #000; background: none; border: 0; padding: 0; }
 .ig-home-top .ig-ico svg { width: 27px; height: 27px; }
 .ig-stories-row { gap: 12px; padding: 6px 12px 12px; border-bottom: 0; }
