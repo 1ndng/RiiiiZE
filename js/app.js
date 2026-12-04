@@ -432,16 +432,36 @@
   // 摯友限時動態：只有自己或在 closeFriendsList 裡的帳號看得到
   // 貼文、限動、精選什麼時候出現：寫 from: "09-15"（那天起）或 if（條件）；js/game.js 的 GAME.unlocked
   function unlocked(item) { return !window.GAME || window.GAME.unlocked(item); }
+  var CLOSE_FRIENDS = false;   // 摯友功能先關掉（設定的「摯友」、綠色圈圈都不顯示；摯友限動當一般限動）。之後要用改成 true
   function canSee(owner, item) {
     if (!unlocked(item)) return false;
-    if (!item || !item.closeFriends) return true;
+    if (!CLOSE_FRIENDS || !item || !item.closeFriends) return true;
     var me = currentAccount();
     return me === owner || (owner.closeFriendsList || []).indexOf(me.username) >= 0;
   }
   // 玩家從「⋯」典藏的限時動態（用圖片路徑記錄）：從限時動態／精選拿掉，移到 設定 → 典藏
   function storyKey(g, it) { return g.username + '|' + (it.image || ''); }
   function storyArchived(g, it) { return !!store.archivedStories[storyKey(g, it)]; }
-  function visibleStory(g) { return (g.story || []).filter(function (it) { return canSee(g, it) && !storyArchived(g, it); }); }
+  // 限時動態只顯示 24 小時：data.js 的 = from 那天的 hm（幾點發的，沒寫 = 00:00）起 24 小時；沒寫 from = 遊戲開始前發的，已經過期
+  // 玩家發的 = 發的時候起 24 小時。過期的：有放精選的在精選裡，全部都在 設定 → 典藏
+  function storyAt(it) {
+    if (it._at != null) return it._at;
+    if (it.from == null || !window.GAME || !window.GAME.dayOf) return null;
+    var hm = /^\d{1,2}:\d{2}$/.test(it.hm || '') ? it.hm : '00:00';
+    return window.GAME.dayOf(it.from) * 1440 + (+hm.split(':')[0]) * 60 + (+hm.split(':')[1]);
+  }
+  function storyLive(it) {
+    if (!window.GAME) return true;
+    var at = storyAt(it); if (at == null) return false;
+    var n = nowDH(), now = n.day * 1440 + (+n.hm.slice(0, 2)) * 60 + (+n.hm.slice(3));
+    return now >= at && now - at < 1440;
+  }
+  function storyTime(it) {
+    if (it._at != null || it.from == null || !storyLive(it)) return it.time || '';
+    var at = storyAt(it), m = at % 1440;
+    return relTime(Math.floor(at / 1440), ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2));
+  }
+  function visibleStory(g) { return (g.story || []).filter(function (it) { return canSee(g, it) && !storyArchived(g, it) && storyLive(it); }); }
   function visibleHighlight(g, h) {
     var items = h.stories && h.stories.length ? h.stories : [{ image: h.image }];
     return items.filter(function (it) { return canSee(g, it) && !storyArchived(g, it); });
@@ -481,7 +501,7 @@
     if (locked) setFlag('locked_' + g.username);   // 看過這個帳號「此帳號不公開」的頁面（解鎖提示用）
     var vis = locked ? [] : visibleStory(g);   // 非公開又沒追蹤：看不到限時動態
     var showRing = vis.length > 0 || (g.hasStory && !g.story);
-    var cf = vis.some(function (it) { return it.closeFriends; });
+    var cf = CLOSE_FRIENDS && vis.some(function (it) { return it.closeFriends; });
     if (locked) showRing = false;
     var ring = showRing ? ' has-story' + (cf ? ' cf' : '') + (store.seen[g.username] ? ' seen' : '') : '';
     var followed = visitor && isFollowing(currentAccount(), g);
@@ -736,7 +756,7 @@
       st.sections.map(function (sec) {
         return '<section class="ig-set-sec">' +
           '<div class="ig-set-title">' + esc(sec.title) + '</div>' +
-          (sec.items || []).map(function (it) {
+          (sec.items || []).filter(function (it) { return CLOSE_FRIENDS || it.icon !== 'star'; }).map(function (it) {
             var inner =
               '<span class="ig-set-ico">' + (ICON[it.icon] || '') + '</span>' +
               '<span class="ig-set-label">' + esc(it.label) + '</span>' +
@@ -1212,8 +1232,8 @@
         ? '<video src="' + esc(src) + '" poster="' + esc(posterOf(src)) + '"' + (storyMuted ? ' muted' : '') + ' playsinline autoplay preload="auto"></video>'
         : '<img src="' + esc(src) + '" alt=""' + (items[i].pos ? ' style="object-position:' + esc(items[i].pos) + '"' : '') + '>';
       paintSound(isVideo);
-      $('.ig-story-time').textContent = items[i].time || '';
-      $('#ig-story-cf').style.display = items[i].closeFriends ? '' : 'none';
+      $('.ig-story-time').textContent = which === 'me' ? storyTime(items[i]) : (items[i].time || '');
+      $('#ig-story-cf').style.display = CLOSE_FRIENDS && items[i].closeFriends ? '' : 'none';
       paintNotes();
       // 典藏頁：只有玩家自己典藏的才有「⋯」（可以放回個人檔案）
       var menu = document.querySelector('[data-story-menu]');
@@ -1313,11 +1333,27 @@
         wrap.className = 'ig-sheet-wrap';
         wrap.innerHTML = '<div class="ig-sheet-bg" data-story-sheet-close></div>' +
           '<div class="ig-sheet"><div class="ig-sheet-handle" data-story-sheet-close></div>' +
+          (it.myId ? '<button class="ig-sheet-act" type="button" data-story-hl>' + ICON.igStory + '<span>' + esc(MT.addHighlight) + '</span></button>' : '') +
           '<button class="ig-sheet-act" type="button" data-story-archive>' + ICON.archive +
             '<span>' + esc(fromArchive ? T().unarchiveStory : T().archiveStory) + '</span></button></div>';
         storyEl.appendChild(wrap); void wrap.offsetWidth; wrap.classList.add('show');
       } else if (e.target.closest('[data-story-sheet-close]')) {
         e.target.closest('.ig-sheet-wrap').remove(); resume();
+      } else if (e.target.closest('[data-story-hl]')) {
+        // 加到精選：選一個自己的精選，或新增一個（打名稱）
+        var sh = e.target.closest('.ig-sheet'), m0 = mine(), sid = items[i].myId;
+        sh.innerHTML = '<div class="ig-sheet-handle" data-story-sheet-close></div><div class="ig-hl-pick-t">' + esc(MT.addHighlight) + '</div>' +
+          m0.highlights.map(function (h) { var on = h.stories.indexOf(sid) >= 0; return '<button class="ig-sheet-act" type="button" data-hl-to="' + esc(h.id) + '"' + (on ? ' disabled' : '') + '><span>' + esc(h.label || MT.highlightDefault) + (on ? ' ✓' : '') + '</span></button>'; }).join('') +
+          '<form class="ig-hl-new" data-hl-new><input name="l" maxlength="15" placeholder="' + esc(MT.highlightName) + '" autocomplete="off"><button type="submit">' + esc(MT.highlightAdd) + '</button></form>';
+        sh.querySelector('[data-hl-new]').onsubmit = function (ev) {
+          ev.preventDefault();
+          var m1 = mine(); m1.highlights.push({ id: 'h' + Date.now(), label: this.elements.l.value.trim() || MT.highlightDefault, stories: [sid] });
+          saveMine(m1); applyMine(); toast(MT.addedHighlight); closeStory();
+        };
+      } else if (e.target.closest('[data-hl-to]')) {
+        var m2 = mine(), hid = e.target.closest('[data-hl-to]').getAttribute('data-hl-to'), hh = m2.highlights.filter(function (h) { return h.id === hid; })[0];
+        if (hh && hh.stories.indexOf(items[i].myId) < 0) hh.stories.push(items[i].myId);
+        saveMine(m2); applyMine(); toast(MT.addedHighlight); closeStory();
       } else if (e.target.closest('[data-story-archive]')) {
         var k = storyKey(g, items[i]);
         if (fromArchive) { delete store.archivedStories[k]; toast(T().unarchivedToast); }
@@ -1628,12 +1664,13 @@
     postTitle: '新貼文', captionPh: '撰寫說明文字……', share: '分享', storyShare: '分享到限時動態', cancel: '取消',
     yourStory: '你的限動', likedPost: '說你的貼文讚。', likedStory: '說你的限時動態讚。', andOthers: '和其他 {n} 人',
     likesLine: '{name} 和其他 {n} 人都說讚', likesOnly: '{n} 個讚', noActivity: '還沒有通知', noFeed: '還沒有貼文',
+    addHighlight: '加到精選', highlightName: '新精選的名稱', highlightAdd: '新增', highlightDefault: '精選', addedHighlight: '已加到精選',
     tooBig: '照片太大了，換一張試試看。', posted: '已分享', storyPosted: '已分享到限時動態', full: '手機空間不足，存不下這張照片。'
   };
   var MEMBERS_IG = ['shotaroo0', 'seokkkk', 'sungchan913', 'bin032', '252525252_', 'antonnie'];
   function mine() {
     var m; try { m = JSON.parse(localStorage.getItem(MINE_KEY)); } catch (e) {}
-    m = m || {}; m.posts = m.posts || []; m.stories = m.stories || []; m.notifs = m.notifs || [];
+    m = m || {}; m.posts = m.posts || []; m.stories = m.stories || []; m.notifs = m.notifs || []; m.highlights = m.highlights || [];
     return m;
   }
   function saveMine(m) { try { localStorage.setItem(MINE_KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
@@ -1699,17 +1736,23 @@
   }
 
   // ---- 把玩家的貼文、限動接到玩家帳號（新的在前）----
-  var me0 = null, origPosts = null, origStory = null, origArchive = null;
+  var me0 = null, origPosts = null, origStory = null, origArchive = null, origHl = null;
   function applyMine() {
     var g = startAccount(), m = mine(), today = nowDH().day;
-    if (me0 !== g) { me0 = g; origPosts = (g.posts || []).slice(); origStory = (g.story || []).slice(); g.archive = g.archive || { stories: [], posts: [] }; origArchive = (g.archive.stories || []).slice(); }
+    if (me0 !== g) { me0 = g; origPosts = (g.posts || []).slice(); origStory = (g.story || []).slice(); g.archive = g.archive || { stories: [], posts: [] }; origArchive = (g.archive.stories || []).slice(); origHl = (g.highlights || []).slice(); }
     g.posts = m.posts.slice().reverse().map(function (p) {
       var o = { images: p.images.map(src), caption: p.caption, myId: p.id, myLikes: p.likes, myLikers: p.likers };
       Object.defineProperty(o, 'time', { enumerable: true, get: function () { return relTime(p.day, p.hm); } });
       return o;
     }).concat(origPosts);
-    var mk = function (s) { var o = { image: src(s.image), myId: s.id }; Object.defineProperty(o, 'time', { enumerable: true, get: function () { return relTime(s.day, s.hm); } }); return o; };
-    g.story = origStory.concat(m.stories.filter(function (s) { return s.day >= today; }).map(mk));   // 限時動態：只有發的那天
+    var mk = function (s) { var o = { image: src(s.image), myId: s.id, _at: s.day * 1440 + (+s.hm.slice(0, 2)) * 60 + (+s.hm.slice(3)) }; Object.defineProperty(o, 'time', { enumerable: true, get: function () { return relTime(s.day, s.hm); } }); return o; };
+    g.story = origStory.concat(m.stories.map(mk));   // 限時動態：發了之後 24 小時（visibleStory 判斷）
+    // 玩家自己的精選：限動右上角「⋯」→ 加到精選
+    var byId = {}; m.stories.forEach(function (s) { byId[s.id] = s; });
+    g.highlights = origHl.concat(m.highlights.map(function (h) {
+      var sts = h.stories.map(function (id) { return byId[id]; }).filter(Boolean).map(mk);
+      return { label: h.label, image: (sts[0] || {}).image || '', stories: sts, myHl: h.id };
+    }).filter(function (h) { return h.stories.length; }));
     g.archive.stories = origArchive.concat(m.stories.map(mk));   // 發過的限動都在 設定 → 典藏
   }
 
@@ -1780,7 +1823,7 @@
   }
   function storyRing(g) {
     var vis = visibleStory(g);
-    return vis.length ? ' has-story' + (vis.some(function (it) { return it.closeFriends; }) ? ' cf' : '') + (store.seen[g.username] ? ' seen' : '') : '';
+    return vis.length ? ' has-story' + (CLOSE_FRIENDS && vis.some(function (it) { return it.closeFriends; }) ? ' cf' : '') + (store.seen[g.username] ? ' seen' : '') : '';
   }
   function renderIGHome() {
     var me = currentAccount(), items = feedItems(), L = D.instagram;

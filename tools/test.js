@@ -662,6 +662,38 @@ const TESTS = [
     if (!/和其他 \d+ 人都說讚/.test(liked || '')) throw new Error('貼文要顯示「XXX 和其他 N 人都說讚」：' + liked);
     return p;
   }],
+  ['IG 限時動態只顯示 24 小時；玩家的限動可以「⋯」→ 加到精選，過期後在精選和典藏；摯友功能先藏起來', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'night' }, 'riiiize-flags': Object.assign({ freephone_14: 1, 'daychat_09-14': 1, giftdone_14: 1, phone_unlocked: 1 }, NIGHT7_FLAGS) }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn').forEach(v => v.parentNode.removeChild(v));
+      // data.js 的限動：成員 9/14 發的、9/10 發的（已過期）
+      const a = SITE_DATA.instagram.searchOnlyAccounts.filter(x => x.username === 'antonnie')[0];
+      a.story = [{ image: 'images/default_avatar.png', from: '09-14', time: '9月14日' }, { image: 'images/placeholder.jpg', from: '09-10', time: '9月10日' }];
+      location.hash = '#/ig/home'; });
+    await sleep(700);
+    if (!(await p.$('.ig-stories-row a[href*="antonnie"] .has-story'))) throw new Error('成員當天的限動要在限動列');
+    // 玩家發限動
+    const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-ig-newstory]')]);
+    await fc.setFiles(require('path').join(__dirname, '..', 'images', 'default_avatar.png'));
+    await p.waitForSelector('.ig-compose-story', { timeout: 8000 });
+    await p.click('[data-ig-share]'); await sleep(1200);
+    // 「⋯」→ 加到精選 → 新增「日常」
+    await p.evaluate(() => { location.hash = '#/ig/story/me'; }); await sleep(800);
+    await p.click('[data-story-menu]'); await sleep(400);
+    await p.click('[data-story-hl]'); await sleep(300);
+    await p.fill('.ig-hl-new input', '日常'); await p.click('.ig-hl-new button'); await sleep(1000);
+    // 隔天：限動列沒有了，精選還在、典藏也有
+    await p.evaluate(() => { GAME.setDay(16); location.hash = '#/ig/home'; }); await sleep(800);
+    if (await p.$('.ig-stories-row .has-story')) throw new Error('過了 24 小時，限動列不該有彩色外框');
+    await p.evaluate(() => { location.hash = '#/ig'; }); await sleep(700);
+    const hl = await p.$$eval('#ig-scroll .ig-hl-label', a => a.map(x => x.textContent));
+    if (hl.indexOf('日常') < 0) throw new Error('精選要有「日常」：' + hl.join('、'));
+    await p.evaluate(() => { location.hash = '#/ig/archive'; }); await sleep(600);
+    if (!(await p.$$('.ig-arch-grid a')).length) throw new Error('典藏要有發過的限動');
+    // 摯友：設定裡沒有
+    await p.evaluate(() => { location.hash = '#/ig/settings'; }); await sleep(600);
+    if ((await p.$$eval('.ig-set-label', a => a.map(x => x.textContent))).indexOf('摯友') >= 0) throw new Error('設定不該有「摯友」');
+    return p;
+  }],
   ['14 日送禮：請別人送（兩次選擇）', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'morning' } }));
     await p.waitForSelector('.sch-col button', { timeout: 8000 });
