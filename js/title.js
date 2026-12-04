@@ -17,7 +17,7 @@
       name: 'Reriize', subtitle: '拉完子學院', bg: '', credit: 'dng',
       start: '開始遊戲', cont: '繼續', load: '讀取存檔', restart: '從頭開始', back: '返回',
       btnStart: '開始', btnCont: '繼續', btnLoad: '讀取', btnLang: '語言', btnSound: '音效', on: '開', off: '關',
-      langTitle: '語言', tw: '繁體中文', cn: '简体中文',
+      loading: '讀取中', langTitle: '語言', tw: '繁體中文', cn: '简体中文',
       autoSave: '自動存檔', loopSave: '循環前的存檔', slot: '存檔 {n}', noSaves: '還沒有存檔',
       restartTitle: '要從頭開始嗎？', restartText: '目前的進度會清除，回到第 1 天。\n存檔會保留。', ok: '從頭開始', cancel: '取消'
     };
@@ -27,6 +27,59 @@
   function hasProgress() {
     try { return !!(localStorage.getItem('riiiize-game') || localStorage.getItem('riiiize-player')); } catch (e) { return false; }
   }
+  /* ---------- 進遊戲前先把要用到的檔案載好（標題畫面的進度條） ----------
+   * 載：字型、遊戲裡的圖（頭像、背景、圖示…）、音樂、開場影片
+   * SORT 上傳的（images/sort/，很大）只載：IG 每則貼文的第一張、相簿裡的影片、X 貼文的影片；其他看到的時候才載
+   * 載過一次之後手機會留著（瀏覽器快取），下次打開會很快跑完 */
+  var preloaded = false;
+  function assetList() {
+    var out = [], seen = {}, been = new WeakSet();
+    function add(u) { if (!seen[u]) { seen[u] = 1; out.push(u); } }
+    (function walk(o) {
+      if (!o || typeof o !== 'object' || been.has(o)) return;
+      been.add(o);
+      for (var k in o) {
+        var v = o[k];
+        if (typeof v === 'string') {
+          if (v.length < 400 && /\.(png|jpe?g|gif|webp|svg|mp4|mov|webm|mp3|m4a|wav|ogg)(\?|$)/i.test(v) && !/^(data:|https?:)/.test(v) && v.indexOf('images/sort/') < 0) add(v);
+        } else walk(v);
+      }
+    })(D());
+    // SORT 上傳的：IG 貼文第一張、相簿影片、X 貼文影片
+    var d = D(), ig = d.instagram || {}, VID = /\.(mp4|mov|webm|m4v)(\?|#|$)/i;
+    [ig].concat(ig.otherAccounts || [], ig.searchOnlyAccounts || []).forEach(function (a) {
+      (a && a.posts || []).forEach(function (po) { var u = po && (po.images || [])[0]; if (typeof u === 'string') add(u); });
+    });
+    ((d.photos || {}).photos || []).forEach(function (ph) { if (ph && typeof ph.image === 'string' && VID.test(ph.image)) add(ph.image); });
+    ((d.x || {}).tweets || []).forEach(function (t) { (t && t.images || []).forEach(function (u) { if (typeof u === 'string' && VID.test(u)) add(u); }); });
+    return out;
+  }
+  function loadOne(u, cb) {
+    var fin = false, tm = setTimeout(end, 20000);   // 太久沒回應就跳過，不會卡住
+    function end() { if (!fin) { fin = true; clearTimeout(tm); cb(); } }
+    if (/\.(mp4|mov|webm|m4v|mp3|m4a|wav|ogg)(\?|#|$)/i.test(u)) {
+      if (window.fetch) fetch(u).then(function (r) { return r.blob(); }).then(end, end); else end();
+    } else {
+      var im = new Image();
+      im.onload = im.onerror = end;
+      im.src = u;
+    }
+  }
+  function preload(onProgress, done) {
+    var list = assetList(), total = list.length + 1, n = 0, next = 0, running = 0;
+    function tick() { n++; onProgress(Math.min(1, n / total)); if (n >= total) done(); }
+    // 字型
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(tick, tick); else tick();
+    // 同時載 6 個
+    function pump() {
+      while (running < 6 && next < list.length) {
+        running++;
+        loadOne(list[next++], function () { running--; tick(); pump(); });
+      }
+    }
+    pump();
+  }
+
   function skipNext() { try { sessionStorage.setItem(SKIP, '1'); } catch (e) {} }
 
   function show(done) {
@@ -47,6 +100,25 @@
     phone.appendChild(el);
     phone.classList.add('story-full');
     void el.offsetWidth; el.classList.add('show');
+
+    // 第一次打開：按鈕的位置先放進度條，跑完才出現按鈕
+    function loading() {
+      var bar = '<div class="title-load"><div class="title-load-track"><i></i></div><span>' + esc(t.loading) + ' <b>0%</b></span></div>';
+      if (box) { box.innerHTML = bar; layer.innerHTML = ''; }
+      else layer.innerHTML = '<div class="title-logo"><b>' + esc(t.name) + '</b><span>' + esc(t.subtitle) + '</span></div>' + bar;
+      var fill = el.querySelector('.title-load-track i'), pct = el.querySelector('.title-load b');
+      preload(function (f) {
+        fill.style.width = (f * 100).toFixed(1) + '%';
+        pct.textContent = Math.floor(f * 100) + '%';
+      }, function () {
+        preloaded = true;
+        setTimeout(function () {
+          var ld = el.querySelector('.title-load');
+          if (ld) ld.classList.add('done');
+          setTimeout(main, 350);
+        }, 250);
+      });
+    }
 
     /* 框裡固定五個直式按鈕：開始、繼續、讀檔、語言、音效
      *   沒有進度：「繼續」變淺色不能按；沒有存檔：「讀檔」變淺色不能按
@@ -118,7 +190,7 @@
         location.href = location.pathname;
       }
     });
-    main();
+    if (preloaded) main(); else loading();
   }
 
   window.TITLE = { show: show };
