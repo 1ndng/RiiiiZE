@@ -557,13 +557,13 @@ window.SORT_ITEMS = [
    "images/sort/mx882cm31ukx_mx882vsq4.jpg",
    "images/sort/mx882cm31ukx_mx882vsq5.jpg"
   ],
-  "dateISO": "2026-08-30",
-  "timeHM": "22:00",
+  "dateISO": "2025-12-09",
+  "timeHM": "15:00",
   "account": "shotaroo0",
   "comments": [],
-  "time": "8月30日",
+  "time": "12月9日",
   "created": 1796342728588,
-  "updated": 1796342728588
+  "updated": 1796379238684
  },
  {
   "id": "mx881ickymvk",
@@ -729,13 +729,13 @@ window.SORT_ITEMS = [
    "images/sort/mx877sw4vy2i_mx878ccq2.jpg",
    "images/sort/mx877sw4vy2i_mx878ccq3.jpg"
   ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
+  "dateISO": "2026-08-07",
+  "timeHM": "21:00",
   "account": "shotaroo0",
   "comments": [],
-  "time": "8月31日",
+  "time": "8月7日",
   "created": 1796341303317,
-  "updated": 1796341303317
+  "updated": 1796379200174
  },
  {
   "id": "mx86wr9uagat",
@@ -1970,13 +1970,13 @@ window.SORT_ITEMS = [
   "comments": [
    {
     "by": "antonnie",
-    "text": "紅髮很帥ㅋㅋ",
+    "text": "新髮色 好看！",
     "time": "7月4日"
    }
   ],
   "time": "7月4日",
   "created": 1796181948446,
-  "updated": 1796188627418
+  "updated": 1796379495581
  },
  {
   "id": "mx5k81tv4563",
@@ -2066,10 +2066,16 @@ window.SORT_ITEMS = [
   ],
   "dateISO": "2025-10-25",
   "account": "seokkkk",
-  "comments": [],
+  "comments": [
+   {
+    "by": "shotaroo0",
+    "text": "👍🏼👍🏼～",
+    "time": "10月25日"
+   }
+  ],
   "time": "10月25日",
   "created": 1796181275870,
-  "updated": 1796188513984
+  "updated": 1796379376307
  },
  {
   "id": "mx5jwt91j171",
