@@ -307,6 +307,7 @@
   /* ---------------- Instagram ---------------- */
   var ICON = {
     igHome: '<svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>',
+    igPlus: '<svg viewBox="0 0 24 24"><path d="M12 3.5v17M3.5 12h17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg>',
     igNew: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     igStory: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="3 2.2"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     chevron: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1675,7 +1676,7 @@
   var MT = {
     home: '首頁', activity: '通知', newTitle: '新增', newPost: '貼文', newStory: '限時動態',
     postTitle: '新貼文', captionPh: '撰寫說明文字……', share: '分享', storyShare: '分享到限時動態', cancel: '取消',
-    yourStory: '你的限動', likedPost: '說你的貼文讚。', likedStory: '說你的限時動態讚。', andOthers: '和其他 {n} 人',
+    yourStory: '限時動態', likedOthers: '和其他人都說讚', more: '更多', likedPost: '說你的貼文讚。', likedStory: '說你的限時動態讚。', andOthers: '和其他 {n} 人',
     likesLine: '{name} 和其他 {n} 人都說讚', likesOnly: '{n} 個讚', noActivity: '還沒有通知', noFeed: '還沒有貼文',
     addHighlight: '加到精選', highlightName: '新精選的名稱', highlightAdd: '新增', highlightDefault: '精選', addedHighlight: '已加到精選',
     tooBig: '照片太大了，換一張試試看。', posted: '已分享', storyPosted: '已分享到限時動態', full: '手機空間不足，存不下這張照片。'
@@ -1733,7 +1734,12 @@
     return { day: G ? G.day : 0, hm: ('0' + c.getHours()).slice(-2) + ':' + ('0' + c.getMinutes()).slice(-2) };
   }
   // 「剛剛」「5 分鐘」「3 小時」「2 天」「9月21日」（和 IG 一樣）
-  function relTime(day, hm) {
+  // ago = true：貼文的時間（「3小時前」，和 IG 一樣）；限動、通知 = 「3 小時」
+  function relTime(day, hm, ago) {
+    var t = relTime0(day, hm);
+    return ago && /\d/.test(t) && !/月/.test(t) ? t.replace(/\s+/g, '') + '前' : t;
+  }
+  function relTime0(day, hm) {
     var n = nowDH(), d = n.day - day;
     if (d <= 0) {
       var mins = (+n.hm.slice(0, 2) * 60 + +n.hm.slice(3)) - (+hm.slice(0, 2) * 60 + +hm.slice(3));
@@ -1755,7 +1761,7 @@
     if (me0 !== g) { me0 = g; origPosts = (g.posts || []).slice(); origStory = (g.story || []).slice(); g.archive = g.archive || { stories: [], posts: [] }; origArchive = (g.archive.stories || []).slice(); origHl = (g.highlights || []).slice(); }
     g.posts = m.posts.slice().reverse().map(function (p) {
       var o = { images: p.images.map(src), caption: p.caption, myId: p.id, myLikes: p.likes, myLikers: p.likers };
-      Object.defineProperty(o, 'time', { enumerable: true, get: function () { return relTime(p.day, p.hm); } });
+      Object.defineProperty(o, 'time', { enumerable: true, get: function () { return relTime(p.day, p.hm, true); } });
       return o;
     }).concat(origPosts);
     var mk = function (s) { var o = { image: src(s.image), myId: s.id, _at: s.day * 1440 + (+s.hm.slice(0, 2)) * 60 + (+s.hm.slice(3)) }; Object.defineProperty(o, 'time', { enumerable: true, get: function () { return relTime(s.day, s.hm); } }); return o; };
@@ -1838,6 +1844,21 @@
     var vis = visibleStory(g);
     return vis.length ? ' has-story' + (CLOSE_FRIENDS && vis.some(function (it) { return it.closeFriends; }) ? ' cf' : '') + (store.seen[g.username] ? ' seen' : '') : '';
   }
+  // 首頁的「XXX 和其他人都說讚」（整行粗體，和 IG 一樣）
+  function feedLikes(owner, p, key) {
+    if (p.myLikes != null || !(p.likedBy && p.likedBy.name)) return likesLine(owner, p, key);
+    return '<div class="ig-likedby"><b>' + esc(p.likedBy.name) + ' ' + esc(MT.likedOthers) + '</b></div>';
+  }
+  // 首頁的說明文字：太長只顯示一行，後面「… 更多」，點了展開
+  function feedCaption(g, cap) {
+    // 一行大概放得下：帳號名稱＋15 個中文字寬（英文、數字算半個多一點）
+    var first = String(cap).split('\n')[0], room = 15 - String(g.username).length * 0.55, w = 0, cut = first.length;
+    for (var ci = 0; ci < first.length; ci++) { w += /[\u2e80-\uffff]/.test(first[ci]) ? 1 : 0.55; if (w > room) { cut = ci; break; } }
+    var long = cut < first.length || String(cap).indexOf('\n') >= 0;
+    var head = '<b>' + esc(g.username) + '</b> ';
+    if (!long) return '<div class="ig-caption">' + head + multiline(cap) + '</div>';
+    return '<div class="ig-caption ig-cap-cut">' + head + '<span class="ig-cap-s">' + esc(first.slice(0, cut)) + '… <button type="button" data-cap-more>' + esc(MT.more) + '</button></span><span class="ig-cap-f" hidden>' + multiline(cap) + '</span></div>';
+  }
   function renderIGHome() {
     var me = currentAccount(), items = feedItems(), L = D.instagram;
     var others = allProfiles().filter(function (g) { return g !== me && !isLocked(g) && isFollowing(me, g) && visibleStory(g).length; })
@@ -1845,7 +1866,7 @@
     var myVis = visibleStory(me).length;
     $('#ig-overlay').innerHTML = '';
     $('#ig-scroll').innerHTML =
-      '<div class="ig-home-top"><b class="ig-logo">Instagram</b>' +
+      '<div class="ig-home-top"><button type="button" class="ig-ico" data-ig-new aria-label="' + esc(MT.newTitle) + '">' + ICON.igPlus + '</button><b class="ig-logo">Instagram</b>' +
         '<a class="ig-ico" href="#/ig/activity" aria-label="' + esc(MT.activity) + '">' + ICON.heart + '</a></div>' +
       '<div class="ig-stories-row">' +
         (myVis
@@ -1859,17 +1880,16 @@
         var g = x.g, p = postObj(g.posts[x.i]), key = postKey(g, x.i), href = postHref(g, x.i), liked = !!store.likes[actKey(key)], saved = isSaved(key);
         var prof = g === me ? '#/ig' : '#/ig/u/' + encodeURIComponent(g.username);
         return '<article class="ig-feed-post">' +
-          '<div class="ig-post-user"><a class="ig-post-user-link" href="' + prof + '"><img src="' + esc(g.avatar) + '" alt=""><b>' + esc(g.username) + '</b></a></div>' +
+          '<div class="ig-post-user"><a class="ig-post-user-link" href="' + prof + '"><span class="ig-fav' + storyRing(g) + '"><img src="' + esc(g.avatar) + '" alt=""></span><b>' + esc(g.username) + '</b></a></div>' +
           '<div class="ig-car-wrap"><div class="ig-car ig-feed-car">' + p.images.map(function (s) { return igMedia(s, 'car'); }).join('') + '</div>' +
             (p.images.length > 1 ? '<span class="ig-car-count">1/' + p.images.length + '</span>' : '') + '</div>' +
           '<div class="ig-actions">' +
             '<button data-feed-like="' + esc(key) + '" class="' + (liked ? 'on-like' : '') + '">' + (liked ? ICON.heartFill : ICON.heart) + '</button>' +
-            '<a href="' + href + '">' + ICON.comment + '</a>' +
+            '<a class="ig-cmt-n" href="' + href + '">' + ICON.comment + (p.comments.length ? '<span>' + p.comments.length + '</span>' : '') + '</a>' +
             '<button data-feed-save="' + esc(key) + '" class="ig-act-save">' + (saved ? ICON.bookmarkFill : ICON.bookmark) + '</button>' +
           '</div>' +
-          likesLine(g, p, key) +
-          (p.caption ? '<div class="ig-caption"><b>' + esc(g.username) + '</b> ' + multiline(p.caption) + '</div>' : '') +
-          (p.comments.length ? '<a class="ig-feed-cmts" href="' + href + '">' + esc(L.viewCommentsLabel || ('查看全部 ' + p.comments.length + ' 則留言')) + '</a>' : '') +
+          feedLikes(g, p, key) +
+          (p.caption ? feedCaption(g, p.caption) : '') +
           (p.time ? '<div class="ig-time">' + esc(p.time) + '</div>' : '') +
         '</article>';
       }).join('') : '<div class="ig-empty">' + esc(MT.noFeed) + '</div>');
@@ -1962,6 +1982,9 @@
     if ((el = e.target.closest('[data-feed-like]'))) {
       var k = actKey(el.dataset.feedLike); if (store.likes[k]) delete store.likes[k]; else store.likes[k] = 1;
       saveStore(); var on = !!store.likes[k]; el.classList.toggle('on-like', on); el.innerHTML = on ? ICON.heartFill : ICON.heart; return;
+    }
+    if ((el = e.target.closest('[data-cap-more]'))) {
+      var cw = el.closest('.ig-caption'); cw.querySelector('.ig-cap-s').hidden = true; cw.querySelector('.ig-cap-f').hidden = false; return;
     }
     if ((el = e.target.closest('[data-feed-save]'))) {
       var sk = actKey(el.dataset.feedSave); store.saves[sk] = isSaved(el.dataset.feedSave) ? 0 : Date.now();

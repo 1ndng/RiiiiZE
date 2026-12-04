@@ -619,3 +619,33 @@ div.ig-frow-main { cursor: default; }
 .ig-hl-new { display: flex; gap: 8px; padding: 10px 16px 4px; }
 .ig-hl-new input { flex: 1; height: 40px; border: 1px solid #dbdbdb; border-radius: 10px; padding: 0 12px; font-size: 15px; color: #000; background: #fff; }
 .ig-hl-new button { border: 0; border-radius: 10px; padding: 0 16px; background: #0095f6; color: #fff; font-weight: 600; font-size: 15px; }
+
+/* ---------- IG 首頁：大小、間距照真的 IG（390 寬的手機） ---------- */
+.ig-home-top { display: grid; grid-template-columns: 44px 1fr 44px; height: 52px; padding: 0 6px; }
+.ig-home-top .ig-logo { text-align: center; padding: 0; font-size: 30px; line-height: 52px; }
+.ig-home-top .ig-ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #000; background: none; border: 0; padding: 0; }
+.ig-home-top .ig-ico svg { width: 27px; height: 27px; }
+.ig-stories-row { gap: 12px; padding: 6px 12px 12px; border-bottom: 0; }
+.ig-sr { width: 92px; gap: 7px; }
+.ig-sr .ig-avatar { width: 92px; height: 92px; padding: 3px; }
+.ig-sr .ig-avatar:not(.has-story) { box-shadow: inset 0 0 0 1px #dbdbdb; }
+.ig-sr small { max-width: 92px; font-size: 12.5px; color: #000; }
+.ig-sr-plus { right: -1px; bottom: -1px; width: 30px; height: 30px; background: #000; border: 3px solid #fff; font-size: 22px; font-weight: 500; line-height: 23px; }
+.ig-feed-post { border-bottom: 0; padding-bottom: 18px; }
+.ig-feed-post .ig-post-user { padding: 8px 10px; min-height: 56px; gap: 10px; }
+.ig-feed-post .ig-post-user-link { gap: 10px; color: #000; text-decoration: none; }
+.ig-fav { flex: none; width: 40px; height: 40px; border-radius: 50%; padding: 2px; }
+.ig-fav.has-story { background: conic-gradient(from 200deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); }
+.ig-fav.has-story.seen { background: #dbdbdb; }
+.ig-feed-post .ig-post-user .ig-fav img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #fff; display: block; }
+.ig-feed-post .ig-post-user b { font-size: 14.5px; font-weight: 600; }
+.ig-feed-post .ig-actions { padding: 12px 13px 0; gap: 18px; }
+.ig-feed-post .ig-actions button, .ig-feed-post .ig-actions a { width: auto; height: 26px; display: flex; align-items: center; color: #000; text-decoration: none; }
+.ig-feed-post .ig-actions svg { width: 25px; height: 25px; }
+.ig-cmt-n span { margin-left: 5px; font-size: 14px; font-weight: 500; }
+.ig-feed-post .ig-likedby { padding: 12px 13px 0; font-size: 14.5px; }
+.ig-feed-post .ig-likedby b { font-weight: 600; }
+.ig-feed-post .ig-caption { padding: 4px 13px 0; font-size: 14.5px; }
+.ig-feed-post .ig-caption b { font-weight: 600; }
+.ig-cap-cut [data-cap-more] { border: 0; background: none; padding: 0; font: inherit; color: #737373; }
+.ig-feed-post .ig-time { padding: 7px 13px 0; font-size: 12.5px; color: #737373; }
