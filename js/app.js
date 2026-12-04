@@ -2207,12 +2207,14 @@
       var del = lock.querySelector('[data-lock-del]');
       if (del) del.textContent = typed ? L.deleteLabel || '刪除' : L.cancelLabel || '取消';
     }
+    var wrongs = 0;
     lock.addEventListener('click', function (e) {
       var k = e.target.closest('[data-lock]');
       if (k && typed.length < code.length) {
         typed += k.dataset.lock; paint();
         if (typed.length === code.length) {
           if (typed === code) {
+            try { localStorage.removeItem('riiiize-lockwrong'); } catch (er) {}   // 輸對了：錯誤次數歸零
             // 解鎖：往上滑走
             setTimeout(function () {
               lock.classList.add('unlocked');
@@ -2228,6 +2230,17 @@
             var dots = $('#lock-dots');
             dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
             setTimeout(function () { typed = ''; paint(); }, 450);
+            // 連續輸錯 5 次：跳出跟「前方施工中」一樣的粉色卡片，告訴玩家密碼（data.js 的 lock.forgotText，{code} = 密碼）
+            wrongs = (+localStorage.getItem('riiiize-lockwrong') || 0) + 1;
+            try { localStorage.setItem('riiiize-lockwrong', wrongs >= 5 ? 0 : wrongs); } catch (er) {}
+            if (wrongs >= 5) setTimeout(function () {
+              var w = document.createElement('div');
+              w.className = 'vn-name lock-hint';
+              w.innerHTML = '<form autocomplete="off"><p>' + esc(String(L.forgotText || '你的密碼是 {code}。').replace('{code}', code)) + '</p>' +
+                '<button type="button" data-lockhint-ok>' + esc(L.forgotOk || '好') + '</button></form>';
+              $('#phone').appendChild(w);
+              w.addEventListener('click', function (ev) { if (ev.target.closest('[data-lockhint-ok]')) w.remove(); });
+            }, 500);
           }
         }
       } else if (e.target.closest('[data-lock-del]')) {

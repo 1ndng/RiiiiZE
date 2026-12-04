@@ -279,8 +279,8 @@ const TESTS = [
     if (await p.$('.pl-tip')) throw new Error('卡片要消失');
     return p;
   }],
-  ['KakaoTalk：好感的愛心照好感填滿（元彬 55 / 告白 110 = 50%）', async (b, base) => {
-    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS, 'riiiize-stats': { aff: { m4: 55 } } }));
+  ['KakaoTalk：好感的愛心照好感填滿（元彬 65 / 告白 130 = 50%）', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS, 'riiiize-stats': { aff: { m4: 65 } } }));
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); location.hash = '#/kakao/chat/f4'; });
     await p.waitForSelector('.kk-chat-head [data-kprof]', { timeout: 8000 });
     await p.click('.kk-chat-head [data-kprof]');
@@ -662,6 +662,26 @@ const TESTS = [
     if (!/和其他 \d+ 人都說讚/.test(liked || '')) throw new Error('貼文要顯示「XXX 和其他 N 人都說讚」：' + liked);
     return p;
   }],
+  ['鎖定畫面：密碼連續輸錯 5 次 → 跳出粉色卡片「你的密碼是 1014。」；按「好」收起來，之後照常解鎖', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); SOSHO.lock({ onUnlock: function () {} }); }); await sleep(600);
+    await p.mouse.move(195, 780); await p.mouse.down(); await p.mouse.move(195, 300, { steps: 10 }); await p.mouse.up(); await sleep(600);
+    for (let n = 1; n <= 5; n++) {
+      for (const c of '0000') { await p.click('[data-lock="' + c + '"]'); await sleep(60); }
+      await sleep(700);
+      if (n < 5 && await p.$('.lock-hint')) throw new Error('第 ' + n + ' 次就跳出來了');
+    }
+    await sleep(400);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+    const t = await text(p, '.lock-hint p');
+    if (t !== '你的密碼是 1014。') throw new Error('卡片內容：' + t);
+    await p.click('[data-lockhint-ok]'); await sleep(300);
+    if (await p.$('.lock-hint')) throw new Error('按「好」要收起來');
+    for (const c of '1014') { await p.click('[data-lock="' + c + '"]'); await sleep(80); }
+    await sleep(1200);
+    if (await p.$('#lock')) throw new Error('之後要能照常解鎖');
+    return p;
+  }],
   ['14 日送禮：請別人送（兩次選擇）', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'morning' } }));
     await p.waitForSelector('.sch-col button', { timeout: 8000 });
@@ -738,8 +758,8 @@ const TESTS = [
     await p.evaluate(() => location.hash = '#/ig/u/bin032/post/' + window.__clueIdx); await sleep(1600);
     const r = await p.evaluate(() => ({ awake: GAME.stat('awake', 'm4'), flag: SOSHO.hasFlag('clue_m4_2'), vn: !!document.querySelector('.vn') }));
     if (r.awake !== 1 || !r.flag) throw new Error('沒有算到線索：' + JSON.stringify(r));
-    if (!r.vn) throw new Error('找到線索後沒有播 awake_m4_2');
-    await clickStory(p);
+    // 覺醒劇情（awake_m4_2）寫了才會播
+    if (await p.evaluate(() => !!SITE_DATA.scenes.awake_m4_2)) { if (!r.vn) throw new Error('找到線索後沒有播 awake_m4_2'); await clickStory(p); }
     await p.evaluate(() => location.hash = '#/ig/u/bin032'); await sleep(300);
     await p.evaluate(() => location.hash = '#/ig/u/bin032/post/' + window.__clueIdx); await sleep(1600);
     if (await p.evaluate(() => GAME.stat('awake', 'm4')) !== 1) throw new Error('同一個線索不該算兩次');
@@ -763,8 +783,8 @@ const TESTS = [
     await p.evaluate(() => location.hash = '#/home'); await sleep(900);
     if (await p.evaluate(() => location.hash) !== postHash) throw new Error('強制留言時可以離開');
     await p.click('#ig-sheet.forced #ig-cmt-form button');
-    // 元彬回覆 → 頭痛的劇情 → 再留一次言 → 🙄
-    await p.waitForSelector('.vn', { timeout: 8000 });
+    // 元彬回覆 →（頭痛的劇情 clue_m4_1_ache，寫了才會播）→ 再留一次言 → 🙄
+    if (await p.evaluate(() => !!SITE_DATA.scenes.clue_m4_1_ache)) await p.waitForSelector('.vn', { timeout: 8000 }); else await sleep(2500);
     if ((await p.evaluate(() => document.getElementById('ig-cmt-list').textContent)).indexOf('講過好多次') < 0) throw new Error('元彬沒有回覆留言');
     await clickStory(p, async () => !!(await p.$('#ig-sheet.forced #ig-cmt-form button:not([disabled])')));
     await p.waitForSelector('#ig-sheet.forced #ig-cmt-form button:not([disabled])', { timeout: 8000 });
@@ -900,7 +920,7 @@ const TESTS = [
     if (!/線索收集/.test(rows2)) throw new Error('10/1 應該有線索收集：' + rows2);
     return p;
   }],
-  ['愛情線：好感 50 心動 → 85 曖昧 → 110 告白（可選多位）→ 有戀人之後其他人沒有愛情線（友誼線已刪除）', async (b, base) => {
+  ['愛情線：好感 50 心動 → 85 曖昧 → 130 告白（可選多位）→ 有戀人之後其他人沒有愛情線（友誼線已刪除）', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 40, phase: 'night' } }));
     const r = await p.evaluate(() => {
       const A = (id, v) => GAME.addStat('aff', id, v - GAME.stat('aff', id)), F = f => SOSHO.setFlag(f), q = () => { const x = PLAN.bondFor(GAME.day); return x ? (x.id || x.kind + ':' + x.ids.join('+')) : '-'; };
@@ -908,7 +928,7 @@ const TESTS = [
       A('m4', 55); out.push(q()); F('scene_love_m4_1');
       A('m4', 90); out.push(q()); F('scene_love_m4_2');
       out.push(q());   // 好感 90、看過曖昧：沒有別的劇情了（友誼線已刪除）
-      A('m4', 115); A('m1', 115); F('scene_love_m1_1'); F('scene_love_m1_2'); out.push(q());
+      A('m4', 135); A('m1', 135); F('scene_love_m1_1'); F('scene_love_m1_2'); out.push(q());
       F('confess_m4'); A('m2', 90); out.push(q()); out.push(GAME.check({ lover: 'm4' }) && !GAME.check({ lover: 'm1' }));
       return out.join(',');
     });

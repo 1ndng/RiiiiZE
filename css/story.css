@@ -132,3 +132,6 @@
 #phone.phone-scene .day-stage { display: none; }
 #phone.only-kakao #home * { pointer-events: none; }
 #phone.only-kakao #home a.app-icon[href="#/kakao"], #phone.only-kakao #home a.app-icon[href="#/kakao"] * { pointer-events: auto; }
+
+.vn-name.lock-hint { z-index: 130; }   /* 鎖定畫面密碼輸錯 5 次的提示卡片：蓋在鎖定畫面上 */
+.vn-name.lock-hint p { margin: 4px 0 18px; font-size: 18px; opacity: 1; }
