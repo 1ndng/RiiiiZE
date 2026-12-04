@@ -2348,37 +2348,40 @@ window.SORT_ITEMS = [
   "timeHM": "10:05",
   "date": "2025年11月27日",
   "time": "上午 10:05",
+  "people": [
+   "_none"
+  ],
   "fromISO": "2026-01-12",
   "from": "01-12",
   "raw": {
    "clue": "m1_2"
   },
   "created": 1700000000017,
-  "updated": 1796358196928
+  "updated": 1796374349027
  },
  {
   "id": "impphotosg",
   "app": "photos",
   "status": "trash",
+  "memo": "覺醒線索 m5_1（炤熙）：10 月起出現在「最近刪除」。炤熙站在高高的牆上張開雙手，背後是空著的觀眾席和一串燈泡（從下往上拍）",
   "images": [
    "images/photos/sohee_deleted.jpg"
   ],
-  "comments": [],
-  "text": "",
-  "created": 1700000000016,
-  "updated": 1700000000016,
-  "place": "",
   "dateISO": "2025-10-04",
   "timeHM": "21:12",
   "date": "2025年10月4日",
   "time": "下午 9:12",
   "deletedDays": 3,
-  "from": "10-01",
+  "people": [
+   "m5"
+  ],
   "fromISO": "2025-10-01",
-  "memo": "覺醒線索 m5_1（炤熙）：10 月起出現在「最近刪除」。炤熙站在高高的牆上張開雙手，背後是空著的觀眾席和一串燈泡（從下往上拍）",
+  "from": "10-01",
   "raw": {
    "clue": "m5_1"
-  }
+  },
+  "created": 1700000000016,
+  "updated": 1796374356794
  },
  {
   "id": "impphotosf",
