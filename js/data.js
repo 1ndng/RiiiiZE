@@ -753,7 +753,10 @@ window.SITE_DATA = {
       { id: "amx9ddw", name: "大狗勾們" },
       { id: "amx9dyr", name: "鬧麻麻吉吉" },
       { id: "amx9nxw", name: "有你在很獺石" },
-      { id: "amx9tdv", name: "してい" }
+      { id: "amx9tdv", name: "してい" },
+      { id: "amxa57k", name: "養貓有訣竅" },
+      { id: "amxa5cf", name: "把我當健身工具吧" },
+      { id: "amxa5ct", name: "別打了！" }
     ]                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
     // 介面文字可以在 text: { … } 裡改（預設值寫在 js/engine/photos.js 的 T_DEFAULT）
   },
