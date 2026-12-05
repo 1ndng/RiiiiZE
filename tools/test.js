@@ -209,6 +209,29 @@ const TESTS = [
     if (w.date) throw new Error('一句話之後不該出日期畫面：' + w.date);
     return p;
   }],
+  ['一天的順序（plan.dayOrder）：強制訊息排在劇情前面 → 先聊天，聊完回到黑底播主線、再播節日', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => {
+      SITE_DATA.storySpeed = 1;
+      SITE_DATA.scenes.__s1 = [{ text: '測試主線' }]; SITE_DATA.scenes.__h = [{ text: '測試節日' }];
+      SITE_DATA.story.push({ date: '09-08', scene: '__s1' });
+      SITE_DATA.plan.holidays = (SITE_DATA.plan.holidays || []).concat([{ date: '09-08', title: '測試', scene: '__h' }]);
+      SITE_DATA.kakao.dayChats.push({ date: '09-08', id: 't_chat', room: 'f1', steps: [{ text: '測試聊天' }, { choices: [{ text: '好' }] }] });
+      SITE_DATA.plan.dayOrder = { '09-08': ['chat:t_chat', 'story:__s1', 'holiday:__h'] };
+      const log = window.__log = []; setInterval(() => { const s = (STORY.scene && STORY.scene()) || '', h = location.hash; const k = s ? 'scene:' + s + (s === '__s1' && !document.getElementById('day-stage') ? '(沒有黑底)' : '') : h.indexOf('#/kakao/chat/') === 0 ? 'chat' : ''; if (k && log[log.length - 1] !== k) log.push(k); }, 50);
+      const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); PLAN.go();
+    });
+    for (let i = 0; i < 40 && !(await p.evaluate(() => GAME.day === 8)); i++) await sleep(250);
+    const order = await p.evaluate(() => PLAN.dayItems());
+    if (order.slice(0, 3).join() !== 'chat:t_chat,story:__s1,holiday:__h') throw new Error('順序不對：' + order.join());
+    for (let i = 0; i < 40 && !(await p.evaluate(() => location.hash.indexOf('#/kakao/chat/') === 0)); i++) { await curScene(p); await sleep(250); }
+    if (!(await chatThrough(p, 20000))) throw new Error('聊天沒有結束');
+    await clickStory(p, async () => (await p.evaluate(() => window.__log.indexOf('scene:__h'))) >= 0, 80);
+    await clickStory(p, null, 20);
+    const log = (await p.evaluate(() => window.__log)).filter(k => k === 'chat' || /^scene:__(s1|h)/.test(k));
+    if (log.join() !== 'chat,scene:__s1,scene:__h') throw new Error('播放順序：' + log.join());
+    return p;
+  }],
   ['每週卡片：星期日晚上按睡覺 → 列出這週每天去了哪裡＋這週加了多少好感，之後到星期一', async (b, base) => {
     const wk = [
       { day: 8, act: 'club', met: ['m1', 'm4'], fx: { aff: { m1: 2, m4: 2 }, pair: { 'm1-m4': 15 } }, rnd: [] },

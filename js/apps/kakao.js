@@ -689,6 +689,8 @@
       return (K().dayChats || []).filter(function (c) { return c.date === md && ok(c.if) && !S().hasFlag(dayChatKey(c)); })[0] || null;
     },
     dayChat: function (def, done, free) { dayChatStart(def, done, free); },
+    dayChatOk: function (def) { return ok(def.if); },   // 這段聊天的條件成立嗎（js/plan.js 一天的順序用）
+    dayChatDone: function (def) { return S().hasFlag(dayChatKey(def)); },
     dayChatting: function () { return !!(dc || dcAfter); },
     // 除錯用：每日聊天的內部狀態（自動測試卡住時印出來）
     dayChatDebug: function () { return { dc: dc && { room: dc.room, i: dc.i, ask: !!dc.ask, id: dcId(dc.def), steps: (dc.def.steps || []).length }, after: !!dcAfter, room: dcRoom, starts: dcStarts }; },

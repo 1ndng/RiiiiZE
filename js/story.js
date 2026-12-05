@@ -615,10 +615,16 @@
           resumedPhase = ph;
           if (location.hash !== '#/home') location.hash = '#/home';
           setTimeout(function () {
-            play(r.scene, function () { var rest = storyFor(ph); if (rest.length) playList(rest, done); else done(); }, r);
+            play(r.scene, function () {
+              // 舊存檔（還沒有一天的順序）：照舊接著播這個時段剩下的主線；新的：剩下的交給 js/plan.js 照順序播
+              var rest = window.PLAN && window.PLAN.dayItems ? [] : storyFor(ph);
+              if (rest.length) playList(rest, done); else done();
+            }, r);
           }, 300);
           return;
         }
+        // 主線劇情不分時段了：js/plan.js 把當天的主線、節日、生日、聊天、日程排成一列依序播（data.js 的 plan.dayOrder）
+        if (window.PLAN && window.PLAN.dayItems) { done(); return; }
         var list = storyFor(ph);
         if (!list.length) { done(); return; }
         if (location.hash !== '#/home') location.hash = '#/home';   // 劇情開始前先回主畫面

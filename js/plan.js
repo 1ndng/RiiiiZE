@@ -404,68 +404,123 @@
     ] }, function () {});
   }
 
+  /* ---- 一天裡的每一格（照預設順序；plan.dayOrder 有寫那天就照它排）---- */
+  var dayEndChat = false;   // 這天最後一格是聊天（星期日聊完要漸黑再出現鎖定畫面）
+  function dayItems(day) {
+    var md = G().md(day), K = window.SOSHO_KAKAO, out = [], forced = forcedOn(day);
+    var chats = ((D().kakao || {}).dayChats || []).filter(function (c) { return c.date === md; });
+    if (isGiftDay(day)) out.push({ key: 'gift', kind: 'gift' });
+    var st = storyOn(day).map(function (s, i) { return { s: s, i: i }; })
+      .sort(function (a, b) { return ((a.s.phase || 'morning') === 'morning' ? 0 : 1) - ((b.s.phase || 'morning') === 'morning' ? 0 : 1) || a.i - b.i; });
+    st.forEach(function (x) {
+      var s = x.s;
+      out.push({ key: 'story:' + s.scene, kind: 'story', run: function (next) {
+        if (!ok(s.if) || (seen(s.scene) && !s.repeat)) { next(); return; }
+        window.STORY.play(s.scene, next, null, s.bg || bgOf(s.activity));
+      } });
+    });
+    holidaysOn(day).forEach(function (h) { out.push({ key: 'holiday:' + (h.scene || h.date), kind: 'holiday', run: function (next) { playIf(h.scene, next); } }); });
+    var meLate = null;
+    birthdaysOn(day).forEach(function (b) {
+      var it = { key: 'bday:' + b.id, kind: 'bday', run: function (next) { playIf(b.scene, next); } };
+      if (b.me && chats.length) meLate = it; else out.push(it);   // 玩家生日剛好有每晚聊天（開學週）：預設排在聊天之後
+    });
+    if (!forced && !isWeekend(day)) out.push({ key: 'activity', kind: 'activity', run: function (next) { activityDay(day, next); } });
+    out.push({ key: 'bond', kind: 'bond', run: function (next) { bondRun(next); } });
+    chats.forEach(function (c) { out.push({ key: 'chat:' + (c.id || c.date), kind: 'chat', def: c }); });
+    if (meLate) out.push(meLate);
+    // SORT 月曆排的順序：寫在裡面的照它排；沒寫到的（之後新加的）放在預設順序裡前一格的後面
+    var want = (C().dayOrder || {})[md];
+    if (!want || !want.length) return out;
+    var byKey = {}; out.forEach(function (x) { byKey[x.key] = x; });
+    var res = want.filter(function (k) { return byKey[k]; }).map(function (k) { return byKey[k]; });
+    out.forEach(function (x, n) {
+      if (res.indexOf(x) >= 0) return;
+      var at = 0;
+      for (var j = n - 1; j >= 0; j--) { var q = res.indexOf(out[j]); if (q >= 0) { at = q + 1; break; } }
+      res.splice(at, 0, x);
+    });
+    return res;
+  }
+  // 日程：那天的一句話 → 特殊劇情 或 第幾次的固定劇情 → 隨機劇情（符合的都播）；背景 = 那個日程的 bg；特殊劇情那天不加好感
+  function activityDay(day, done) {
+    var act = plannedOn(day);
+    if (!act) { done(); return; }
+    var sp = specialFor(day, act), steps = [], met, fx = null;
+    if (sp) { countVisit(act); met = membersOf(act); }
+    else { met = doActivity(act); fx = meetFx(act); }
+    var txt = shortLine(day, act, fx);
+    pendWeek({ day: day, act: act, met: met || [], fx: fx });   // 記進這週的紀錄（星期日結束後的卡片用）
+    steps.push(function (next) { narrate(txt, next, bgOf(act), { hold: true, reuse: true }); });   // 對話框留著：明天也只有一句話 → 直接換字
+    if (sp) steps.push(function (next) { window.STORY.play(sp.scene, next, null, sp.bg || actOf(act).bg); });
+    var ms = milestoneOf(act, G().stat('visits', act));
+    if (ms) steps.push(function (next) { window.STORY.play(ms, next, null, bgOf(act)); });
+    randomFor(act, met).forEach(function (id) { steps.push(function (next) { playRandom(id, next, bgOf(act)); }); });
+    series(steps, done);
+  }
+  // 愛情線、CP 線：一天最多一段（判斷放到那時候，才會算進今天加的好感）
+  //   重新打開「愛情線選擇」裡排除的組合之後（GAME.bondCatchup）：這一天把累積到的好感度劇情一段接一段播完
+  function bondRun(done) {
+    var runs = 0;
+    (function bondStep() {
+      var bd = bondFor(G().day), more = G().bondCatchup && G().bondCatchup() && runs < 30;
+      if (!bd) { if (G().clearBondCatchup) G().clearBondCatchup(); done(); return; }
+      runs++;
+      var after = function () { if (more) bondStep(); else done(); };
+      if (bd.kind === 'confess') confess(bd.ids, after);
+      else { if (bd.couple && S()) S().setFlag('couple_' + bd.couple); playIf(bd.id, after); }
+    })();
+  }
+
   /* ---- 有事的日子的放學 ---- */
   if (window.GAME) {
-    // 14 日：送禮最先（在早上的主線劇情之前；星期日也一樣）
-    G().onPhase('morning', function (done) {
-      var day = G().day, key = 'giftdone_' + day;
-      if (!isGiftDay(day) || (S() && S().hasFlag(key))) { done(); return; }
-      if (location.hash !== '#/home') location.hash = '#/home';
-      setTimeout(function () { gift(function () { if (S()) S().setFlag(key); done(); }); }, 300);
-    }, true);
-    /* 放學的順序（星期一～六）：主線（含開學週強制日程，劇情在 js/story.js 先播）→ 節日 → 生日 → 日程 → 隨機劇情
-     * 星期日：節日 → 生日（14 日的送禮在早上最先）；星期日沒有日程、也沒有出遊 */
+    /* 一天的順序：主線劇情、節日、生日、14 日送禮、每晚聊天（強制訊息）、日程、愛情線／CP 線，全部排成一列依序播
+     *   預設：送禮 → 主線（早上的在前）→ 節日 → 生日 → 日程（一句話、特殊／固定／隨機劇情）→ 愛情線／CP → 每晚聊天 → 玩家生日（那天有聊天的話）
+     *   data.js 的 plan.dayOrder 寫了那天（SORT 月曆拖曳排的）就照它：{ "09-01": ["story:d0901", "chat:09-01", …] }
+     *   每一格開始時記下旗標（di_第幾天_格子），重新整理、讀檔不會重播；日程不會重複加好感 */
     G().onPhase('afterschool', function (done) {
-      if (window.STORY && window.STORY.resumed('afterschool')) { done(); return; }   // 讀檔：放學的劇情剛剛已經接著播完
-      var day = G().day, steps = [];
+      var day = G().day, md = G().md(day), K = window.SOSHO_KAKAO;
+      var resumed = window.STORY && window.STORY.resumed('afterschool');
+      if (resumed && !(S() && S().hasFlag('di_' + day + '_start'))) { done(); return; }   // 舊存檔：放學的劇情剛剛已經接著播完
+      if (S()) S().setFlag('di_' + day + '_start');
       if (location.hash !== '#/home') location.hash = '#/home';
       var forced = forcedOn(day);
-      var playOn = function (id, act) { steps.push(function (next) { window.STORY.play(id, next, null, bgOf(act)); }); };
-      var playAll = function (ids, act) { ids.forEach(function (id) { steps.push(function (next) { playRandom(id, next, bgOf(act)); }); }); };   // 隨機劇情：播的時候加分
-      // 1. 開學週的強制日程：不加好感，但算次數（同一天只算一次，重新整理也不會重複算）
+      // 開學週的強制日程：不加好感，但算次數（同一天只算一次，重新整理也不會重複算）
       if (forced && S()) {
         S().setFlag('act_' + forced.activity);
         if (!S().hasFlag('visit_forced_' + day)) { S().setFlag('visit_forced_' + day); countVisit(forced.activity); }
       }
-      // 2. 節日、生日
-      holidaysOn(day).forEach(function (h) { steps.push(function (next) { playIf(h.scene, next); }); });
-      birthdaysOn(day).forEach(function (b) {
-        // 玩家生日剛好在有每晚聊天（強制訊息）的日子（開學週）：等聊天結束後才播（onNight）
-        if (b.me && window.SOSHO_KAKAO && window.SOSHO_KAKAO.dayChatFor(G().md(day))) { if (S()) S().setFlag('bday_after_chat_' + day); return; }
-        steps.push(function (next) { playIf(b.scene, next); });
-      });
-      // 3. 日程：特殊劇情 → 第幾次的固定劇情（沒有特殊、也沒有固定 = 一句話）；4. 隨機劇情（符合的都播）
-      //    背景 = 那個日程的 bg；特殊劇情那天不加好感
-      if (!forced && !isWeekend(day)) {
-        var act = plannedOn(day), sp = specialFor(day, act);
-        // 每個平日最先一句話：「9/16（二）　去舞室　將太郎 +2」，然後才是當天的劇情；記進這週的紀錄（星期日結束後的卡片用）
-        var lineAt = 0, addLine = function (a, fx, met) {
-          var txt = shortLine(day, a, fx);
-          steps.splice(lineAt, 0, function (next) { narrate(txt, next, bgOf(a), { hold: true, reuse: true }); });   // 對話框留著：明天也只有一句話 → 直接換字
-          pendWeek({ day: day, act: a, met: met || [], fx: fx });
-        };
-        if (act) {
-          var met;
-          if (sp) {
-            countVisit(act); met = membersOf(act);   // 特殊劇情那天不加好感
-            addLine(act, null, met);
-            steps.push(function (next) { window.STORY.play(sp.scene, next, null, sp.bg || actOf(act).bg); });
-          } else { met = doActivity(act); addLine(act, meetFx(act), met); }
-          var ms = milestoneOf(act, G().stat('visits', act));
-          if (ms) playOn(ms, act);
-          playAll(randomFor(act, met), act);
-        }
-      }
-      // 愛情線、CP 線：一天最多一段，在當天其他劇情之後（判斷放到那時候，才會算進今天加的好感）
-      //   重新打開「愛情線選擇」裡排除的組合之後（GAME.bondCatchup）：這一天把累積到的好感度劇情一段接一段播完
-      var bondRuns = 0;
-      steps.push(function bondStep(next) {
-        var bd = bondFor(G().day), more = G().bondCatchup && G().bondCatchup() && bondRuns < 30;
-        if (!bd) { if (G().clearBondCatchup) G().clearBondCatchup(); next(); return; }
-        bondRuns++;
-        var after = function () { if (more) bondStep(next); else next(); };
-        if (bd.kind === 'confess') confess(bd.ids, after);
-        else { if (bd.couple && S()) S().setFlag('couple_' + bd.couple); playIf(bd.id, after); }
+      var items = dayItems(day), phoneOpen = false;
+      dayEndChat = false;
+      function begun(k) { return S() && S().hasFlag('di_' + day + '_' + k); }
+      function mark(k) { if (S()) S().setFlag('di_' + day + '_' + k); }
+      // 從聊天室回到劇情：漸黑 → 黑底日期畫面
+      function backToStage(fn) { if (!phoneOpen) { fn(); return; } phoneOpen = false; blackCut(function () { S().replaceHash('#/home'); stage(day); fn(); }); }
+      var steps = [];
+      items.forEach(function (it, n) {
+        steps.push(function (next) {
+          if (it.kind === 'chat') {
+            if (!K || !K.dayChatDone || K.dayChatDone(it.def) || !K.dayChatOk(it.def)) { next(); return; }
+            var lastOne = !items.slice(n + 1).some(function (x) { return x.kind !== 'chat' || (K.dayChatOk(x.def) && !K.dayChatDone(x.def)); });
+            dropHeld(); stage(null);
+            G().setClock((D().game || {}).nightTime || '22:00');
+            var lk = document.getElementById('lock'); if (lk) lk.remove();
+            document.getElementById('phone').classList.remove('locked');
+            phoneOpen = true; chaining = true;
+            dayEndChat = lastOne;
+            // 最後一格、不能用手機的日子：照舊等一下（endWait）再進入下一天；其他：聊完馬上接下一格
+            K.dayChat(it.def, function () { chaining = false; setTimeout(next, 400); }, phoneDay(day) || !lastOne);
+            return;
+          }
+          if (it.kind === 'gift') {
+            var gk = 'giftdone_' + day;
+            if (S() && S().hasFlag(gk)) { next(); return; }
+            backToStage(function () { setTimeout(function () { gift(function () { if (S()) S().setFlag(gk); next(); }); }, 300); });
+            return;
+          }
+          if (begun(it.key)) { next(); return; }
+          backToStage(function () { mark(it.key); it.run(next); });
+        });
       });
       setTimeout(function () { series(steps, done); }, steps.length ? 300 : 0);
     });
@@ -939,11 +994,12 @@
       return;
     }
     // 能用手機的日子（星期日、最後一天、結局後）：劇情都結束 → 提醒 → 鎖定畫面，解鎖後從主畫面自由使用手機
-    if (phoneDay(G().day)) { G().setClock((D().game || {}).nightTime || '22:00'); stage(null); freePhone(); return; }
+    if (phoneDay(G().day)) { G().setClock((D().game || {}).nightTime || '22:00'); stage(null); if (dayEndChat) { dayEndChat = false; blackCut(freePhone); } else freePhone(); return; }   // 最後一格是聊天：聊完漸黑再出現鎖定畫面
     setTimeout(go, 400);
   });
 
   window.PLAN = {
+    dayItems: function (d) { return dayItems(d || G().day).map(function (x) { return x.key; }); },   // 這天的順序（除錯、測試用）
     sleep: sleep, go: go, wish: wish, trialLast: function (d) { return trialLast(d == null ? G().day : d); }, bondFor: bondFor, eventsOn: eventsOn, phoneDay: function (d) { return phoneDay(d || G().day); },
     // 打開網頁時：新遊戲 → 先響鬧鐘；能用手機的日子 → 鎖定畫面；不能 → 直接開始這一天
     boot: boot,
