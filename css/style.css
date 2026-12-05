@@ -656,3 +656,9 @@ div.ig-frow-main { cursor: default; }
 .ig-cmt-inline { padding: 4px 0 0; border-top: .5px solid #efefef; margin-top: 8px; }
 .ig-cmt-inline .ig-empty { display: none; }
 .ig-cmt-form.ig-cmt-form-inline { margin: 6px 0 0; padding: 10px 16px 14px; }
+
+/* 覺醒線索 deletePhoto：只能按垃圾桶刪掉這張照片（返回、其他按鈕藏起來，不能滑到別張） */
+#phone.clue-lock .pt-vtop [data-pback], #phone.clue-lock .pt-vbar > :not([data-delete]) { visibility: hidden; pointer-events: none; }
+#phone.clue-lock .pt-strip { overflow: hidden; touch-action: none; }
+#phone.clue-lock .pt-sheet-wrap .pt-act-cancel { display: none; }
+#phone.clue-lock .pt-sheet-wrap .pt-sheet-bg { pointer-events: none; }
