@@ -1909,14 +1909,18 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m4"
+  ],
+  "posters": [
+   "images/sort/mx93p4zvo111_mx93uyw434_poster.jpg"
+  ],
   "raw": {
    "duration": "0:07"
   },
   "created": 1796396115409,
-  "updated": 1796396115409,
-  "posters": [
-   "images/sort/mx93p4zvo111_mx93uyw434_poster.jpg"
-  ]
+  "updated": 1796449596298
  },
  {
   "id": "mx93v5onalav",
@@ -1963,11 +1967,19 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m2",
+   "m3",
+   "m4",
+   "m5",
+   "m6"
+  ],
   "raw": {
    "album": "amx894n"
   },
   "created": 1796396115191,
-  "updated": 1796400541200
+  "updated": 1796449633346
  },
  {
   "id": "mx93v5ikjl6h",
@@ -2324,11 +2336,19 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m2",
+   "m3",
+   "m4",
+   "m5",
+   "m6"
+  ],
   "raw": {
    "album": "amx894n"
   },
   "created": 1796395550507,
-  "updated": 1796400541200
+  "updated": 1796449633347
  },
  {
   "id": "mx93j1tl07vr",
@@ -3421,11 +3441,19 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m2",
+   "m3",
+   "m4",
+   "m5",
+   "m6"
+  ],
   "raw": {
    "album": "amx894n"
   },
   "created": 1796394484051,
-  "updated": 1796400541201
+  "updated": 1796449633347
  },
  {
   "id": "mx92w6y9273x",
@@ -4149,8 +4177,14 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m4"
+  ],
+  "raw": {
+   "album": "amx87sx"
+  },
   "created": 1796394210227,
-  "updated": 1796394210227
+  "updated": 1796458777893
  },
  {
   "id": "mx92qbnu3icf",
@@ -4203,11 +4237,19 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m2",
+   "m3",
+   "m4",
+   "m5",
+   "m6"
+  ],
   "raw": {
    "album": "amx894n"
   },
   "created": 1796394210143,
-  "updated": 1796400541201
+  "updated": 1796449633347
  },
  {
   "id": "mx92qbm3i37j",
@@ -4679,7 +4721,7 @@ window.SORT_ITEMS = [
    "album": "amx87sx"
   },
   "created": 1796394209757,
-  "updated": 1796429932829
+  "updated": 1796458777894
  },
  {
   "id": "mx92qbbgqgyu",
@@ -5164,7 +5206,7 @@ window.SORT_ITEMS = [
    "album": "amx87sx"
   },
   "created": 1796394209404,
-  "updated": 1796429881052
+  "updated": 1796458777894
  },
  {
   "id": "mx92qb1tlk05",
