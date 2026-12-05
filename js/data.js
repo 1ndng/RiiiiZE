@@ -247,6 +247,7 @@ window.SITE_DATA = {
     /* ---- 第二個線索（1～3 月）、第三個線索（4～6 月）：Claude 草稿，之後再改 ---- */
     // 1 將太郎②（1/12）：相簿「已隱藏」多了一張白色房間的照片 → 傳給將太郎
     m1_2: { chat: { room: "f1", steps: [
+      { choices: [ { text: "照片", image: "images/sort/impphotosh_mx8bf93r1.jpg" } ] },   // 先強制傳線索照片
       { choices: [ { text: "這是什麼……？" } ] },
       { text: "你怎麼會有這張照片？" },
       { choices: [ { text: "剛剛翻相簿看到的……" } ] },
@@ -307,6 +308,7 @@ window.SITE_DATA = {
       { choices: [ { text: "未成年怎麼可以喝酒！" } ] },
       { text: "？" },
       { text: "沒喝酒呀" },
+      { choices: [ { text: "影片", video: "images/sort/mx92malpk4uk_mx92q4sk29.mp4" } ] },   // 先強制傳線索影片
       { choices: [ { text: "證據。" } ] },
       { text: "這是……" },
       { text: "我不想……" },

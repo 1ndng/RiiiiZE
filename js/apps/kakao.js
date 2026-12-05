@@ -308,6 +308,7 @@
       var chosen = picked, set = activeChoices(f);
       var mine = { from: 'me', text: text, time: (chosen && chosen.o.time) || nowTime() };   // 選項寫了 time = 用那個時間
       if (chosen && chosen.o.image) mine.image = chosen.o.image;   // 選項可以附一張照片（強制傳送照片）
+      if (chosen && chosen.o.video) mine.video = chosen.o.video;   // 選項也可以附一段影片（強制傳送影片）
       push(f.id, mine);
       form.m.value = '';
       form.querySelector('.kk-send').disabled = true;
