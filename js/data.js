@@ -232,7 +232,8 @@ window.SITE_DATA = {
     ] } },
     // 6 炤熙（10/1）：最近刪除的照片 → 傳給炤熙「好像忘記傳給你了」
     m5_1: { see: 0, chat: { room: "f5", steps: [
-      { choices: [ { text: "好像忘記傳給你了", image: "images/photos/sohee_deleted.jpg" } ] },
+      { choices: [ { text: "照片", image: "images/photos/sohee_deleted.jpg" } ] },
+      { choices: [ { text: "好像忘記傳給你了" } ] },
       { text: "{name}", wait: 1400 },
       { text: "這是什麼？" },
       { text: "雖然不記得 但這個視角蠻帥的" },
