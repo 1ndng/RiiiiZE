@@ -1,6 +1,88 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mx9syfnmb4nf",
+  "app": "x",
+  "status": "public",
+  "text": "🤟🏻",
+  "images": [
+   "images/sort/mx9syfnmb4nf_mx9syvig1.jpg"
+  ],
+  "dateISO": "2026-04-08",
+  "timeHM": "22:00",
+  "account": "252525252_",
+  "comments": [],
+  "time": "4月8日",
+  "date": "下午 10:00 · 2026/4/8",
+  "created": 1796438258627,
+  "updated": 1796438309876
+ },
+ {
+  "id": "mx9suz8wauum",
+  "app": "x",
+  "status": "public",
+  "text": "喵",
+  "images": [
+   "images/sort/mx9suz8wauum_mx9svllt1.jpg"
+  ],
+  "dateISO": "2025-12-26",
+  "timeHM": "19:48",
+  "account": "seokkkk",
+  "comments": [
+   {
+    "by": "shotaroo0",
+    "text": "？",
+    "time": "12月26日"
+   },
+   {
+    "by": "sungchan913",
+    "text": "？",
+    "time": "12月26日"
+   },
+   {
+    "by": "bin032",
+    "text": "？",
+    "time": "12月26日"
+   },
+   {
+    "by": "252525252_",
+    "text": "？",
+    "time": "12月26日"
+   },
+   {
+    "by": "antonnie",
+    "text": "？",
+    "time": "12月26日"
+   },
+   {
+    "by": "seokkkk",
+    "text": "。",
+    "time": "12月26日"
+   }
+  ],
+  "time": "12月26日",
+  "date": "下午 7:48 · 2025/12/26",
+  "created": 1796438097392,
+  "updated": 1796438197583
+ },
+ {
+  "id": "mx9stn7g1w4o",
+  "app": "x",
+  "status": "public",
+  "text": "嘿嘿",
+  "images": [
+   "images/sort/mx9stn7g1w4o_mx9sudib1.jpg"
+  ],
+  "dateISO": "2026-07-17",
+  "timeHM": "16:56",
+  "account": "sungchan913",
+  "comments": [],
+  "time": "7月17日",
+  "date": "下午 4:56 · 2026/7/17",
+  "created": 1796438035132,
+  "updated": 1796438242898
+ },
+ {
   "id": "mx9ogyexcwov",
   "app": "x",
   "status": "public",
