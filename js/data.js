@@ -259,16 +259,7 @@ window.SITE_DATA = {
     ] } },
     // 1 將太郎③（4/12）：X 上一則他不記得發過的貼文 → 問他
     m1_3: { chat: { room: "f1", steps: [
-      { image: "images/sort/story_mx91szai1.jpg" },
-      { image: "images/sort/story_mx91szai2.jpg" },
-      { image: "images/sort/story_mx91szai3.jpg" },
-      { image: "images/sort/story_mx91szai4.jpg" },
-      { image: "images/sort/story_mx91szai5.jpg" },
-      { image: "images/sort/story_mx91szai6.jpg" },
-      { image: "images/sort/story_mx91szai7.jpg" },
-      { image: "images/sort/story_mx91szai8.jpg" },
-      { image: "images/sort/story_mx91szai9.jpg" },
-      { image: "images/sort/story_mx91szai10.jpg" }
+
     ] } },
     // 2 恩奭②（2 月）：行事曆 2/23 多了「值班 07:00–19:00」→ 問他
     m2_2: { chat: { room: "f2", steps: [
@@ -281,15 +272,7 @@ window.SITE_DATA = {
       { choices: [ { text: "記錯什麼？" } ] },
       { text: "時間。我們17:00才要去。" },
       { text: "值班應該是開玩笑打錯的吧" },
-      { choices: [ { text: "是這樣嗎……" } ] },
-      { image: "images/sort/story_mx91hcgn1.jpg" },
-      { image: "images/sort/story_mx91hcgn2.jpg" },
-      { image: "images/sort/story_mx91hcgn3.jpg" },
-      { image: "images/sort/story_mx91hcgn4.jpg" },
-      { image: "images/sort/story_mx91hcgn5.jpg" },
-      { image: "images/sort/story_mx91hcgn6.jpg" },
-      { image: "images/sort/story_mx91hcgn7.jpg" },
-      { image: "images/sort/story_mx91hcgn8.jpg" }
+      { choices: [ { text: "是這樣嗎……" } ] }
     ] } },
     // 2 恩奭③（5 月起）：KakaoTalk 關鍵字——跟恩奭聊天時提到「雪人」，他的回覆就是線索（沒有強制動作）
     m2_3: { see: 0 },
@@ -299,13 +282,7 @@ window.SITE_DATA = {
     ] } },
     // 3 成燦③（6 月）：備忘錄多了一張「每週晚餐」（寫著 2032 年）→ 傳給成燦
     m3_3: { see: 0, chat: { room: "f3", steps: [
-      { image: "images/sort/story_mx91bn7n1.jpg" },
-      { image: "images/sort/story_mx91bn7n2.jpg" },
-      { image: "images/sort/story_mx91bn7n3.jpg" },
-      { image: "images/sort/story_mx91bn7n4.jpg" },
-      { image: "images/sort/story_mx91bn7n5.jpg" },
-      { image: "images/sort/story_mx91bn7n7.jpg" },
-      { image: "images/sort/story_mx91bn7n8.jpg" }
+
     ] } },
     // 4 元彬②（2/22 星期日晚上）：他傳了一則又收回，再傳「……沒事」→ 問他
     m4_2: { chat: { room: "f4", steps: [
@@ -313,27 +290,11 @@ window.SITE_DATA = {
     ] } },
     // 4 元彬③（6/5）：X「說得出來。」→ 問他
     m4_3: { chat: { room: "f4", steps: [
-      { image: "images/sort/story_mx9166zf1.jpg" },
-      { image: "images/sort/story_mx9166zf2.jpg" },
-      { image: "images/sort/story_mx9166zf3.jpg" },
-      { image: "images/sort/story_mx9166zf4.jpg" },
-      { image: "images/sort/story_mx9166zf5.jpg" },
-      { image: "images/sort/story_mx9166zf6.jpg" },
-      { image: "images/sort/story_mx9166zf7.jpg" },
-      { image: "images/sort/story_mx9166zf8.jpg" }
+
     ] } },
     // 6 炤熙②（1 月）：上鎖的備忘錄「提案 v12（最終）」→ 傳給炤熙
     m5_2: { see: 0, chat: { room: "f5", steps: [
-      { image: "images/sort/story_mx911sbb1.jpg" },
-      { image: "images/sort/story_mx911sbb2.jpg" },
-      { image: "images/sort/story_mx911sbb3.jpg" },
-      { image: "images/sort/story_mx911sbb4.jpg" },
-      { image: "images/sort/story_mx911sbb5.jpg" },
-      { image: "images/sort/story_mx911sbb6.jpg" },
-      { image: "images/sort/story_mx911sbb7.jpg" },
-      { image: "images/sort/story_mx911sbb8.jpg" },
-      { image: "images/sort/story_mx911sbb9.jpg" },
-      { image: "images/sort/story_mx911sbb10.jpg" }
+
     ] } },
     // 6 炤熙③（5/28）：IG 新貼文「只給想給的人看。」→ 強制留言
     m5_3: { see: 0, comment: { steps: [
@@ -343,13 +304,7 @@ window.SITE_DATA = {
     // 7 燦榮②：相簿裡看到 2027 年的照片 → 強制聊天 → 強制刪掉那張照片（deletePhoto）才算覺醒；一週後照片自動消失
     //   在 SORT 那張照片的「詳細設定」把覺醒線索選成燦榮②（m6_2）
     m6_2: { deletePhoto: true, chat: { room: "f6", steps: [
-      { image: "images/sort/story_mx90scog1.jpg" },
-      { image: "images/sort/story_mx90scog2.jpg" },
-      { image: "images/sort/story_mx90scog3.jpg" },
-      { image: "images/sort/story_mx90scog4.jpg" },
-      { image: "images/sort/story_mx90yztk1.jpg" },
-      { image: "images/sort/story_mx90yztk2.jpg" },
-      { image: "images/sort/story_mx90yztk3.jpg" }
+
     ] } },
     // 7 燦榮③（6 月）：行事曆 6/27 多了「🦕 live house 20:00」→ 問他
     m6_3: { chat: { room: "f6", steps: [
@@ -881,7 +836,7 @@ window.SITE_DATA = {
       // 覺醒線索 m6_1（燦榮）：12/7 星期日晚上突然傳來一句話；玩家回任何話 → 觸發
       { id: "helper_0802_a5at0", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "會到來⋯⋯嗎？", delay: 1500 },
       // 成燦：9/21 星期日晚上傳吃漢堡（玩家可以點選項回覆）
-      { id: "f3_0921_1", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", text: "吃漢堡中", time: "下午 10:01" },
+      { id: "f3_0921_1", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", text: "吃🍔ing", time: "下午 10:01" },
       { id: "f3_0921_2", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", image: "images/sort/story_mx91bn7n6.jpg", time: "下午 10:01", delay: 1500, flag: "f3_0921_2_sent" },
       // 燦榮：9/28 星期日晚上傳照片＋感謝贈與（玩家回任何話 → 「嘿嘿」，見 f6 的 replies）
       { id: "f6_0928_1", when: "phone_unlocked", if: { date: "09-28", phase: "night" }, room: "f6", image: "images/sort/story_mx90scog5.jpg", time: "下午 9:19" },
