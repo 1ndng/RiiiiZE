@@ -633,6 +633,52 @@
    *   沒寫 clues 的線索 = 直接算找到、播 awake_線索 */
   var clueRunning = {};
   function clueDef(key) { return (D().clues || {})[key] || null; }
+
+  /* ---- 線索寫 deletePhoto: true：強制聊天完 → 自動打開那張照片（相簿裡寫了這個 clue 的照片），
+   *   只能按垃圾桶刪掉（不能離開、不能滑到別張、其他按鈕藏起來）→ 刪掉才算覺醒
+   *   刪掉的那天起過一週（遊戲裡 7 天）→ 照片自動消失（最近刪除裡也找不到） */
+  var PHOTO_KEY = 'riiiize-photos', GONE_KEY = 'riiiize-cluegone', delLock = null;
+  function photoIdx(key) {
+    var L = (D().photos || {}).photos || [];
+    for (var i = 0; i < L.length; i++) if (L[i] && L[i].clue === key) return i;
+    return -1;
+  }
+  function photoState() { var st = load(PHOTO_KEY, null) || {}; st.deleted = st.deleted || {}; st.gone = st.gone || {}; return st; }
+  function forceDelete(key, done) {
+    var i = photoIdx(key);
+    if (i < 0 || photoState().deleted[i] || photoState().gone[i]) { delGone(key, i); done(); return; }
+    var want = '#/photos/view/all/' + i, ph = document.getElementById('phone');
+    delLock = want;
+    ph.classList.add('clue-lock');
+    if (location.hash !== want) location.hash = want;
+    var t = setInterval(function () {
+      if (!photoState().deleted[i]) return;
+      clearInterval(t);
+      delLock = null; ph.classList.remove('clue-lock');
+      delGone(key, i);
+      done();
+    }, 400);
+  }
+  // 記下刪掉的那天（一週後消失）
+  function delGone(key, i) {
+    if (i < 0 || !window.GAME) return;
+    var g = load(GONE_KEY, {}) || {};
+    if (!g[key]) { g[key] = { i: i, day: window.GAME.day }; store(GONE_KEY, g); }
+  }
+  function sweepGone() {
+    if (!window.GAME) return;
+    var g = load(GONE_KEY, {}) || {}, st = null;
+    Object.keys(g).forEach(function (k) {
+      if (window.GAME.day >= g[k].day + 7) { st = st || photoState(); if (!st.gone[g[k].i]) { st.gone[g[k].i] = 1; delete st.deleted[g[k].i]; } }
+    });
+    if (st) store(PHOTO_KEY, st);
+  }
+  // 強制刪照片的時候：離開那張照片 → 拉回來；打開相簿前先把過了一週的照片清掉
+  window.addEventListener('hashchange', function () {
+    if (delLock && location.hash !== delLock) { location.replace(delLock); return; }
+    if (location.hash.indexOf('#/photos') === 0) sweepGone();
+  });
+  sweepGone();
   function freePhone() {
     var G = window.GAME, P = window.PLAN;
     if (!G || !P || !P.phoneDay) return true;
@@ -657,12 +703,15 @@
     (function start(n) {
       if (busy()) { if (n < 600) setTimeout(function () { start(n + 1); }, 1000); else clueRunning[key] = false; return; }
       if (!freePhone()) { clueRunning[key] = false; return; }   // 等的時候換天了：這次不算
+      // deletePhoto：聊完（聊過就記住，重新整理後再看到照片直接進到刪照片）→ 強制刪照片 → 才算找到
+      var after = def.deletePhoto ? function () { if (window.SOSHO) window.SOSHO.setFlag('cluechat_' + key); setTimeout(function () { forceDelete(key, found); }, 500); } : found;
+      if (def.deletePhoto && window.SOSHO && window.SOSHO.hasFlag('cluechat_' + key)) { forceDelete(key, found); return; }
       if (def.chat && window.SOSHO_KAKAO) {
         var ch = {}; Object.keys(def.chat).forEach(function (k) { ch[k] = def.chat[k]; }); ch.id = 'clue_' + key;
-        setTimeout(function () { window.SOSHO_KAKAO.dayChat(ch, found, true); }, def.delay != null ? def.delay : 600);
+        setTimeout(function () { window.SOSHO_KAKAO.dayChat(ch, after, true); }, def.delay != null ? def.delay : 600);
       } else if (def.comment && window.SOSHO && window.SOSHO.forceComment) {
         setTimeout(function () { window.SOSHO.forceComment(def.comment, found); }, def.delay != null ? def.delay : 600);
-      } else found();
+      } else after();
     })(0);
   }
 

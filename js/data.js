@@ -181,6 +181,7 @@ window.SITE_DATA = {
    *   chat = 強制聊天（格式同 kakao.dayChats：room、steps；玩家要傳的話寫成只有一個選項的 choices = 強制傳送）
    *   comment = 強制 IG 留言 { text: 玩家的留言, reply: { user: 成員帳號, text: 成員回覆 } }
    *   onReply = 玩家在這個聊天室主動回任何話才觸發（after = 要先有的旗標）
+   *   deletePhoto: true = 聊完自動打開那張照片（相簿裡寫了這個 clue 的照片），玩家要按垃圾桶刪掉才算；刪掉一週後照片自動消失
    * 做完 → 那位成員覺醒度 +1、記錄旗標 clue_線索 → 播 scenes.awake_線索（沒寫就不播）
    * 第二、第三個線索（1～6 月）是 Claude 草稿，寫在 m6_1 下面
    * 第一個線索（10～12 月）：
@@ -335,8 +336,9 @@ window.SITE_DATA = {
       { me: "我看到了。" },
       { user: "252525252_", text: "@briiii1ze._ 你是第一個。" }
     ] } },
-    // 7 燦榮②（3/8）：X「4th place. again.」→ 問他
-    m6_2: { chat: { room: "f6", steps: [
+    // 7 燦榮②：相簿裡看到 2027 年的照片 → 強制聊天 → 強制刪掉那張照片（deletePhoto）才算覺醒；一週後照片自動消失
+    //   在 SORT 那張照片的「詳細設定」把覺醒線索選成燦榮②（m6_2）
+    m6_2: { deletePhoto: true, chat: { room: "f6", steps: [
       { image: "images/sort/story_mx90scog1.jpg" },
       { image: "images/sort/story_mx90scog2.jpg" },
       { image: "images/sort/story_mx90scog3.jpg" },
