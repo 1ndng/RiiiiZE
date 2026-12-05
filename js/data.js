@@ -181,7 +181,6 @@ window.SITE_DATA = {
    *   chat = 強制聊天（格式同 kakao.dayChats：room、steps；玩家要傳的話寫成只有一個選項的 choices = 強制傳送）
    *   comment = 強制 IG 留言 { text: 玩家的留言, reply: { user: 成員帳號, text: 成員回覆 } }
    *   onReply = 玩家在這個聊天室主動回任何話才觸發（after = 要先有的旗標）
-   *   deletePhoto: true = 聊完自動打開那張照片（相簿裡寫了這個 clue 的照片），玩家要按垃圾桶刪掉才算；刪掉一週後照片自動消失
    * 做完 → 那位成員覺醒度 +1、記錄旗標 clue_線索 → 播 scenes.awake_線索（沒寫就不播）
    * 第二、第三個線索（1～6 月）是 Claude 草稿，寫在 m6_1 下面
    * 第一個線索（10～12 月）：
@@ -336,9 +335,8 @@ window.SITE_DATA = {
       { me: "我看到了。" },
       { user: "252525252_", text: "@briiii1ze._ 你是第一個。" }
     ] } },
-    // 7 燦榮②：相簿裡看到 2027 年的照片 → 強制聊天 → 強制刪掉那張照片（deletePhoto）才算覺醒；一週後照片自動消失
-    //   在 SORT 那張照片的「詳細設定」把覺醒線索選成燦榮②（m6_2）
-    m6_2: { deletePhoto: true, chat: { room: "f6", steps: [
+    // 7 燦榮②（3/8）：X「4th place. again.」→ 問他
+    m6_2: { chat: { room: "f6", steps: [
       { image: "images/sort/story_mx90scog1.jpg" },
       { image: "images/sort/story_mx90scog2.jpg" },
       { image: "images/sort/story_mx90scog3.jpg" },
@@ -425,16 +423,15 @@ window.SITE_DATA = {
     // 黑底日期畫面上多顯示一行字的日子
     dayLabels: {},   // 黑底日期畫面上多一行字：例如 { "09-01": "開學日" }（目前不用）
     holidays: [
-      // off: true = 放假（韓國國定假日）：晚上和星期日一樣可以自由使用手機（日程照排）
-      { date: "05-05", title: "兒童節",  scene: "h0505", off: true },
+      { date: "05-05", title: "兒童節",  scene: "h0505" },
       { date: "10-31", title: "萬聖節",  scene: "h1031" },
-      { date: "02-17", title: "農曆新年",  scene: "h0217", off: true },
+      { date: "02-17", title: "農曆新年",  scene: "h0217" },
       { date: "12-31", title: "跨年夜",  scene: "d1231" },
       { date: "11-11", title: "PEPERO DAY",  scene: "h1111" },
-      { date: "10-06", title: "中秋節",     scene: "h1006", off: true },
-      { date: "01-01", title: "元旦",       scene: "h0101", off: true },
+      { date: "10-06", title: "中秋節",     scene: "h1006" },
+      { date: "01-01", title: "元旦",       scene: "h0101" },
       { date: "12-24", title: "平安夜",     scene: "h1224" },
-      { date: "12-25", title: "聖誕節",     scene: "h1225", off: true },
+      { date: "12-25", title: "聖誕節",     scene: "h1225" },
       { date: "02-14", title: "情人節",     scene: "h0214" },
       { date: "03-14", title: "白色情人節", scene: "h0314" }
     ],
@@ -876,7 +873,11 @@ window.SITE_DATA = {
       { id: "helper_0802_1", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "下一學期就要到來了。" },
       // 覺醒線索 m6_1（燦榮）：12/7 星期日晚上突然傳來一句話；玩家回任何話 → 觸發
       { id: "helper_0802_a5at0", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "會到來⋯⋯嗎？", delay: 1500 },
-      { id: "anton_1207", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "f6", text: "你有看過〈Another Life〉的歌詞嗎？", flag: "anton_1207" }
+      { id: "anton_1207", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "f6", text: "你有看過〈Another Life〉的歌詞嗎？", flag: "anton_1207" },
+      { id: "g_council_1005_fcrs0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "明天！記得要開會哦" },
+      { id: "g_council_1005_i2zj0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "目標是確定好主題和各種行政事宜～", delay: 1500 },
+      { id: "f5_0412_08vf0", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", image: "images/sort/story_mx9t08sl1.jpg" },
+      { id: "f5_0412_08vf0_19jz", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", delay: 1500, text: "去看了蜘蛛人" }
     ],
     // 來電：達成 when 的旗標後過 delay 毫秒，room 這個好友打來（任何畫面都會跳出來；手機解鎖後才會響）
     //   ringFor = 響多久沒接就算未接（預設 30 秒）
