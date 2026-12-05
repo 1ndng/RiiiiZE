@@ -401,7 +401,7 @@ window.SITE_DATA = {
       { date: "02-17", title: "農曆新年",  scene: "h0217", off: true },
       { date: "12-31", title: "跨年夜",  scene: "d1231" },
       { date: "11-11", title: "PEPERO DAY",  scene: "h1111" },
-      { date: "10-06", title: "中秋節",     scene: "h1006", off: true },
+      { date: "10-06", title: "中秋節", scene: "x_mxaefvnf", off: true },
       { date: "01-01", title: "元旦",       scene: "h0101", off: true },
       { date: "12-24", title: "平安夜",     scene: "h1224" },
       { date: "12-25", title: "聖誕節",     scene: "h1225", off: true },
