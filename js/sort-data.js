@@ -55,17 +55,6 @@ window.SORT_ITEMS = [
   "updated": 1796471120317
  },
  {
-  "id": "mxac5jv6i2gy",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxabwu71h17s_mxabyuj38.jpg"
-  ],
-  "dateISO": "2025-10-05",
-  "created": 1796470503378,
-  "updated": 1796470503379
- },
- {
   "id": "mxabywqtslv6",
   "app": "lib",
   "status": "draft",
@@ -5470,6 +5459,7 @@ window.SORT_ITEMS = [
   "id": "mx92qbdo5bp7",
   "app": "photos",
   "status": "public",
+  "text": "毫無過節氣氛的中秋節！",
   "images": [
    "images/sort/mx92malpk4uk_mx92q4sk27.jpg"
   ],
@@ -5489,7 +5479,7 @@ window.SORT_ITEMS = [
    "album": "amx894n"
   },
   "created": 1796394209820,
-  "updated": 1796412980410
+  "updated": 1796471374356
  },
  {
   "id": "mx92qbd94jyv",
