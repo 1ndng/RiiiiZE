@@ -875,6 +875,7 @@ window.SITE_DATA = {
       { id: "g_council_1005_i2zj0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "目標是確定好主題和各種行政事宜～", delay: 1500 },
       { id: "g_council_1005_i2zj0_ezmv", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f2", delay: 1500, text: "OK" },
       { id: "g_council_1005_i2zj0_ezmv_g51j", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f5", delay: 1500, text: "收~" },
+      { id: "g_council_1005_5bf01", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f6", image: "images/sort/mxabwu71h17s_mxabyuj34.jpg", delay: 1500 },
       { id: "f5_0412_08vf0", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", image: "images/sort/story_mx9t08sl1.jpg" },
       { id: "f5_0412_08vf0_19jz", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", delay: 1500, text: "去看了蜘蛛人" }
     ],
