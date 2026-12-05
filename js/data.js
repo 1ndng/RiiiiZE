@@ -341,7 +341,6 @@ window.SITE_DATA = {
       { image: "images/sort/story_mx90scog2.jpg" },
       { image: "images/sort/story_mx90scog3.jpg" },
       { image: "images/sort/story_mx90scog4.jpg" },
-      { image: "images/sort/story_mx90scog5.jpg" },
       { image: "images/sort/story_mx90yztk1.jpg" },
       { image: "images/sort/story_mx90yztk2.jpg" },
       { image: "images/sort/story_mx90yztk3.jpg" }
@@ -978,7 +977,9 @@ window.SITE_DATA = {
         status: "",
         unread: 0,
         messages: [],
-        replies: [],
+        replies: [
+          { keywords: [], if: { date: "09-28", notFlag: "kw_f6_mx9udhfk" }, typing: [1500, 600, 1500], reply: [ { text: "嘿嘿", flag: "kw_f6_mx9udhfk" } ] }
+        ],
         defaultReply: []
       }
     ],
