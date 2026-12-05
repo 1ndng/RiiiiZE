@@ -881,7 +881,7 @@ window.SITE_DATA = {
       // 覺醒線索 m6_1（燦榮）：12/7 星期日晚上突然傳來一句話；玩家回任何話 → 觸發
       { id: "helper_0802_a5at0", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "會到來⋯⋯嗎？", delay: 1500 },
       // 成燦：9/21 星期日晚上傳吃漢堡（玩家可以點選項回覆）
-      { id: "f3_0921_1", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", text: "吃漢堡", time: "下午 10:01" },
+      { id: "f3_0921_1", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", text: "吃漢堡中", time: "下午 10:01" },
       { id: "f3_0921_2", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", image: "images/sort/story_mx91bn7n6.jpg", time: "下午 10:01", delay: 1500, flag: "f3_0921_2_sent" },
       // 燦榮：9/28 星期日晚上傳照片＋感謝贈與（玩家回任何話 → 「嘿嘿」，見 f6 的 replies）
       { id: "f6_0928_1", when: "phone_unlocked", if: { date: "09-28", phase: "night" }, room: "f6", image: "images/sort/story_mx90scog5.jpg", time: "下午 9:19" },
@@ -889,6 +889,8 @@ window.SITE_DATA = {
       { id: "anton_1207", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "f6", text: "你有看過〈Another Life〉的歌詞嗎？", flag: "anton_1207" },
       { id: "g_council_1005_fcrs0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "明天！記得要開會哦" },
       { id: "g_council_1005_i2zj0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "目標是確定好主題和各種行政事宜～", delay: 1500 },
+      { id: "g_council_1005_i2zj0_ezmv", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f2", delay: 1500, text: "OK" },
+      { id: "g_council_1005_i2zj0_ezmv_g51j", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f5", delay: 1500, text: "收~" },
       { id: "f5_0412_08vf0", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", image: "images/sort/story_mx9t08sl1.jpg" },
       { id: "f5_0412_08vf0_19jz", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", delay: 1500, text: "去看了蜘蛛人" }
     ],
@@ -932,7 +934,7 @@ window.SITE_DATA = {
         unread: 0,
         messages: [],
         replies: [],
-        defaultReply: []
+        defaultReply: ["ㅎㅎ☺️"]
       },
       {
         id: "f2",
@@ -949,7 +951,7 @@ window.SITE_DATA = {
             { text: "雪人融化了會變成河。我改變不了很多事，可是可以陪在一個人旁邊。" }
           ] }
         ],
-        defaultReply: []
+        defaultReply: ["哦！"]
       },
       {
         id: "f3",
@@ -965,7 +967,7 @@ window.SITE_DATA = {
             { text: "現在都幾點了！", reply: [ "十點呀", "我很克制的只單點了一顆漢堡！", { from: "me", text: "那還真是辛苦你了！" } ] }
           ] }
         ],
-        defaultReply: []
+        defaultReply: ["해해^^"]
       },
       {
         id: "f4",
@@ -975,7 +977,7 @@ window.SITE_DATA = {
         unread: 0,
         messages: [],
         replies: [],
-        defaultReply: []
+        defaultReply: ["知道了"]
       },
       {
         id: "f5",
@@ -987,7 +989,7 @@ window.SITE_DATA = {
         replies: [
           { keywords: ["臉", "自拍", "想你", "看你", "看看"], if: { aff: { m5: "love2" }, date: "04-12", notFlag: "kw_f5_mx9tpt28" }, typing: [1500, 600, 1500], reply: [ { image: "images/sort/story_mx9tpszz1.jpg", flag: "kw_f5_mx9tpt28" } ] }
         ],
-        defaultReply: []
+        defaultReply: ["嗯嗯"]
       },
       {
         id: "f6",
@@ -999,7 +1001,7 @@ window.SITE_DATA = {
         replies: [
           { keywords: [], if: { date: "09-28", notFlag: "kw_f6_mx9udhfk" }, typing: [1500, 600, 1500], reply: [ { text: "嘿嘿", flag: "kw_f6_mx9udhfk" } ] }
         ],
-        defaultReply: []
+        defaultReply: ["什麼呀"]
       }
     ],
     // 群組：activity 寫日程 id = 自動放進那個日程會出現的成員（cast 的 activities）；name = 群組名稱（不寫 = 日程名稱）
