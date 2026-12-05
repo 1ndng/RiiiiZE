@@ -58,7 +58,9 @@
   // 只有星期日是假日（星期六可以排日程）
   function isWeekend(day) { return dateOf(day).getDay() === 0; }
   // 這天能不能用手機：星期日、最後一天、看完結局之後
-  function phoneDay(day) { return dateOf(day).getDay() === 0 || day >= G().totalDays() || !!G().ended || trialLast(day); }
+  // 放假的節日（data.js 的 plan.holidays 寫 off: true）：晚上和星期日一樣可以自由使用手機（日程照排）
+  function offDay(day) { return holidaysOn(day).some(function (h) { return h.off; }); }
+  function phoneDay(day) { return dateOf(day).getDay() === 0 || offDay(day) || day >= G().totalDays() || !!G().ended || trialLast(day); }
   // 試玩版的最後一天（game.trialEnd 的前一天）：晚上也能自由用手機，按「睡覺」→ 前方施工中
   function trialOn() { var e = (D().game || {}).trialEnd, off = false; try { off = localStorage.getItem('riiiizeNoTrial') === '1'; } catch (er) {} return !!e && !off; }
   function trialLast(day) { return trialOn() && day === G().dayOf((D().game || {}).trialEnd) - 1; }
@@ -879,7 +881,7 @@
     var fpKey = 'freephone_' + G().day;   // 一天只提醒一次（重新整理不會再跳）
     // 先出現鎖定畫面，提醒蓋在鎖定畫面上（背景就是輸入密碼前的那一頁），看完再自己解鎖
     lockNow();
-    if ((dateOf(G().day).getDay() === 0 || trialLast(G().day)) && scene('free_phone') && window.STORY && !(S() && S().hasFlag(fpKey))) {
+    if ((dateOf(G().day).getDay() === 0 || offDay(G().day) || trialLast(G().day)) && scene('free_phone') && window.STORY && !(S() && S().hasFlag(fpKey))) {
       if (S()) S().setFlag(fpKey);
       // 第一次：free_phone（說明怎麼睡覺）；之後：free_phone_ask（選「玩手機」= 回到手機；「睡覺」= 直接進入下一天）
       var ask = S() && S().hasFlag('scene_free_phone') && scene('free_phone_ask');
