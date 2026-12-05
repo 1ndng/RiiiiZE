@@ -232,6 +232,17 @@ const TESTS = [
     if (log.join() !== 'chat,scene:__s1,scene:__h') throw new Error('播放順序：' + log.join());
     return p;
   }],
+  ['輸入中：關鍵字回覆、即時訊息傳來之前都會先顯示「輸入中」', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }), { keepFreePhone: true });
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn, .fp-ask').forEach(e => e.remove()); location.hash = '#/kakao/chat/f2'; });
+    await sleep(800);
+    const watch = async (want, ms) => { let typed = false; const end = Date.now() + ms; while (Date.now() < end) { if (await p.$('#kakao-scroll .kk-typing, .kk-typing')) typed = true; const t = await p.evaluate(() => [...document.querySelectorAll('.kk-msg.them')].map(e => e.textContent).join('|')); if (t.indexOf(want) >= 0) return typed; await sleep(100); } throw new Error('沒有收到：' + want); };
+    await p.fill('#kk-form [name=m]', '晚安'); await p.evaluate(() => document.querySelector('#kk-form').requestSubmit());
+    if (!(await watch('晚安 祝夢到我', 8000))) throw new Error('關鍵字回覆之前沒有「輸入中」');
+    await p.evaluate(() => { SITE_DATA.kakao.live.push({ id: 't_live', when: 't_live_go', room: 'f2', text: '測試即時訊息' }); SOSHO.setFlag('t_live_go'); });
+    if (!(await watch('測試即時訊息', 8000))) throw new Error('即時訊息之前沒有「輸入中」');
+    return p;
+  }],
   ['每週卡片：星期日晚上按睡覺 → 列出這週每天去了哪裡＋這週加了多少好感，之後到星期一', async (b, base) => {
     const wk = [
       { day: 8, act: 'club', met: ['m1', 'm4'], fx: { aff: { m1: 2, m4: 2 }, pair: { 'm1-m4': 15 } }, rnd: [] },

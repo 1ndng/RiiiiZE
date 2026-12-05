@@ -382,6 +382,8 @@
 
   // 關鍵字自動回覆：訊息包含任一個 keyword → 依序送出 reply
   var typing = {};   // 正在顯示「輸入中」的聊天室
+  // 「輸入中」要顯示多久：看字數（和每晚聊天一樣）
+  function typingMs(line) { var t = line && typeof line === 'object' ? line.text : line; return 900 + Math.min(1600, String(t || '').length * 40); }
   function setTyping(id, on) {
     typing[id] = on;
     if (openChatId === id) paintChat();
@@ -430,8 +432,18 @@
       setTimeout(function () { setTyping(f.id, false); }, t);
       wait = t;
     }
-    lines.forEach(function (line, i) {
+    // 每一則傳來之前都先顯示「輸入中」（時間看字數）；rule.typing 寫了 = 第一則照它的時間；玩家自己的（from: "me"）不用
+    var k = 0;
+    (function nextLine(delay, typed) {
+      if (k >= lines.length) return;
+      var line = lines[k++];
+      var who = line && line.from === 'me' ? 'me' : f.group ? ((line && line.from) || (f.members[0] || {}).id) : 'them';
       setTimeout(function () {
+        if (who === 'me' || typed) { deliver(); return; }
+        setTyping(f.id, f.group ? who : true);
+        setTimeout(function () { setTyping(f.id, false); deliver(); }, typingMs(line));
+      }, delay);
+      function deliver() {
         // 回覆可以寫字串，或 { from: "好友id", text: "..." }（群組用來指定誰回）
         var from = line && line.from === 'me' ? 'me' : f.group ? ((line && line.from) || (f.members[0] || {}).id) : 'them';   // from: "me" = 玩家自己再說一句
         var msg = { from: from, time: (line && typeof line === 'object' && line.time) || nowTime() };
@@ -443,8 +455,9 @@
           var st = state(); st.unread[f.id] = unreadOf(f) + 1; S().save(KEY, st);
           if (location.hash.indexOf('#/kakao') === 0) route(current);
         }
-      }, wait + i * 900);
-    });
+        nextLine(500, false);
+      }
+    })(wait, !!(rule && rule.typing));
   }
 
   /* ---- 每日聊天（data.js 的 kakao.dayChats）：那天的主線劇情結束後，自動打開聊天室跑一段聊天 ----
@@ -606,6 +619,7 @@
      { id, when: "旗標", delay: 毫秒, room: "聊天室 id", from: "誰傳", text: "…", unlessReplied: true }
      unlessReplied = 玩家在那個聊天室回過話就不傳
      after: "即時訊息 id", noReplyDays: 2 = 追問：那則傳來之後，玩家過了 2 天（遊戲裡）都沒在這個聊天室回話才傳；回了就不傳 */
+  var liveTyping = {};   // 即時訊息：正在顯示「輸入中」的（id → 開始的時間）
   function liveTick() {
     var evs = K().live || [];
     if (!evs.length || !S()) return;
@@ -622,6 +636,15 @@
       }
       if (!st.since[key]) { st.since[key] = now; changed = true; }
       if (now - st.since[key] < (ev.delay || 0)) return;
+      // 正在看那個聊天室：先顯示「輸入中」一下子才傳來（不會傳的就不顯示）
+      var willSend = !(ev.unlessReplied && (st.msgs[ev.room] || []).some(function (m) { return m.from === 'me'; })) && !(ev.unless && S().hasFlag(ev.unless)) && !(ev.unlessSent && (st.sent || {})[ev.unlessSent]);
+      var looking = openChatId === ev.room && location.hash.indexOf('#/kakao/chat/') === 0;
+      if (willSend && (looking || liveTyping[ev.id])) {
+        var fr = friend(ev.room);
+        if (!liveTyping[ev.id]) { liveTyping[ev.id] = now; setTyping(ev.room, fr && fr.group ? (ev.from || true) : true); return; }
+        if (looking && now - liveTyping[ev.id] < typingMs(ev)) return;
+        delete liveTyping[ev.id]; setTyping(ev.room, false);
+      }
       st.fired[ev.id] = 1; changed = true;
       var replied = (st.msgs[ev.room] || []).some(function (m) { return m.from === 'me'; });
       if (ev.unlessReplied && replied) return;
