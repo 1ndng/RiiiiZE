@@ -2037,8 +2037,11 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m6"
+  ],
   "created": 1796396114842,
-  "updated": 1796396114842
+  "updated": 1796449480731
  },
  {
   "id": "mx93v5926325",
@@ -2179,8 +2182,11 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m6"
+  ],
   "created": 1796395550826,
-  "updated": 1796395550826
+  "updated": 1796449480731
  },
  {
   "id": "mx93j22chgms",
@@ -2384,8 +2390,11 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m6"
+  ],
   "created": 1796395550206,
-  "updated": 1796395550206
+  "updated": 1796449480731
  },
  {
   "id": "mx93j1lbvx1i",
@@ -2412,8 +2421,11 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m6"
+  ],
   "created": 1796395550113,
-  "updated": 1796395550113
+  "updated": 1796449480731
  },
  {
   "id": "mx93j1ip37ig",
@@ -2426,8 +2438,11 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m6"
+  ],
   "created": 1796395550065,
-  "updated": 1796395550065
+  "updated": 1796449480731
  },
  {
   "id": "mx93j1hdhf8x",
@@ -2491,8 +2506,11 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m6"
+  ],
   "created": 1796395549877,
-  "updated": 1796395549877
+  "updated": 1796449480731
  },
  {
   "id": "mx93j1c7de3j",
@@ -2505,8 +2523,11 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m6"
+  ],
   "created": 1796395549831,
-  "updated": 1796395549831
+  "updated": 1796449480732
  },
  {
   "id": "mx93j1ax8prb",
@@ -2519,8 +2540,11 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m6"
+  ],
   "created": 1796395549785,
-  "updated": 1796395549785
+  "updated": 1796449480732
  },
  {
   "id": "mx93j19n4nyj",
