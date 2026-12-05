@@ -631,7 +631,7 @@
       var viewing = openChatId === ev.room && location.hash.indexOf('#/kakao/chat/') === 0;
       if (!viewing) st.unread[ev.room] = (st.unread[ev.room] != null ? st.unread[ev.room] : ((friend(ev.room) || {}).unread || 0)) + 1;
       S().save(KEY, st);
-      if (viewing) paintChat();
+      if (viewing) { paintChat(); paintChoices(); }   // 這則傳來時記的旗標可能讓回覆選項出現
       else {
         if (location.hash.indexOf('#/kakao') === 0 && !openChatId) route(current);
         banner(friend(ev.room), ev);
