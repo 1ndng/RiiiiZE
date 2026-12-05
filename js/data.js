@@ -907,7 +907,7 @@ window.SITE_DATA = {
         messages: [],
         replies: [
           // 日常關鍵字（不限條件，排在特殊規則後面）
-          { keywords: ["生日快樂"], reply: ["謝謝🥺~"] },
+          { keywords: ["生日快樂"], if: { date: "11-25" }, reply: ["謝謝🥺~"] },
           { keywords: ["晚安"], reply: ["晚安🌙"] },
           { keywords: ["吃飯", "吃了嗎"], reply: ["吃了零食ㅎㅎ~"] },
           { keywords: ["謝謝", "感謝"], reply: ["不客氣啦ㅎㅎ"] },
@@ -933,7 +933,7 @@ window.SITE_DATA = {
             { text: "雪人融化了會變成河。我改變不了很多事，可是可以陪在一個人旁邊。" }
           ] },
           // 日常關鍵字（不限條件，排在特殊規則後面）
-          { keywords: ["生日快樂"], reply: ["Thank you!"] },
+          { keywords: ["生日快樂"], if: { date: "03-19" }, reply: ["Thank you!"] },
           { keywords: ["晚安"], reply: ["晚安 祝夢到我。"] },
           { keywords: ["吃飯", "吃了嗎"], reply: ["進食餃子中.."] },
           { keywords: ["謝謝", "感謝"], reply: ["不用謝"] },
@@ -953,7 +953,7 @@ window.SITE_DATA = {
         messages: [],
         replies: [
           // 日常關鍵字（不限條件，排在特殊規則後面）
-          { keywords: ["生日快樂"], reply: ["謝謝！"] },
+          { keywords: ["生日快樂"], if: { date: "09-13" }, reply: ["謝謝！"] },
           { keywords: ["晚安"], reply: ["晚安！明天見"] },
           { keywords: ["吃飯", "吃了嗎"], reply: ["還在想要吃什麼嘿嘿"] },
           { keywords: ["謝謝", "感謝"], reply: ["嘿嘿 不客氣^^"] },
@@ -979,7 +979,7 @@ window.SITE_DATA = {
         messages: [],
         replies: [
           // 日常關鍵字（不限條件，排在特殊規則後面）
-          { keywords: ["生日快樂"], reply: ["謝謝~"] },
+          { keywords: ["生日快樂"], if: { date: "03-02" }, reply: ["謝謝~"] },
           { keywords: ["晚安"], reply: ["晚安"] },
           { keywords: ["吃飯", "吃了嗎"], reply: ["吃了 你吃了嗎"] },
           { keywords: ["謝謝", "感謝"], reply: ["嗯"] },
@@ -1000,8 +1000,8 @@ window.SITE_DATA = {
         replies: [
           { keywords: ["臉", "自拍", "想你", "看你", "看看"], if: { aff: { m5: "love2" }, date: "04-12", notFlag: "kw_f5_mx9tpt28" }, typing: [1500, 600, 1500], reply: [ { image: "images/sort/story_mx9tpszz1.jpg", flag: "kw_f5_mx9tpt28" } ] },
           // 日常關鍵字（不限條件，排在特殊規則後面）
-          { keywords: ["生日快樂"], reply: ["因為你所以很快樂~"] },
-          { keywords: ["晚安"], reply: ["good night"] },
+          { keywords: ["生日快樂"], if: { date: "11-21" }, reply: ["因為你所以很快樂~"] },
+          { keywords: ["晚安"], reply: ["good nigth"] },
           { keywords: ["吃飯", "吃了嗎"], reply: ["剛剛吃了泡麵"] },
           { keywords: ["謝謝", "感謝"], reply: ["那你要怎麼報答我"] },
           { keywords: ["加油"], reply: ["你也是~"] },
@@ -1021,7 +1021,7 @@ window.SITE_DATA = {
         replies: [
           { keywords: [], if: { date: "09-28", notFlag: "kw_f6_mx9udhfk" }, typing: [1500, 600, 1500], reply: [ { text: "嘿嘿", flag: "kw_f6_mx9udhfk" } ] },
           // 日常關鍵字（不限條件，排在特殊規則後面）
-          { keywords: ["生日快樂"], reply: ["tks~"] },
+          { keywords: ["生日快樂"], if: { date: "03-21" }, reply: ["tks~"] },
           { keywords: ["晚安"], reply: ["gn~~"] },
           { keywords: ["吃飯", "吃了嗎"], reply: ["喝了三杯珍奶算嗎......"] },
           { keywords: ["謝謝", "感謝"], reply: ["謝什麼啦～"] },
