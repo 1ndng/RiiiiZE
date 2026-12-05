@@ -2150,8 +2150,16 @@ window.SORT_ITEMS = [
   "timeHM": "20:42",
   "date": "2026年4月27日",
   "time": "下午 8:42",
+  "people": [
+   "m1",
+   "m5",
+   "m6"
+  ],
+  "raw": {
+   "album": "amx9dyr"
+  },
   "created": 1796396114639,
-  "updated": 1796430835375
+  "updated": 1796459314730
  },
  {
   "id": "mx93v52r5p9n",
@@ -2520,8 +2528,14 @@ window.SORT_ITEMS = [
   "timeHM": "17:20",
   "date": "2026年3月14日",
   "time": "下午 5:20",
+  "people": [
+   "m5"
+  ],
+  "raw": {
+   "album": "amx87s8"
+  },
   "created": 1796395550159,
-  "updated": 1796431031892
+  "updated": 1796459324178
  },
  {
   "id": "mx93j1k19c7w",
@@ -2568,8 +2582,14 @@ window.SORT_ITEMS = [
   "timeHM": "17:20",
   "date": "2026年3月14日",
   "time": "下午 5:20",
+  "people": [
+   "m5"
+  ],
+  "raw": {
+   "album": "amx87s8"
+  },
   "created": 1796395550017,
-  "updated": 1796431031892
+  "updated": 1796459324178
  },
  {
   "id": "mx93j1g28ia6",
@@ -4250,34 +4270,6 @@ window.SORT_ITEMS = [
   "updated": 1796449480735
  },
  {
-  "id": "mx92w6712rz3",
-  "app": "photos",
-  "status": "public",
-  "images": [
-   "images/sort/mx92qp1vv3cn_mx92vzxu65.jpg"
-  ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
-  "created": 1796394483037,
-  "updated": 1796394483037
- },
- {
-  "id": "mx92w66esirq",
-  "app": "photos",
-  "status": "public",
-  "images": [
-   "images/sort/mx92qp1vv3cn_mx92vzxu64.jpg"
-  ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
-  "created": 1796394483014,
-  "updated": 1796394483014
- },
- {
   "id": "mx92w65rv86p",
   "app": "photos",
   "status": "public",
@@ -4419,11 +4411,14 @@ window.SORT_ITEMS = [
   "timeHM": "19:38",
   "date": "2026年4月27日",
   "time": "下午 7:38",
+  "people": [
+   "m1"
+  ],
   "raw": {
    "album": "amx895m"
   },
   "created": 1796394210186,
-  "updated": 1796431114397
+  "updated": 1796459303339
  },
  {
   "id": "mx92qbn70rsf",
@@ -5045,20 +5040,6 @@ window.SORT_ITEMS = [
   },
   "created": 1796394209682,
   "updated": 1796459195228
- },
- {
-  "id": "mx92qb9gspv2",
-  "app": "photos",
-  "status": "public",
-  "images": [
-   "images/sort/mx92malpk4uk_mx92q4sk38.jpg"
-  ],
-  "dateISO": "2026-07-10",
-  "timeHM": "15:06",
-  "date": "2026年7月10日",
-  "time": "下午 3:06",
-  "created": 1796394209668,
-  "updated": 1796400371200
  },
  {
   "id": "mx92qb93nq92",
