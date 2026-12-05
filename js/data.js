@@ -185,7 +185,6 @@ window.SITE_DATA = {
    *   chat = 強制聊天（格式同 kakao.dayChats：room、steps；玩家要傳的話寫成只有一個選項的 choices = 強制傳送）
    *   comment = 強制 IG 留言 { text: 玩家的留言, reply: { user: 成員帳號, text: 成員回覆 } }
    *   onReply = 玩家在這個聊天室主動回任何話才觸發（after = 要先有的旗標）
-   *   deletePhoto: true = 聊完自動打開那張照片（相簿裡寫了這個 clue 的照片），玩家要按垃圾桶刪掉才算；刪掉一週後照片自動消失
    * 做完 → 那位成員覺醒度 +1、記錄旗標 clue_線索 → 播 scenes.awake_線索（沒寫就不播）
    * 第二、第三個線索（1～6 月）是 Claude 草稿，寫在 m6_1 下面
    * 第一個線索（10～12 月）：
@@ -340,14 +339,12 @@ window.SITE_DATA = {
       { me: "我看到了。" },
       { user: "252525252_", text: "@briiii1ze._ 你是第一個。" }
     ] } },
-    // 7 燦榮②：相簿裡看到 2027 年的照片 → 強制聊天 → 強制刪掉那張照片（deletePhoto）才算覺醒；一週後照片自動消失
-    //   在 SORT 那張照片的「詳細設定」把覺醒線索選成燦榮②（m6_2）
-    m6_2: { deletePhoto: true, chat: { room: "f6", steps: [
+    // 7 燦榮②（3/8）：X「4th place. again.」→ 問他
+    m6_2: { chat: { room: "f6", steps: [
       { image: "images/sort/story_mx90scog1.jpg" },
       { image: "images/sort/story_mx90scog2.jpg" },
       { image: "images/sort/story_mx90scog3.jpg" },
       { image: "images/sort/story_mx90scog4.jpg" },
-      { image: "images/sort/story_mx90scog5.jpg" },
       { image: "images/sort/story_mx90yztk1.jpg" },
       { image: "images/sort/story_mx90yztk2.jpg" },
       { image: "images/sort/story_mx90yztk3.jpg" }
@@ -797,7 +794,8 @@ window.SITE_DATA = {
       { id: "amx9dd4", name: "不需言說的關係" },
       { id: "amx9ddw", name: "大狗勾們" },
       { id: "amx9dyr", name: "鬧麻麻吉吉" },
-      { id: "amx9nxw", name: "有你在很獺石" }
+      { id: "amx9nxw", name: "有你在很獺石" },
+      { id: "amx9tdv", name: "してい" }
     ]                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
     // 介面文字可以在 text: { … } 裡改（預設值寫在 js/engine/photos.js 的 T_DEFAULT）
   },
@@ -879,7 +877,11 @@ window.SITE_DATA = {
       { id: "helper_0802_1", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "下一學期就要到來了。" },
       // 覺醒線索 m6_1（燦榮）：12/7 星期日晚上突然傳來一句話；玩家回任何話 → 觸發
       { id: "helper_0802_a5at0", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "會到來⋯⋯嗎？", delay: 1500 },
-      { id: "anton_1207", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "f6", text: "你有看過〈Another Life〉的歌詞嗎？", flag: "anton_1207" }
+      { id: "anton_1207", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "f6", text: "你有看過〈Another Life〉的歌詞嗎？", flag: "anton_1207" },
+      { id: "g_council_1005_fcrs0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "明天！記得要開會哦" },
+      { id: "g_council_1005_i2zj0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "目標是確定好主題和各種行政事宜～", delay: 1500 },
+      { id: "f5_0412_08vf0", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", image: "images/sort/story_mx9t08sl1.jpg" },
+      { id: "f5_0412_08vf0_19jz", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", delay: 1500, text: "去看了蜘蛛人" }
     ],
     // 來電：達成 when 的旗標後過 delay 毫秒，room 這個好友打來（任何畫面都會跳出來；手機解鎖後才會響）
     //   ringFor = 響多久沒接就算未接（預設 30 秒）
@@ -967,7 +969,9 @@ window.SITE_DATA = {
         status: "",
         unread: 0,
         messages: [],
-        replies: [],
+        replies: [
+          { keywords: ["臉", "自拍", "想你", "看你", "看看"], if: { aff: { m5: "love2" }, date: "04-12", notFlag: "kw_f5_mx9tpt28" }, typing: [1500, 600, 1500], reply: [ { image: "images/sort/story_mx9tpszz1.jpg", flag: "kw_f5_mx9tpt28" } ] }
+        ],
         defaultReply: []
       },
       {
@@ -977,7 +981,9 @@ window.SITE_DATA = {
         status: "",
         unread: 0,
         messages: [],
-        replies: [],
+        replies: [
+          { keywords: [], if: { date: "09-28", notFlag: "kw_f6_mx9udhfk" }, typing: [1500, 600, 1500], reply: [ { text: "嘿嘿", flag: "kw_f6_mx9udhfk" } ] }
+        ],
         defaultReply: []
       }
     ],

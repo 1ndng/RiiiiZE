@@ -749,6 +749,26 @@ const TESTS = [
     if ((await p.$eval('#ig-cmt-inline', e => e.textContent)).indexOf('貼文頁留言測試') < 0) throw new Error('留言要出現在下面');
     return p;
   }],
+  ['放假的節日（10/6 中秋節，星期一）：日程照排照算；晚上跟星期日一樣可以自由使用手機（提醒＋「要做什麼？」卡片）', async (b, base) => {
+    const days = { '10-06': 'council' };
+    const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.reduce((o, m) => (o[m] = 1, o), {}), days }, 'riiiize-game': { day: 36, phase: 'morning' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, scene_free_phone: 1, plan_tutorial: 1 } }), { keepFreePhone: true });
+    await p.evaluate(() => { SITE_DATA.storySpeed = 1; SITE_DATA.plan.random.chance = 0; });
+    if (await p.evaluate(() => GAME.date(36).getDay()) !== 1) throw new Error('10/6 應該是星期一');
+    for (let i = 0; i < 300 && !(await p.$('.fp-ask')); i++) {
+      await p.evaluate(() => {
+        const c = document.querySelector('[data-vn-choice]'); if (c) { c.click(); return; }
+        const chip = document.querySelector('#kk-choices .kk-chip'); if (chip) { chip.click(); const x = document.querySelector('.kk-send'); if (x) x.click(); return; }
+        if (document.getElementById('phone').classList.contains('only-kakao')) { const k = document.querySelector('a.app-icon[href="#/kakao"]'); if (k) k.click(); return; }
+        const v = document.querySelector('.vn #vn-box'); if (v) v.click();
+      });
+      await sleep(150);
+      if (await p.evaluate(() => GAME.day) !== 36) break;
+    }
+    const r = await p.evaluate(() => ({ day: GAME.day, card: !!document.querySelector('.fp-ask'), visits: GAME.stat('visits', 'council') }));
+    if (r.day !== 36 || !r.card) throw new Error('中秋節晚上要能自由使用手機（停在當天、出現「要做什麼？」）：' + JSON.stringify(r));
+    if (r.visits < 1) throw new Error('放假日的日程要照算：' + JSON.stringify(r));
+    return p;
+  }],
   ['14 日送禮：請別人送（兩次選擇）', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'morning' } }));
     await p.waitForSelector('.sch-col button', { timeout: 8000 });

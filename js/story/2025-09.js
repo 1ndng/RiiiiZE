@@ -603,6 +603,10 @@ RIIIZE_ADD({
         { text: "現在都幾點了！", reply: [ "十點呀", "我很克制的只單點了一顆漢堡！", { from: "me", text: "那還真是辛苦你了！" } ] }
       ] }
     ] },
+    { date: "09-28", room: "f6", steps: [
+      { image: "images/sort/story_mx90scog5.jpg", time: "下午 9:19" },
+      { text: "感謝贈與ㅠ_ㅜ" }
+    ] },
   ],
 
   // X 貼文（data.js 的 x.tweets）
