@@ -594,19 +594,6 @@ RIIIZE_ADD({
         { text: "知道了，謝謝！", reply: ["不客氣～", "以後有什麼事都會在這裡跟你說😳", "祝你在拉完子學院的生活愉快！"] }
       ] }
     ] },
-    { date: "09-21", room: "f3", steps: [
-      { choices: [ { text: "你在幹嘛", time: "下午 9:59" } ] },
-      { text: "吃漢堡", time: "下午 10:01" },
-      { image: "images/sort/story_mx91bn7n6.jpg", time: "下午 10:01" },
-      { choices: [
-        { text: "我也想吃……", reply: [ "嘿嘿 下次幫你訂", { from: "me", text: "😳❤️‍🔥" }, { from: "me", text: "漢堡我來惹" } ] },
-        { text: "現在都幾點了！", reply: [ "十點呀", "我很克制的只單點了一顆漢堡！", { from: "me", text: "那還真是辛苦你了！" } ] }
-      ] }
-    ] },
-    { date: "09-28", room: "f6", steps: [
-      { image: "images/sort/story_mx90scog5.jpg", time: "下午 9:19" },
-      { text: "感謝贈與ㅠ_ㅜ" }
-    ] },
   ],
 
   // X 貼文（data.js 的 x.tweets）

@@ -622,7 +622,7 @@
       if (ev.unlessSent && st.sent[ev.unlessSent]) return;   // 某則即時訊息已經傳過就不傳
       st.sent[ev.id] = 1;
       if (ev.flag) S().setFlag(ev.flag);   // 傳來時記錄旗標（例如讓下一組選項出現）
-      var msg = { from: ev.from || 'them', time: nowTime() };
+      var msg = { from: ev.from || 'them', time: ev.time || nowTime() };
       ['text', 'link', 'linkTitle', 'linkSite', 'image', 'clue', 'recalled'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });   // recalled: true = 收回的訊息
       msg.day = gameDay();
       (st.msgs[ev.room] = st.msgs[ev.room] || []).push(msg);

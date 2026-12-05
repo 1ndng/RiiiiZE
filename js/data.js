@@ -877,6 +877,12 @@ window.SITE_DATA = {
       { id: "helper_0802_1", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "下一學期就要到來了。" },
       // 覺醒線索 m6_1（燦榮）：12/7 星期日晚上突然傳來一句話；玩家回任何話 → 觸發
       { id: "helper_0802_a5at0", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "會到來⋯⋯嗎？", delay: 1500 },
+      // 成燦：9/21 星期日晚上傳吃漢堡（玩家可以點選項回覆）
+      { id: "f3_0921_1", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", text: "吃漢堡", time: "下午 10:01" },
+      { id: "f3_0921_2", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", image: "images/sort/story_mx91bn7n6.jpg", time: "下午 10:01", delay: 1500, flag: "f3_0921_2_sent" },
+      // 燦榮：9/28 星期日晚上傳照片＋感謝贈與（玩家回任何話 → 「嘿嘿」，見 f6 的 replies）
+      { id: "f6_0928_1", when: "phone_unlocked", if: { date: "09-28", phase: "night" }, room: "f6", image: "images/sort/story_mx90scog5.jpg", time: "下午 9:19" },
+      { id: "f6_0928_2", when: "phone_unlocked", if: { date: "09-28", phase: "night" }, room: "f6", text: "感謝贈與ㅠ_ㅜ", time: "下午 9:19", delay: 1500 },
       { id: "anton_1207", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "f6", text: "你有看過〈Another Life〉的歌詞嗎？", flag: "anton_1207" },
       { id: "g_council_1005_fcrs0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "明天！記得要開會哦" },
       { id: "g_council_1005_i2zj0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "目標是確定好主題和各種行政事宜～", delay: 1500 },
@@ -950,6 +956,12 @@ window.SITE_DATA = {
         unread: 0,
         messages: [],
         replies: [],
+        choices: [
+          { id: "live_f3_0921_2", if: { flag: "f3_0921_2_sent" }, options: [
+            { text: "我也想吃……", reply: [ "嘿嘿 下次幫你訂", { from: "me", text: "😳❤️‍🔥" }, { from: "me", text: "漢堡我來惹" } ] },
+            { text: "現在都幾點了！", reply: [ "十點呀", "我很克制的只單點了一顆漢堡！", { from: "me", text: "那還真是辛苦你了！" } ] }
+          ] }
+        ],
         defaultReply: []
       },
       {
