@@ -1,6 +1,102 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxabywqsultu",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj37.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "09:34",
+  "created": 1796470193476,
+  "updated": 1796470193476
+ },
+ {
+  "id": "mxabywqsyecc",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj38.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "09:31",
+  "created": 1796470193476,
+  "updated": 1796470193476
+ },
+ {
+  "id": "mxabywqst3cl",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj39.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "03:13",
+  "created": 1796470193476,
+  "updated": 1796470193476
+ },
+ {
+  "id": "mxabywqszu2u",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj310.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "03:13",
+  "created": 1796470193476,
+  "updated": 1796470193476
+ },
+ {
+  "id": "mxabywqsbw4p",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj311.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "03:13",
+  "created": 1796470193476,
+  "updated": 1796470193476
+ },
+ {
+  "id": "mxabywqs85pj",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj313.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "03:12",
+  "created": 1796470193476,
+  "updated": 1796470193476
+ },
+ {
+  "id": "mxabywqsw1hd",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj312.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "03:12",
+  "created": 1796470193476,
+  "updated": 1796470193476
+ },
+ {
+  "id": "mxabywqsombh",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj314.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "03:12",
+  "created": 1796470193476,
+  "updated": 1796470193476
+ },
+ {
   "id": "mxabywqss65k",
   "app": "lib",
   "status": "draft",
