@@ -304,7 +304,16 @@ window.SITE_DATA = {
     // 7 燦榮②：相簿裡看到 2027 年的照片 → 強制聊天 → 強制刪掉那張照片（deletePhoto）才算覺醒；一週後照片自動消失
     //   在 SORT 那張照片的「詳細設定」把覺醒線索選成燦榮②（m6_2）
     m6_2: { deletePhoto: true, chat: { room: "f6", steps: [
-
+      { choices: [ { text: "未成年怎麼可以喝酒！" } ] },
+      { text: "？" },
+      { text: "沒喝酒呀" },
+      { choices: [ { text: "證據。" } ] },
+      { text: "這是……" },
+      { text: "我不想……" },
+      { choices: [ { text: "？不想什麼" } ] },
+      { text: "nothing" },
+      { text: "當作沒看到吧{name}" },
+      { choices: [ { text: "？" } ] }
     ] } },
     // 7 燦榮③（6 月）：行事曆 6/27 多了「🦕 live house 20:00」→ 問他
     m6_3: { chat: { room: "f6", steps: [
