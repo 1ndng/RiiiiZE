@@ -876,6 +876,10 @@ window.SITE_DATA = {
       { id: "g_council_1005_i2zj0_ezmv", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f2", delay: 1500, text: "OK" },
       { id: "g_council_1005_i2zj0_ezmv_g51j", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f5", delay: 1500, text: "收~" },
       { id: "g_council_1005_5bf01", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f6", image: "images/sort/mxabwu71h17s_mxabyuj34.jpg", delay: 1500 },
+      { id: "g_council_1005_kojn0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f4", image: "images/sort/mxabwu71h17s_mxabyuj38.jpg", delay: 1500 },
+      { id: "g_council_1005_kxcy0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f4", text: "聽不懂", delay: 1500 },
+      { id: "g_council_1005_ljxf0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f3", text: "ㅠㅠ", delay: 1500 },
+      { id: "g_council_1005_m62b0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "@{name} 記得喔！", delay: 1500 },
       { id: "f5_0412_08vf0", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", image: "images/sort/story_mx9t08sl1.jpg" },
       { id: "f5_0412_08vf0_19jz", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", delay: 1500, text: "去看了蜘蛛人" }
     ],
