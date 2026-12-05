@@ -834,7 +834,7 @@ window.SORT_ITEMS = [
    "album": "amx87sx"
   },
   "created": 1796411817191,
-  "updated": 1796412121881
+  "updated": 1796458777897
  },
  {
   "id": "mx9d7p99eqb9",
@@ -2178,8 +2178,15 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m5"
+  ],
+  "raw": {
+   "album": "amx96o9"
+  },
   "created": 1796395550994,
-  "updated": 1796395550994
+  "updated": 1796458805018
  },
  {
   "id": "mx93j26v4k4z",
@@ -2392,8 +2399,15 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m5"
+  ],
+  "raw": {
+   "album": "amx96o9"
+  },
   "created": 1796395550406,
-  "updated": 1796395550406
+  "updated": 1796458820434
  },
  {
   "id": "mx93j1qsanvf",
@@ -2423,8 +2437,16 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m2",
+   "m4"
+  ],
+  "raw": {
+   "album": "amxa57k"
+  },
   "created": 1796395550306,
-  "updated": 1796395550306
+  "updated": 1796458852378
  },
  {
   "id": "mx93j1nyr7sb",
@@ -2772,8 +2794,15 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m6"
+  ],
+  "raw": {
+   "album": "amx89c9"
+  },
   "created": 1796395549394,
-  "updated": 1796395549394
+  "updated": 1796458863706
  },
  {
   "id": "mx93j0yy6ohl",
@@ -2803,8 +2832,15 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m6"
+  ],
+  "raw": {
+   "album": "amx89c9"
+  },
   "created": 1796395549314,
-  "updated": 1796395549314
+  "updated": 1796458871586
  },
  {
   "id": "mx93j0wrrij5",
@@ -3524,8 +3560,15 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m5"
+  ],
+  "raw": {
+   "album": "amx96o9"
+  },
   "created": 1796394483917,
-  "updated": 1796394483917
+  "updated": 1796458883802
  },
  {
   "id": "mx92w6ukzif7",
@@ -3538,8 +3581,15 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m5"
+  ],
+  "raw": {
+   "album": "amx96o9"
+  },
   "created": 1796394483884,
-  "updated": 1796394483884
+  "updated": 1796458883802
  },
  {
   "id": "mx92w6tmsifw",
