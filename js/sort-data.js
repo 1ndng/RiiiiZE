@@ -1612,8 +1612,13 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m4",
+   "m5",
+   "m6"
+  ],
   "created": 1796396116655,
-  "updated": 1796396116655
+  "updated": 1796449538242
  },
  {
   "id": "mx93v6n0z172",
@@ -1626,8 +1631,12 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m1",
+   "m2"
+  ],
   "created": 1796396116572,
-  "updated": 1796396116572
+  "updated": 1796449585762
  },
  {
   "id": "mx93v6kove5x",
@@ -1701,8 +1710,12 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m5",
+   "m6"
+  ],
   "created": 1796396116244,
-  "updated": 1796396116244
+  "updated": 1796449573523
  },
  {
   "id": "mx93v6bps7l1",
@@ -1878,8 +1891,12 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m5",
+   "m6"
+  ],
   "created": 1796396115483,
-  "updated": 1796396115483
+  "updated": 1796449573523
  },
  {
   "id": "mx93v5qp6qzf",
@@ -3455,8 +3472,12 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m5",
+   "m6"
+  ],
   "created": 1796394483950,
-  "updated": 1796394483950
+  "updated": 1796449573524
  },
  {
   "id": "mx92w6vhzhgj",
@@ -3677,8 +3698,12 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m5",
+   "m6"
+  ],
   "created": 1796394483547,
-  "updated": 1796394483547
+  "updated": 1796449573524
  },
  {
   "id": "mx92w6ke8pln",
@@ -3691,8 +3716,12 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m5",
+   "m6"
+  ],
   "created": 1796394483518,
-  "updated": 1796394483518
+  "updated": 1796449573524
  },
  {
   "id": "mx92w6jj5acq",
@@ -3953,8 +3982,11 @@ window.SORT_ITEMS = [
   "timeHM": "22:00",
   "date": "2026年8月31日",
   "time": "下午 10:00",
+  "people": [
+   "m5"
+  ],
   "created": 1796394483085,
-  "updated": 1796394483085
+  "updated": 1796449530406
  },
  {
   "id": "mx92w67osx9g",
