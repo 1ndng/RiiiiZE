@@ -396,7 +396,14 @@
       if (hit) { rule = r; lines = [].concat(r.reply || []); fx(r.effects); }
       return hit;
     });
-    if (!lines) lines = [].concat(f.defaultReply || []);
+    if (!lines) {
+      // 預設回覆：同一天（遊戲日）只回一次，之後沒打到關鍵字就不回
+      var st = state(), day = gameDay();
+      st.defDay = st.defDay || {};
+      if (st.defDay[f.id] === day) return;
+      lines = [].concat(f.defaultReply || []);
+      if (lines.length) { st.defDay[f.id] = day; S().save(KEY, st); }
+    }
     runReply(f, rule, lines);
   }
   // 回覆：rule.read = 秒讀、rule.typing = 輸入中的時間；lines = 依序傳來的訊息
