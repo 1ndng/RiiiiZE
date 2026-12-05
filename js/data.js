@@ -720,7 +720,7 @@ window.SITE_DATA = {
    *   date = "2026年1月1日"（年／月分組用）、time = "下午 3:20"、place = 地點、device = 拍攝裝置、caption = 說明
    *   favorite: true = 預設在「喜好項目」；hidden: true = 只在「已隱藏」相簿
    *   from: "09-15" = 那天起才出現；if: 條件 = 條件成立才出現（例如 { awakened: "m3" }）
-   * albums：自己建的相簿（photos 寫照片編號）
+   * albums：自己建的相簿（photos 寫照片編號）；cast = 這個相簿固定是哪幾位成員（SORT 照這個算「照片裡有誰」），"many" = 人數不固定（照片自己選）
    * hiddenPasscode：打開「已隱藏」相簿要輸入的密碼（留空 "" = 不鎖）；解開時記錄旗標 photos_hidden_unlocked
    */
   photos: {
@@ -728,35 +728,49 @@ window.SITE_DATA = {
     hiddenAlwaysWrong: true,       // 目前「已隱藏」不管輸入什麼密碼都算錯（之後要開放時改成 false）
     photos: [],   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
     albums: [
-      { id: "amx87op", name: "🦌別亂撞" },
-      { id: "amx87q4", name: "是🐶但能吃🍫" },
-      { id: "amx87s8", name: "朝夕與你☀️" },
-      { id: "amx87sx", name: "不是笨圓🍪！" },
-      { id: "amx87tb", name: "676767" },
-      { id: "amx8929", name: "讓🎵傳遍世界" },
-      { id: "amx8943", name: "C3H6" },
-      { id: "amx894n", name: "人生🪑和🪑綁定" },
-      { id: "amx895m", name: "芋奶微微🧋" },
-      { id: "amx896a", name: "💃直到末日" },
-      { id: "amx896x", name: "89笨蛋duo" },
-      { id: "amx897m", name: "饅嘟國國王👑" },
-      { id: "amx89ae", name: "靈異事件.." },
-      { id: "amx89c9", name: "家有兩萌寵" },
-      { id: "amx89cr", name: "考古發現恐龍化石" },
-      { id: "amx96o9", name: "中樂透了！" },
-      { id: "amx96rx", name: "就要磁一輩子" },
-      { id: "amx96sp", name: "一主一貓一狗" },
-      { id: "amx96u2", name: "好多人啊.jpg" },
-      { id: "amx96vj", name: "我有哥哥你有嗎" },
-      { id: "amx99yr", name: "貓咪兄弟" },
-      { id: "amx9dd4", name: "不需言說的關係" },
-      { id: "amx9ddw", name: "大狗勾們" },
-      { id: "amx9dyr", name: "鬧麻麻吉吉" },
-      { id: "amx9nxw", name: "有你在很獺石" },
-      { id: "amx9tdv", name: "してい" },
-      { id: "amxa57k", name: "養貓有訣竅" },
-      { id: "amxa5cf", name: "把我當健身工具吧" },
-      { id: "amxa5ct", name: "別打了！" }
+      { id: "amx87op", name: "🦌別亂撞", cast: ["m3"] },
+      { id: "amx87q4", name: "是🐶但能吃🍫", cast: ["m6"] },
+      { id: "amx87s8", name: "朝夕與你☀️", cast: ["m5"] },
+      { id: "amx87sx", name: "不是笨圓🍪！", cast: ["m4"] },
+      { id: "amx87tb", name: "676767", cast: ["m5","m6"] },
+      { id: "amx8929", name: "讓🎵傳遍世界", cast: ["m3","m5","m6"] },
+      { id: "amx8943", name: "C3H6", cast: ["m4","m5"] },
+      { id: "amx894n", name: "人生🪑和🪑綁定", cast: ["m1","m2","m3","m4","m5","m6"] },
+      { id: "amx895m", name: "芋奶微微🧋", cast: ["m1"] },
+      { id: "amx896a", name: "💃直到末日", cast: ["m1","m4","m5"] },
+      { id: "amx896x", name: "89笨蛋duo", cast: ["m4","m6"] },
+      { id: "amx897m", name: "饅嘟國國王👑", cast: ["m2"] },
+      { id: "amx89ae", name: "靈異事件..", cast: ["m2","m3"] },
+      { id: "amx89c9", name: "家有兩萌寵", cast: ["m1","m6"] },
+      { id: "amx89cr", name: "考古發現恐龍化石", cast: ["m2","m6"] },
+      { id: "amx96o9", name: "中樂透了！", cast: ["m1","m5"] },
+      { id: "amx96rx", name: "就要磁一輩子", cast: ["m1","m4"] },
+      { id: "amx96sp", name: "一主一貓一狗", cast: ["m1","m4","m6"] },
+      { id: "amx96u2", name: "好多人啊.jpg", cast: "many" },
+      { id: "amx96vj", name: "我有哥哥你有嗎", cast: ["m1","m2","m3"] },
+      { id: "amx99yr", name: "貓咪兄弟", cast: ["m2","m4"] },
+      { id: "amx9dd4", name: "不需言說的關係", cast: ["m3","m4","m6"] },
+      { id: "amx9ddw", name: "大狗勾們", cast: ["m3","m6"] },
+      { id: "amx9dyr", name: "鬧麻麻吉吉", cast: ["m1","m5","m6"] },
+      { id: "amx9nxw", name: "有你在很獺石", cast: ["m1","m2"] },
+      { id: "amx9tdv", name: "してい", cast: ["m2","m5"] },
+      { id: "amxa57k", name: "養貓有訣竅", cast: ["m1","m2","m4"] },
+      { id: "amxa5cf", name: "把我當健身工具吧", cast: ["m3","m5"] },
+      { id: "amxa5ct", name: "別打了！", cast: ["m1","m2","m5"] },
+      { id: "amxprls", name: "醬漬🍊子醬", cast: ["m1","m3"] },
+      { id: "amxprlt", name: "誠心向🌠許願", cast: ["m3","m4"] },
+      { id: "amxprlu", name: "老狗與人", cast: ["m1","m2","m6"] },
+      { id: "amxprlv", name: "換乘戀愛進行式", cast: ["m1","m3","m4"] },
+      { id: "amxprlw", name: "找出I人大作戰", cast: ["m1","m3","m5"] },
+      { id: "amxprlx", name: "三狗之家", cast: ["m1","m3","m6"] },
+      { id: "amxprly", name: "請讓我知曉你們的甜蜜", cast: ["m2","m3","m4"] },
+      { id: "amxprlz", name: "原地開設健身房", cast: ["m2","m3","m5"] },
+      { id: "amxprm0", name: "欸你們擋到我了", cast: ["m2","m3","m6"] },
+      { id: "amxprm1", name: "能起床了嗎", cast: ["m2","m4","m5"] },
+      { id: "amxprm2", name: "貓狗貓之巔", cast: ["m2","m4","m6"] },
+      { id: "amxprm3", name: "流淌著溫柔和堅定", cast: ["m2","m5","m6"] },
+      { id: "amxprm4", name: "只有我不會飆高音", cast: ["m3","m4","m5"] },
+      { id: "amxprm5", name: "小孩的事大人別插手", cast: ["m4","m5","m6"] }
     ]                     // 例：{ id: "a1", name: "相簿名稱", photos: [0, 1] }
     // 介面文字可以在 text: { … } 裡改（預設值寫在 js/engine/photos.js 的 T_DEFAULT）
   },
