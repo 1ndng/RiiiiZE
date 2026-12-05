@@ -2250,26 +2250,6 @@ window.SORT_ITEMS = [
   "updated": 1796439196999
  },
  {
-  "id": "mx92w7plhz0b",
-  "app": "photos",
-  "status": "public",
-  "images": [
-   "images/sort/mx92qp1vv3cn_mx92vzxu4.mp4"
-  ],
-  "dateISO": "2026-08-31",
-  "timeHM": "22:00",
-  "date": "2026年8月31日",
-  "time": "下午 10:00",
-  "raw": {
-   "duration": "0:12"
-  },
-  "created": 1796394485001,
-  "updated": 1796394485001,
-  "posters": [
-   "images/sort/mx92qp1vv3cn_mx92vzxu4_poster.jpg"
-  ]
- },
- {
   "id": "mx92w7oeha94",
   "app": "photos",
   "status": "public",
