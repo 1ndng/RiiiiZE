@@ -651,6 +651,27 @@
   setInterval(liveTick, 1000);
   // 給通話（kakaocall.js）用
   window.SOSHO_KAKAO = {
+    // 相簿分享（js/engine-host.js）：可以傳的聊天室（群組在前；不是成員的好友不列）
+    shareTargets: function () {
+      return groups().filter(function (g) { return g.members.length; }).concat((K().friends || []).filter(function (f) { return f.cast; }))
+        .map(function (f) { return { id: f.id, name: f.name, avatar: f.avatar || ((K().castAvatar || {})[f.cast]) || '' }; });
+    },
+    // 把相簿的照片／影片傳到聊天室；people = 照片裡有誰（成員 id）→ 照 kakao.shareReplies 回覆
+    //   單人：照片裡有他 → 他的那句；沒有 → other（？）
+    //   群組：照片裡有的成員各回自己那句；一個都沒有 → 第一位成員回 other
+    shareMedia: function (id, src, people) {
+      var f = friend(id); if (!f || !src) return false;
+      var msg = { from: 'me', time: nowTime() };
+      if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(src)) msg.video = src; else msg.image = src;
+      push(f.id, msg);
+      var R = K().shareReplies || {}, other = R.other != null ? R.other : '？', has = function (c) { return c && people.indexOf(c) >= 0; }, lines;
+      if (f.group) {
+        lines = f.members.filter(function (m) { return has(m.cast); }).map(function (m) { return { from: m.id, text: R[m.cast] || other }; });
+        if (!lines.length) lines = [{ from: (f.members[0] || {}).id, text: other }];
+      } else lines = [has(f.cast) ? (R[f.cast] || other) : other];
+      runReply(f, null, lines);
+      return true;
+    },
     friend: function (id) { return friend(id); },
     // 劇情裡收到訊息（js/story.js 的 { phone }）：直接放進聊天室、算未讀（KakaoTalk 圖示會出現紅點）
     inject: function (room, msgs) {

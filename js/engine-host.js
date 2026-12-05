@@ -20,7 +20,15 @@
     media: function () { return window.SITE_MEDIA || []; },
     hash: function () { return location.hash; },
     onHash: function (fn) { window.addEventListener('hashchange', fn); },
-    storeKey: function (app) { return 'riiiize-' + app; }    // 存在瀏覽器的 key（和以前一樣，玩家的進度不會不見）
+    storeKey: function (app) { return 'riiiize-' + app; },   // 存在瀏覽器的 key（和以前一樣，玩家的進度不會不見）
+    // 相簿的分享鍵：傳到 KakaoTalk 聊天室（照片裡有誰 = 相簿固定成員；相簿不固定就看照片自己的 people）
+    shareTargets: function () { var K = window.SOSHO_KAKAO; return K && K.shareTargets ? K.shareTargets() : []; },
+    shareTo: function (id, p) {
+      var K = window.SOSHO_KAKAO; if (!K || !K.shareMedia || !p) return false;
+      var ph = S().data.photos || {}, a = (ph.albums || []).filter(function (x) { return p.album && String(x.id) === String(p.album); })[0];
+      var people = a && Array.isArray(a.cast) ? a.cast : (p.people || []);
+      return K.shareMedia(id, p.image, people);
+    }
   };
   Object.defineProperty(host, 'data', { get: function () { return S().data; } });
 

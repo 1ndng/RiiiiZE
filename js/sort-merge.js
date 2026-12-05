@@ -212,6 +212,7 @@
       imgs.forEach(function (src) {
         D.photos.photos.push(withRaw(clean({
           image: src, date: it.date, time: it.time, place: it.place, caption: it.text,
+          people: it.people,   // 照片裡有誰（相簿分享時成員會不會認出自己）
           favorite: it.favorite ? true : undefined,
           hidden: it.status === 'private' ? true : undefined,
           deleted: it.status === 'trash' ? true : undefined,
