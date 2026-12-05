@@ -966,7 +966,9 @@ window.SITE_DATA = {
         status: "",
         unread: 0,
         messages: [],
-        replies: [],
+        replies: [
+          { keywords: ["臉", "自拍", "想你", "看你", "看看"], if: { aff: { m5: "love2" }, date: "04-12", notFlag: "kw_f5_mx9tpt28" }, typing: [1500, 600, 1500], reply: [ { image: "images/sort/story_mx9tpszz1.jpg", flag: "kw_f5_mx9tpt28" } ] }
+        ],
         defaultReply: []
       },
       {
