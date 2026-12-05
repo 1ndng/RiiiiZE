@@ -3,6 +3,7 @@
 
   var D = window.SITE_DATA;
   window.SITE_MEDIA = window.SITE_MEDIA || [];
+  ((window.SITE_DATA || {}).posters || []).forEach(function (p) { if (window.SITE_MEDIA.indexOf(p) < 0) window.SITE_MEDIA.push(p); });   // data.js 裡影片的封面
   var $ = function (sel, el) { return (el || document).querySelector(sel); };
 
   function esc(s) {
@@ -125,7 +126,7 @@
   var NEW_APPS = ['kakao', 'ig', 'x'], NEW_KEY = 'riiiize-newseen';
   function newSeen() { try { return JSON.parse(localStorage.getItem(NEW_KEY)) || {}; } catch (e) { return {}; } }
   function dynamicKeys(app) {
-    var out = [], dyn = function (x) { return x && typeof x === 'object' && (x.from != null || x.if != null) && unlocked(x); };
+    var out = [], dyn = function (x) { return x && typeof x === 'object' && (x.from != null || x.until != null || x.if != null) && unlocked(x); };
     if (app === 'ig') {
       var I = D.instagram || {};
       [I].concat(I.otherAccounts || [], I.searchOnlyAccounts || []).forEach(function (a) {
@@ -885,7 +886,48 @@
 
   function allComments(cp) {
     var added = store.comments[cp.key] || [];
-    return cp.p.comments.concat(added.map(function (c) { return { user: c.user, text: c.text, time: T().justNow, mine: true }; }));
+    return cp.p.comments.concat(added.map(function (c) {
+      return { user: c.user, text: c.text, time: T().justNow, mine: true, likedBy: c.likedBy, replies: (c.replies || []).map(function (r) { return { user: r.user, text: r.text, time: T().justNow }; }) };
+    }));
+  }
+  // 玩家留言（加在這則貼文的留言最後面）→ 看 data.js 的 reactions：成員回覆這則留言／按讚
+  function addMyComment(text) {
+    var key = curPost.key, L = (store.comments[key] = store.comments[key] || []);
+    L.push({ user: currentAccount().username, text: text });
+    saveStore();
+    if (window.REACT && currentAccount() === startAccount()) window.REACT.fire('igComment', { text: text, owner: curPost.owner.username, ref: { key: key, i: L.length - 1, href: location.hash, thumb: (curPost.p.images || [])[0] || '' } });
+  }
+  if (window.REACT) {
+    // 成員回覆玩家的留言
+    window.REACT.on('igComment', function (j) {
+      var c = (store.comments[j.ref.key] || [])[j.ref.i]; if (!c) return;
+      if (j.text) (c.replies = c.replies || []).push({ user: j.by, text: j.text });
+      if (j.like) c.likedBy = j.by;
+      saveStore();
+      if (j.text) openReplies[j.ref.key + '#' + (curPost && curPost.key === j.ref.key ? curPost.p.comments.length + j.ref.i : '')] = true;
+      igNotify({ kind: j.text ? 'rep' : 'clike', by: j.by, text: j.text, href: j.ref.href, thumb: j.ref.thumb });
+      if (curPost && curPost.key === j.ref.key) { refreshCmts(); }
+    });
+    // 成員在玩家自己的貼文留言／按讚
+    window.REACT.on('igPost', function (j) {
+      var m = mine(), x = m.posts.filter(function (y) { return y.id === j.ref.id; })[0]; if (!x) return;
+      if (j.text) (x.comments = x.comments || []).push({ user: j.by, text: j.text });
+      if (j.like) {
+        if (x.likes == null) { x.preLikers = (x.preLikers || []).filter(function (u) { return u !== j.by; }).concat([j.by]); }
+        else if ((x.likers || []).indexOf(j.by) < 0) { x.likers = [j.by].concat(x.likers || []); x.likes = (x.likes || 0) + 1; }
+      }
+      saveMine(m);
+      if (j.text) igNotify({ kind: 'cmt', by: j.by, text: j.text, ref: x.id });
+      else if (x.likes != null) igNotify({ kind: 'plike', by: j.by, ref: x.id });
+      applyMine();
+      if (location.hash.indexOf('#/ig') === 0) doRoute();
+    });
+  }
+  // IG 通知：成員回覆留言（rep）、按讚留言（clike）、在玩家貼文留言（cmt）、按讚玩家貼文（plike）
+  function igNotify(n) {
+    var m = mine(), t = nowDH();
+    n.id = 'n' + Date.now() + Math.random().toString(36).slice(2, 6); n.likers = [n.by]; n.n = 1; n.day = t.day; n.hm = t.hm; n.seen = false;
+    m.notifs.push(n); saveMine(m);
   }
   function avatarOf(user, fallback) {
     var a = profileByName(user);
@@ -961,8 +1003,7 @@
       e.preventDefault();
       var text = fi.c.value.trim();
       if (!text || !curPost) return;
-      (store.comments[curPost.key] = store.comments[curPost.key] || []).push({ user: currentAccount().username, text: text });
-      saveStore();
+      addMyComment(text);
       fi.c.value = ''; fi.querySelector('button').disabled = true;
       refreshCmts(); refreshPostActions();
     });
@@ -1098,7 +1139,7 @@
       return '<div class="ig-cmt' + cls + '">' +
         (href ? '<a href="' + href + '">' + av + '</a>' : av) +
         '<div class="ig-cmt-body">' +
-          '<div class="ig-cmt-head"><b>' + esc(c.user) + '</b><span>' + esc(c.time || '') + '</span></div>' +
+          '<div class="ig-cmt-head"><b>' + esc(c.user) + '</b><span>' + esc(c.time || '') + '</span>' + (c.likedBy ? '<span class="ig-cmt-byliked">♥ ' + esc(c.likedBy) + '</span>' : '') + '</div>' +
           '<div class="ig-cmt-text">' + multiline(c.text) + '</div>' +
           '<button class="ig-cmt-reply" data-reply="' + esc(c.user) + '">' + esc(t.reply) + '</button>' +
         '</div>' +
@@ -1308,6 +1349,10 @@
           bars[i].firstChild.style.animationPlayState = 'running';
           storyTimer = setTimeout(function () { show(i + 1); }, dur);
         });
+        // 影片播完就換下一則（不循環；載入慢、中途卡住時也不會提早切掉）
+        v.addEventListener('ended', function () { if (shown === i) { clearTimeout(storyTimer); show(i + 1); } });
+        v.addEventListener('waiting', function () { if (shown === i) { clearTimeout(storyTimer); remaining = Math.max(300, remaining - (Date.now() - startedAt)); bars[i].firstChild.style.animationPlayState = 'paused'; } });
+        v.addEventListener('playing', function () { if (shown === i && isFinite(v.duration) && v.duration > 0) { clearTimeout(storyTimer); remaining = Math.max(300, (v.duration - v.currentTime) * 1000 + 400); startedAt = Date.now(); bars[i].firstChild.style.animationPlayState = 'running'; storyTimer = setTimeout(function () { show(i + 1); }, remaining); } });
         // 播不出來（格式不支援）就當作圖片，5 秒後換下一則
         v.addEventListener('error', function () {
           if (shown !== i) return;
@@ -1629,8 +1674,7 @@
     e.preventDefault();
     var text = e.target.c.value.trim();
     if (!text || !curPost) return;
-    (store.comments[curPost.key] = store.comments[curPost.key] || []).push({ user: currentAccount().username, text: text });
-    saveStore();
+    addMyComment(text);
     if (forcedCmt && forcedCmt.waiting) forcedPosted();
     e.target.c.value = '';
     e.target.querySelector('button').disabled = true;
@@ -1708,7 +1752,7 @@
   var MT = {
     home: '首頁', activity: '通知', newTitle: '新增', newPost: '貼文', newStory: '限時動態',
     postTitle: '新貼文', captionPh: '撰寫說明文字……', share: '分享', storyShare: '分享到限時動態', cancel: '取消',
-    yourStory: '限時動態', likedOthers: '和其他人都說讚', more: '更多', likedPost: '說你的貼文讚。', likedStory: '說你的限時動態讚。', andOthers: '和其他 {n} 人',
+    yourStory: '限時動態', likedOthers: '和其他人都說讚', more: '更多', likedPost: '說你的貼文讚。', likedStory: '說你的限時動態讚。', repliedComment: ' 回覆了你的留言：', likedComment: ' 說你的留言讚。', commentedPost: ' 在你的貼文留言：', andOthers: '和其他 {n} 人',
     likesLine: '{name} 和其他 {n} 人都說讚', likesOnly: '{n} 個讚', noActivity: '還沒有通知', noFeed: '還沒有貼文',
     addHighlight: '加到精選', highlightName: '新精選的名稱', highlightAdd: '新增', highlightDefault: '精選', addedHighlight: '已加到精選',
     tooBig: '照片太大了，換一張試試看。', posted: '已分享', storyPosted: '已分享到限時動態', full: '手機空間不足，存不下這張照片。'
@@ -1792,7 +1836,7 @@
     var g = startAccount(), m = mine(), today = nowDH().day;
     if (me0 !== g) { me0 = g; origPosts = (g.posts || []).slice(); origStory = (g.story || []).slice(); g.archive = g.archive || { stories: [], posts: [] }; origArchive = (g.archive.stories || []).slice(); origHl = (g.highlights || []).slice(); }
     g.posts = m.posts.slice().reverse().map(function (p) {
-      var o = { images: p.images.map(src), caption: p.caption, myId: p.id, myLikes: p.likes, myLikers: p.likers };
+      var o = { images: p.images.map(src), caption: p.caption, myId: p.id, myLikes: p.likes, myLikers: p.likers, comments: (p.comments || []).map(function (c) { return { user: c.user, text: c.text, time: T().justNow }; }) };
       Object.defineProperty(o, 'time', { enumerable: true, get: function () { return relTime(p.day, p.hm, true); } });
       return o;
     }).concat(origPosts);
@@ -1816,6 +1860,7 @@
       var lo = Math.max(1, Math.round(F * 0.15));
       x.likes = lo + Math.floor(Math.random() * Math.max(1, F - lo));   // 少於粉絲數
       x.likers = shuffle(MEMBERS_IG).slice(0, 1 + Math.floor(Math.random() * Math.min(6, x.likes)));
+      if (x.preLikers) { x.likers = x.preLikers.concat(x.likers.filter(function (u) { return x.preLikers.indexOf(u) < 0; })); x.likes = Math.max(x.likes, x.likers.length); delete x.preLikers; }   // 成員回應：一定在按讚的人裡
       m.notifs.push({ id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6), kind: x.image ? 'story' : 'post', ref: x.id, n: x.likes, likers: x.likers, day: today, hm: nowDH().hm, seen: false });
       changed = true;
     });
@@ -1828,6 +1873,11 @@
   }
   function nameOfIG(u) { var p = profileByName(u); return p ? p.username : u; }
   function notifText(n) {
+    var who = nameOfIG(n.by || (n.likers || [])[0] || '');
+    if (n.kind === 'rep') return who + MT.repliedComment + n.text;
+    if (n.kind === 'clike') return who + MT.likedComment;
+    if (n.kind === 'cmt') return who + MT.commentedPost + n.text;
+    if (n.kind === 'plike') return who + MT.likedPost;
     var first = nameOfIG(n.likers[0] || ''), rest = n.n - 1;
     return first + (rest > 0 ? ' ' + MT.andOthers.replace('{n}', rest) : '') + (n.kind === 'story' ? MT.likedStory : MT.likedPost);
   }
@@ -1935,10 +1985,10 @@
       '<div class="ig-pagehead">' + backBtn('#/ig/home') + '<div class="ig-pagehead-t"><b>' + esc(MT.activity) + '</b></div></div>' +
       (list.length ? '<div class="ig-acts">' + list.map(function (n) {
         var x = (n.kind === 'story' ? m.stories : m.posts).filter(function (y) { return y.id === n.ref; })[0] || {};
-        var thumb = src(n.kind === 'story' ? x.image : (x.images || [])[0]);
-        var idx = n.kind === 'post' ? m.posts.length - 1 - m.posts.indexOf(x) : -1;
+        var thumb = n.thumb != null ? n.thumb : src(n.kind === 'story' ? x.image : (x.images || [])[0]);
+        var idx = n.kind === 'post' || n.kind === 'cmt' || n.kind === 'plike' ? m.posts.length - 1 - m.posts.indexOf(x) : -1;
         var avs = n.likers.slice(0, 2).map(function (u) { return '<img src="' + esc(avatarOf(u)) + '" alt="">'; }).join('');
-        return '<a class="ig-act' + (n.seen ? '' : ' new') + '" href="' + (n.kind === 'post' && idx >= 0 ? '#/ig/post/' + idx : '#/ig/archive') + '">' +
+        return '<a class="ig-act' + (n.seen ? '' : ' new') + '" href="' + (n.href ? esc(n.href) : idx >= 0 && x.id ? '#/ig/post/' + idx : '#/ig/archive') + '">' +
           '<span class="ig-act-avs' + (n.likers.length > 1 ? ' two' : '') + '">' + avs + '</span>' +
           '<span class="ig-act-t">' + esc(notifText(n)) + ' <small>' + esc(relTime(n.day, n.hm)) + '</small></span>' +
           (thumb ? '<img class="ig-act-thumb" src="' + esc(thumb) + '" alt="">' : '') +
@@ -1996,6 +2046,7 @@
       if (p.kind === 'story') m.stories.push({ id: base, image: ids[0], day: t.day, hm: t.hm, likes: null, likers: [] });
       else m.posts.push({ id: base, images: ids, caption: cap, day: t.day, hm: t.hm, likes: null, likers: [] });
       if (!saveMine(m)) { toast(MT.full); return; }
+      if (p.kind !== 'story' && window.REACT) window.REACT.fire('igPost', { text: cap, ref: { id: base } });
       pending = null; applyMine();
       $('#ig-overlay').innerHTML = '';
       toast(p.kind === 'story' ? MT.storyPosted : MT.posted);

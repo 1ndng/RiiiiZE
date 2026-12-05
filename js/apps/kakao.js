@@ -596,7 +596,8 @@
 
   /* ---- 即時訊息（data.js 的 kakao.live）：達成某個旗標後，過幾秒對方自己傳訊息來 ----
      { id, when: "旗標", delay: 毫秒, room: "聊天室 id", from: "誰傳", text: "…", unlessReplied: true }
-     unlessReplied = 玩家在那個聊天室回過話就不傳 */
+     unlessReplied = 玩家在那個聊天室回過話就不傳
+     after: "即時訊息 id", noReplyDays: 2 = 追問：那則傳來之後，玩家過了 2 天（遊戲裡）都沒在這個聊天室回話才傳；回了就不傳 */
   function liveTick() {
     var evs = K().live || [];
     if (!evs.length || !S()) return;
@@ -604,8 +605,13 @@
     st.fired = st.fired || {}; st.since = st.since || {};
     evs.forEach(function (ev) {
       // when 可以寫一個旗標，或好幾個（全部達成才算）；unless = 有這個旗標就不傳
-      var need = [].concat(ev.when), key = need.join('+');
+      var need = ev.when ? [].concat(ev.when) : [], key = need.join('+');
       if (st.fired[ev.id] || !need.every(S().hasFlag) || !ok(ev.if)) return;
+      if (ev.after) {
+        var sa = (st.sentAt || {})[ev.after]; if (!sa) return;   // 前一則還沒傳來
+        if ((st.msgs[sa.room] || []).slice(sa.n).some(function (m) { return m.from === 'me'; })) { st.fired[ev.id] = 1; changed = true; return; }   // 玩家回了 → 不追問
+        if (gameDay() - sa.day < (ev.noReplyDays || 1)) return;
+      }
       if (!st.since[key]) { st.since[key] = now; changed = true; }
       if (now - st.since[key] < (ev.delay || 0)) return;
       st.fired[ev.id] = 1; changed = true;
@@ -620,6 +626,7 @@
       ['text', 'link', 'linkTitle', 'linkSite', 'image', 'clue', 'recalled'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });   // recalled: true = 收回的訊息
       msg.day = gameDay();
       (st.msgs[ev.room] = st.msgs[ev.room] || []).push(msg);
+      st.sentAt = st.sentAt || {}; st.sentAt[ev.id] = { room: ev.room, n: st.msgs[ev.room].length, day: gameDay() };   // 追問用：傳來的時候
       if (S().buzzMessage) S().buzzMessage();   // 即時訊息：震一下
       var viewing = openChatId === ev.room && location.hash.indexOf('#/kakao/chat/') === 0;
       if (!viewing) st.unread[ev.room] = (st.unread[ev.room] != null ? st.unread[ev.room] : ((friend(ev.room) || {}).unread || 0)) + 1;

@@ -107,6 +107,10 @@ window.SITE_DATA = {
    *   可以加 if；同一段看過就不會再播（repeat: true 可以重播）
    * 下面「（待寫）」的都是空白劇情，直接把台詞寫進去就好
    */
+  // 影片的封面（xxx.mp4 → xxx_poster.jpg）：這裡列出來的遊戲才會用（SORT 上傳影片時自動加）
+  posters: ["images/sort/igstory_seokkkk_mx9dgd6r1_poster.jpg", "images/sort/igstory_shotaroo0_mx8uon9w2_poster.jpg", "images/sort/igstory_shotaroo0_mx8uon9w8_poster.jpg"],
+  // 成員回應：玩家在 IG 留言、X 回覆、自己發文 → 成員回覆／按讚（格式見 js/react.js；SORT 手機模擬的 IG、X 上方「成員回應」可以設定）
+  reactions: [],
   // 標題畫面（js/title.js）：name = 遊戲名稱、subtitle = 副標、bg = 背景（不寫 = 主畫面桌布）
   title: {
     name: "Reriize", subtitle: "拉完子學院",

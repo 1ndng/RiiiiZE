@@ -43,6 +43,16 @@
     return st;
   }
   function save(st) { S().save(KEY, st); }
+  // 成員回應：回覆玩家的回覆／貼文、按讚玩家的貼文
+  if (window.REACT) ['xReply', 'xPost'].forEach(function (on) {
+    window.REACT.on(on, function (j) {
+      var st = state();
+      if (j.text) (st.replies[j.ref.tid] = st.replies[j.ref.tid] || []).push({ by: j.by, text: j.text, to: me().handle });
+      if (j.like && on === 'xPost') st.posts.forEach(function (p) { if (p.id === j.ref.tid) p.likes = (p.likes || 0) + 1; });
+      save(st);
+      if (location.hash.indexOf('#/x') === 0) route(current);
+    });
+  });
 
   // 帳號資料；自己的帳號套用「編輯個人資料」改過的名稱、簡介、公開／不公開
   function acc(handle) {
@@ -72,7 +82,7 @@
     var mine = state().posts.slice().reverse().map(function (p) {
       // 遊戲裡發文那天（md: "09-03"）：時間顯示「9月3日」，過了那一週就不在首頁
       var md = p.md, mm = md ? md.split('-') : null;
-      return { id: p.id, by: me().handle, text: p.text, time: mm ? (+mm[0]) + '月' + (+mm[1]) + '日' : T().justNow, date: p.date, from: md, mine: true };
+      return { id: p.id, by: me().handle, text: p.text, time: mm ? (+mm[0]) + '月' + (+mm[1]) + '日' : T().justNow, date: p.date, from: md, mine: true, likes: p.likes || 0 };
     });
     // 貼文什麼時候出現：from: "09-15"（那天起）或 if（條件）；回覆也可以寫
     var un = function (t) { return !window.GAME || window.GAME.unlocked(t); };
@@ -182,7 +192,7 @@
     (t.replies || []).forEach(function (r) { if (r.clue && (!window.GAME || window.GAME.unlocked(r)) && window.STORY) window.STORY.clue(r.clue); });
     var c = counts(t), st = state();
     var reps = (t.replies || []).concat((st.replies[t.id] || []).map(function (r) {
-      return { by: me().handle, text: r.text, time: tt.justNow, replyTo: r.to || t.by };   // to = 回覆某一則回覆的人
+      return { by: r.by || me().handle, text: r.text, time: tt.justNow, replyTo: r.to || t.by };   // to = 回覆某一則回覆的人；by = 成員回應玩家
     }));
     S().$('#x-overlay').innerHTML = '';
     S().$('#x-scroll').innerHTML =
@@ -231,6 +241,8 @@
       var st2 = state();
       (st2.replies[t.id] = st2.replies[t.id] || []).push(f.dataset.to && f.dataset.to !== t.by ? { text: v, to: f.dataset.to } : { text: v });
       save(st2);
+      // 成員回應（data.js 的 reactions，on: "xReply"）
+      if (window.REACT) window.REACT.fire('xReply', { text: v, owner: t.by, ref: { tid: t.id } });
       renderTweet(t.id);
       var sc = S().$('#x-scroll'); sc.scrollTop = sc.scrollHeight;
     });
@@ -294,6 +306,7 @@
     var st = state(), mine = [], data = [];
     all.forEach(function (t) {
       if (isMe(a)) (st.replies[t.id] || []).forEach(function (r) {
+        if (r.by) return;   // 成員回應玩家的那幾則不算玩家的回覆
         mine.push({ t: t, r: { by: a.handle, text: r.text, time: T().justNow, replyTo: r.to || t.by } });
       });
       (t.replies || []).forEach(function (r) { if (r.by === a.handle) data.push({ t: t, r: r }); });
@@ -428,8 +441,10 @@
       if (!v) return;
       var st = state();
       var gd = window.GAME ? window.GAME.date() : new Date();
-      st.posts.push({ id: 'my' + Date.now(), text: v, date: nowTime(), md: String(gd.getMonth() + 1).padStart(2, '0') + '-' + String(gd.getDate()).padStart(2, '0') });
+      var pid = 'my' + Date.now();
+      st.posts.push({ id: pid, text: v, date: nowTime(), md: String(gd.getMonth() + 1).padStart(2, '0') + '-' + String(gd.getDate()).padStart(2, '0') });
       save(st);
+      if (window.REACT) window.REACT.fire('xPost', { text: v, ref: { tid: pid } });
       S().setFlag('x_posted');
       route(current);
     });

@@ -207,10 +207,11 @@
   function awakeCount() { return cast().filter(function (c) { return isAwake(c.id); }).length; }
   // 第幾輪（時間循環）：第一次玩 = 1；DREAM END 之後回到 9/1 就 +1（「重新開始」會回到 1）
   function loopNo() { return load('riiiize-loop', 1) || 1; }
-  // App 裡的內容（貼文、限動、照片、備忘錄…）什麼時候出現：from: "09-15" = 那天起；if = 條件；都沒寫 = 一開始就有
+  // App 裡的內容（貼文、限動、照片、備忘錄…）什麼時候出現：from: "09-15" = 那天起；until: "03-01" = 那天起消失；if = 條件；都沒寫 = 一開始就有
   function unlocked(item) {
     if (!item || typeof item !== 'object') return true;
     if (item.from != null && st.day < dayOfMD(item.from)) return false;
+    if (item.until != null && st.day >= dayOfMD(item.until)) return false;   // until: "03-01" = 那天起消失（刪文、帳號清空…）
     return !item.if || check(item.if);
   }
   /* ---- 後日談要播哪些（結局用）----
