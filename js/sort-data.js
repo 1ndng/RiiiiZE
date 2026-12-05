@@ -1,6 +1,71 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxacirwepad1",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxaciggv061x_mxacilpj1.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "19:44",
+  "created": 1796471120318,
+  "updated": 1796471120318
+ },
+ {
+  "id": "mxacirweqory",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxaciggv061x_mxacilpj2.mp4"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "19:42",
+  "raw": {
+   "duration": "0:05"
+  },
+  "created": 1796471120318,
+  "updated": 1796471120318
+ },
+ {
+  "id": "mxacirwdisbo",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxaciggv061x_mxacilpj3.mp4"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "19:41",
+  "raw": {
+   "duration": "0:03"
+  },
+  "created": 1796471120317,
+  "updated": 1796471120318
+ },
+ {
+  "id": "mxacirw92pta",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxaciggv061x_mxacilpj4.jpg"
+  ],
+  "dateISO": "2026-12-05",
+  "timeHM": "19:41",
+  "created": 1796471120314,
+  "updated": 1796471120317
+ },
+ {
+  "id": "mxac5jv6i2gy",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj38.jpg"
+  ],
+  "dateISO": "2025-10-05",
+  "created": 1796470503378,
+  "updated": 1796470503379
+ },
+ {
   "id": "mxabywqtslv6",
   "app": "lib",
   "status": "draft",
@@ -37,18 +102,6 @@ window.SORT_ITEMS = [
   "updated": 1796470193477
  },
  {
-  "id": "mxabywqty4r6",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxabwu71h17s_mxabyuj34.jpg"
-  ],
-  "dateISO": "2026-12-05",
-  "timeHM": "09:37",
-  "created": 1796470193477,
-  "updated": 1796470193477
- },
- {
   "id": "mxabywqsuwm6",
   "app": "lib",
   "status": "draft",
@@ -81,18 +134,6 @@ window.SORT_ITEMS = [
   ],
   "dateISO": "2026-12-05",
   "timeHM": "09:34",
-  "created": 1796470193476,
-  "updated": 1796470193476
- },
- {
-  "id": "mxabywqsyecc",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxabwu71h17s_mxabyuj38.jpg"
-  ],
-  "dateISO": "2026-12-05",
-  "timeHM": "09:31",
   "created": 1796470193476,
   "updated": 1796470193476
  },
