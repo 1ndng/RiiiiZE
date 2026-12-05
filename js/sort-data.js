@@ -6692,15 +6692,6 @@ window.SORT_ITEMS = [
   "updated": 1796188360961
  },
  {
-  "id": "mx5hmg554cj7",
-  "app": "kakao",
-  "status": "public",
-  "room": "g_club",
-  "messages": [],
-  "created": 1796177358905,
-  "updated": 1796177358906
- },
- {
   "id": "impig1",
   "app": "ig",
   "status": "public",
