@@ -35,7 +35,7 @@
     var t = C().text || {}, d = {
       planTitle: '{m}月的日程規劃', planHint: '每週選三天。每天能去的地方是固定的。', confirm: '確認', weekend: '週日', mainDay: '主線', home: '回家',
       askTitle: '要做什麼？', askPhone: '玩手機', askSleep: '睡覺',
-      tutorialTitle: '日程規劃', tutorialText: '每個月的第一天，可以規劃這個月的日程。\n每週勾選三天，確認後不可更改。',
+      tutorialTitle: '日程規劃', tutorialText: '每個月開始前的星期日晚上，可以規劃那個月的日程。\n每週勾選三天，確認後不可更改。',
       ok: '好', clear: '清除', sunRest: '休息', weekPick: '已選 {n} / {need}',
       giftTitle: '{m}月14日', giftHint: '要送禮物嗎？', giftMe: '要', giftAsk: '有人要', giftNo: '不要',
       giftPickOne: '要送給誰？', giftPickGiver: '誰送？', giftPickTo: '送給誰？', giftOk: '確定', back: '返回', next: '下一步', giftFrom: '送禮的人：{a}',
@@ -58,9 +58,7 @@
   // 只有星期日是假日（星期六可以排日程）
   function isWeekend(day) { return dateOf(day).getDay() === 0; }
   // 這天能不能用手機：星期日、最後一天、看完結局之後
-  // 放假的節日（data.js 的 plan.holidays 寫 off: true）：晚上和星期日一樣可以自由使用手機（日程照排）
-  function offDay(day) { return holidaysOn(day).some(function (h) { return h.off; }); }
-  function phoneDay(day) { return dateOf(day).getDay() === 0 || offDay(day) || day >= G().totalDays() || !!G().ended || trialLast(day); }
+  function phoneDay(day) { return dateOf(day).getDay() === 0 || day >= G().totalDays() || !!G().ended || trialLast(day); }
   // 試玩版的最後一天（game.trialEnd 的前一天）：晚上也能自由用手機，按「睡覺」→ 前方施工中
   function trialOn() { var e = (D().game || {}).trialEnd, off = false; try { off = localStorage.getItem('riiiizeNoTrial') === '1'; } catch (er) {} return !!e && !off; }
   function trialLast(day) { return trialOn() && day === G().dayOf((D().game || {}).trialEnd) - 1; }
@@ -527,15 +525,22 @@
   }
 
   /* ---- 月曆安排 ---- */
+  // 每週（星期一～日）算在星期一所在的月份：跨月的那週已經在上個月排過，新的月份從第一個星期一開始要排
+  function weekMon(day) { return day - (dateOf(day).getDay() + 6) % 7; }
   function needPlan(day) {
     var from = G().dayOf(C().planFrom || '09-08');
-    return day >= from && !plans().months[ym(day)];
+    return day >= from && !plans().months[ym(Math.max(1, weekMon(day)))];
+  }
+  // 打開月曆（第一次先出說明卡）
+  function openPlan(day, done) {
+    var open = function () { planner(day, done); };
+    if (!S().hasFlag('plan_tutorial')) { S().setFlag('plan_tutorial'); tutorial(open); } else open();
   }
   /* 月曆（一個月排一次）：每週一列，勾選三天；星期幾去哪裡是固定的（data.js 的 plan.weekdays）
    *   過去的日子、開學週的強制日程不能勾；跨月的那週整週在星期一所在的月份排；那週能勾的不到三天就全部勾；星期日 = 休息（顯示但不能勾） */
   function weekdayAct(wd) { return (C().weekdays || {})[wd] || null; }
   function planner(day, done) {
-    var t = T(), d0 = dateOf(day), y = d0.getFullYear(), m = d0.getMonth(), p = plans(), per = C().perWeek || 3;
+    var t = T(), d0 = dateOf(Math.max(1, weekMon(day))), y = d0.getFullYear(), m = d0.getMonth(), p = plans(), per = C().perWeek || 3;   // 這週星期一所在的月份
     var el = document.createElement('div');
     el.className = 'pl pl-wk';
     function dayIdx(dt) { return Math.round((dt - G().date(1)) / 864e5) + 1; }
@@ -592,8 +597,9 @@
         render(); return;
       }
       if (e.target.closest('[data-confirm]') && ready()) {
-        p.months[ym(day)] = 1; store(PKEY, p);
-        if (S()) S().setFlag('planned_' + ym(day));
+        var mk = ym(Math.max(1, weekMon(day)));
+        p.months[mk] = 1; store(PKEY, p);
+        if (S()) S().setFlag('planned_' + mk);
         el.classList.remove('show');
         setTimeout(function () { el.remove(); done(); }, 250);
       }
@@ -626,11 +632,9 @@
     function flush(next) { if (!week.length || !onWeek) { next(); return; } var w = week; week = []; onWeek(w, next); }
     (function loop() {
       while (day <= G().totalDays()) {
-        if (needPlan(day)) {
+        if (needPlan(day)) {   // 平常在星期日晚上就排好了；沒排到（例如讀檔）才在這裡補
           dropHeld();
-          var first = !S().hasFlag('plan_tutorial');
-          var open = function () { planner(day, loop); };
-          flush(function () { if (first) { S().setFlag('plan_tutorial'); tutorial(open); } else open(); });
+          flush(function () { openPlan(day, loop); });
           return;
         }
         if (isStop(day)) break;
@@ -932,11 +936,15 @@
   }
   function freePhone() {
     if (location.hash !== '#/home') S().replaceHash('#/home');
+    // 星期日晚上、下週一開始是新的月份（還沒排）：先排日程，再自由探索手機
+    if (dateOf(G().day).getDay() === 0 && G().day < G().totalDays() && !G().ended && needPlan(G().day + 1) && !document.querySelector('.pl, .pl-tip')) {
+      openPlan(G().day + 1, freePhone); return;
+    }
     var lockNow = function () { if (S() && S().lock && !document.getElementById('lock')) S().lock({ onUnlock: function () {} }); };
     var fpKey = 'freephone_' + G().day;   // 一天只提醒一次（重新整理不會再跳）
     // 先出現鎖定畫面，提醒蓋在鎖定畫面上（背景就是輸入密碼前的那一頁），看完再自己解鎖
     lockNow();
-    if ((dateOf(G().day).getDay() === 0 || offDay(G().day) || trialLast(G().day)) && scene('free_phone') && window.STORY && !(S() && S().hasFlag(fpKey))) {
+    if ((dateOf(G().day).getDay() === 0 || trialLast(G().day)) && scene('free_phone') && window.STORY && !(S() && S().hasFlag(fpKey))) {
       if (S()) S().setFlag(fpKey);
       // 第一次：free_phone（說明怎麼睡覺）；之後：free_phone_ask（選「玩手機」= 回到手機；「睡覺」= 直接進入下一天）
       var ask = S() && S().hasFlag('scene_free_phone') && scene('free_phone_ask');
@@ -1010,6 +1018,6 @@
       var f = fadeEl();
       setTimeout(function () { f.innerHTML = dateHTML(G().day); f.classList.add('text'); startDayAfter(f); }, 700);
     },
-    openPlanner: function (done) { planner(G().day, done || function () {}); }
+    openPlanner: function (done) { var d = G().day; if (dateOf(d).getDay() === 0 && d < G().totalDays()) d++; planner(d, done || function () {}); }   // 星期日：這週結束了 → 看下週那個月的
   };
 })();

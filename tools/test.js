@@ -318,10 +318,25 @@ const TESTS = [
     if (sc !== 'act_club_3') throw new Error('9/8 第 3 次去舞室沒有播 act_club_3：' + sc);
     return p;
   }],
-  ['日程規劃：每週勾三天（星期幾的地點固定），星期日顯示休息，勾滿才能確認；主線日也能排', async (b, base) => {
-    // 10/1 沒有主線了：遊戲自己會打開 10 月的月曆（plan_tutorial = 說明卡已經看過），等它出現再換成測試自己開的
-    const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.filter(m => m !== '2025-10').reduce((o, m) => (o[m] = 1, o), {}), days: {} }, 'riiiize-game': { day: 31, phase: 'morning' }, 'riiiize-flags': Object.assign({ plan_tutorial: 1 }, NIGHT7_FLAGS) }));
-    await p.waitForSelector('.pl', { timeout: 4000 }).catch(() => {}); await sleep(400);
+  ['日程規劃：星期日晚上排好下個月的月曆、按確認 → 接著出現自由探索手機（還是同一天）', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.filter(m => m !== '2025-10').reduce((o, m) => (o[m] = 1, o), {}), days: {} }, 'riiiize-game': { day: 35, phase: 'night' }, 'riiiize-flags': Object.assign({ plan_tutorial: 1, 'daychat_10-05': 1 }, NIGHT7_FLAGS) }), { keepFreePhone: true });
+    await p.waitForSelector('.pl [data-confirm]', { timeout: 8000 });
+    const nw = await p.$$eval('.pl-week', a => a.length);
+    for (let w = 0; w < nw; w++) for (const wd of [1, 3, 5]) { const s = '[data-wk="' + w + '"][data-wd="' + wd + '"]'; if (await p.$(s)) await p.click(s); }
+    await p.click('[data-confirm]');
+    let ok = false;
+    for (let i = 0; i < 30 && !ok; i++) { ok = !!(await p.$('.vn.over-lock, .fp-ask')); await sleep(200); }
+    if (!ok) throw new Error('排完月曆要接著出現自由探索手機');
+    if ((await p.evaluate(() => GAME.day)) !== 35 || await p.$('.pl')) throw new Error('要還在 10/5，月曆收起來');
+    return p;
+  }],
+  ['日程規劃：跨月的那週（9/29～10/5）結束的星期日晚上、自由探索手機之前出現 10 月的月曆；每週勾三天，星期日顯示休息，勾滿才能確認', async (b, base) => {
+    // 10/5（星期日）晚上：遊戲自己打開 10 月的月曆（plan_tutorial = 說明卡已經看過），確認在自由探索提醒之前；再換成測試自己開的
+    const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.filter(m => m !== '2025-10').reduce((o, m) => (o[m] = 1, o), {}), days: {} }, 'riiiize-game': { day: 35, phase: 'night' }, 'riiiize-flags': Object.assign({ plan_tutorial: 1, 'daychat_10-05': 1 }, NIGHT7_FLAGS) }), { keepFreePhone: true });
+    await p.waitForSelector('.pl', { timeout: 8000 });   // 不按睡覺：晚上一開始（自由探索手機之前）就出現
+    if (await p.$('.vn.over-lock, .fp-ask')) throw new Error('月曆要在自由探索手機的提醒之前');
+    if ((await p.evaluate(() => GAME.day)) !== 35) throw new Error('月曆要在 10/5 星期日晚上出現：' + (await p.evaluate(() => GAME.day)));
+    if (!/10月/.test(await text(p, '.pl-title'))) throw new Error('要是 10 月的月曆：' + await text(p, '.pl-title'));
     await p.evaluate(() => { document.querySelectorAll('.pl, .pl-tip').forEach(x => x.remove()); PLAN.openPlanner(); });
     await p.waitForSelector('[data-confirm]', { timeout: 8000 });
     if (!(await p.$eval('[data-confirm]', e => e.disabled))) throw new Error('還沒勾滿不該能確認');
@@ -828,7 +843,7 @@ const TESTS = [
     if ((await p.$eval('#ig-cmt-inline', e => e.textContent)).indexOf('貼文頁留言測試') < 0) throw new Error('留言要出現在下面');
     return p;
   }],
-  ['放假的節日（10/6 中秋節，星期一）：日程照排照算；晚上跟星期日一樣可以自由使用手機（提醒＋「要做什麼？」卡片）', async (b, base) => {
+  ['節日（10/6 中秋節，星期一）：日程照排照算；晚上不能自由使用手機（直接進入下一天）', async (b, base) => {
     const days = { '10-06': 'council' };
     const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.reduce((o, m) => (o[m] = 1, o), {}), days }, 'riiiize-game': { day: 36, phase: 'morning' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, scene_free_phone: 1, plan_tutorial: 1 } }), { keepFreePhone: true });
     await p.evaluate(() => { SITE_DATA.storySpeed = 1; SITE_DATA.plan.random.chance = 0; });
@@ -844,7 +859,7 @@ const TESTS = [
       if (await p.evaluate(() => GAME.day) !== 36) break;
     }
     const r = await p.evaluate(() => ({ day: GAME.day, card: !!document.querySelector('.fp-ask'), visits: GAME.stat('visits', 'council') }));
-    if (r.day !== 36 || !r.card) throw new Error('中秋節晚上要能自由使用手機（停在當天、出現「要做什麼？」）：' + JSON.stringify(r));
+    if (r.day === 36 || r.card) throw new Error('節日晚上不該自由使用手機，要直接進入下一天：' + JSON.stringify(r));
     if (r.visits < 1) throw new Error('放假日的日程要照算：' + JSON.stringify(r));
     return p;
   }],
