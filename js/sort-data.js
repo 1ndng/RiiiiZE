@@ -25,7 +25,10 @@ window.SORT_ITEMS = [
    "duration": "0:05"
   },
   "created": 1796471120318,
-  "updated": 1796471120318
+  "updated": 1796545321726,
+  "posters": [
+   "images/sort/mxaciggv061x_mxacilpj2_poster.jpg"
+  ]
  },
  {
   "id": "mxacirwdisbo",
@@ -40,7 +43,10 @@ window.SORT_ITEMS = [
    "duration": "0:03"
   },
   "created": 1796471120317,
-  "updated": 1796471120318
+  "updated": 1796545321726,
+  "posters": [
+   "images/sort/mxaciggv061x_mxacilpj3_poster.jpg"
+  ]
  },
  {
   "id": "mxacirw92pta",
