@@ -725,6 +725,9 @@ const TESTS = [
       if (!x.likers.length || x.likers.some(u => members.indexOf(u) < 0)) throw new Error('顯示的人要是成員：' + x.likers);
     }
     if (!(await p.$('.ig-home-top .ig-tab-dot'))) throw new Error('有新通知：首頁右上角的愛心要有紅點');
+    await p.evaluate(() => { location.hash = '#/home'; }); await sleep(500);
+    if (!(await p.$('.home-grid .app-icon[href="#/ig/home"] .app-dot'))) throw new Error('有 IG 通知：主畫面的 IG 圖示要有紅點');
+    await p.evaluate(() => { location.hash = '#/ig/home'; }); await sleep(600);
     if ((await p.$$('#ig-tabbar > a, #ig-tabbar > button')).length !== 3) throw new Error('分頁列只有首頁、＋、個人主頁');
     // 通知中心
     await p.click('#nc-pull'); await sleep(500);
@@ -735,6 +738,8 @@ const TESTS = [
     const acts = await p.$$eval('.ig-act-t', a => a.map(x => x.textContent));
     if (acts.length !== 2 || !/說你的貼文讚/.test(acts.join(''))) throw new Error('通知頁：' + acts.join('｜'));
     if (await p.evaluate(() => JSON.parse(localStorage.getItem('riiiize-igmine')).notifs.some(n => !n.seen))) throw new Error('打開通知頁之後要算看過');
+    await p.evaluate(() => { location.hash = '#/home'; }); await sleep(500);
+    if (await p.$('.home-grid .app-icon[href="#/ig/home"] .app-dot')) throw new Error('看過通知之後，主畫面的 IG 圖示紅點要消失');
     // 貼文頁的讚
     await p.evaluate(() => { location.hash = '#/ig/post/0'; }); await sleep(600);
     const liked = await text(p, '#ig-post-actions .ig-likedby');

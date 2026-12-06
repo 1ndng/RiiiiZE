@@ -145,6 +145,7 @@
   }
   function hasNew(app) {
     if (app === 'kakao') return !!(window.SOSHO_KAKAO && window.SOSHO_KAKAO.unreadList && window.SOSHO_KAKAO.unreadList().length);
+    if (app === 'ig' && igUnseen().length) return true;   // IG 有還沒看的通知（被按讚）：打開 IG 通知頁才消失
     var seen = newSeen(); return dynamicKeys(app).some(function (k) { return !seen[k]; }); }
   function markSeen(app) {
     var seen = newSeen(), keys = dynamicKeys(app), changed = false;
@@ -1701,7 +1702,7 @@
   // 回到主畫面：重新判斷每個 App 的紅點
   function paintDots() {
     document.querySelectorAll('.home-grid .app-icon').forEach(function (a) {
-      var id = (a.getAttribute('href') || '').replace('#/', ''), dot = a.querySelector('.app-dot');
+      var id = (a.getAttribute('href') || '').replace('#/', '').split('/')[0], dot = a.querySelector('.app-dot');
       var on = NEW_APPS.indexOf(id) >= 0 && hasNew(id);
       if (on && !dot) { dot = document.createElement('i'); dot.className = 'app-dot'; a.insertBefore(dot, a.querySelector('span')); }
       else if (!on && dot) dot.remove();
