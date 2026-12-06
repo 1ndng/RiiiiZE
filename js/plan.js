@@ -419,13 +419,13 @@
         window.STORY.play(s.scene, next, null, s.bg || bgOf(s.activity));
       } });
     });
+    if (!forced && !isWeekend(day)) out.push({ key: 'activity', kind: 'activity', run: function (next) { activityDay(day, next); } });
     holidaysOn(day).forEach(function (h) { out.push({ key: 'holiday:' + (h.scene || h.date), kind: 'holiday', run: function (next) { playIf(h.scene, next); } }); });
     var meLate = null;
     birthdaysOn(day).forEach(function (b) {
       var it = { key: 'bday:' + b.id, kind: 'bday', run: function (next) { playIf(b.scene, next); } };
       if (b.me && chats.length) meLate = it; else out.push(it);   // 玩家生日剛好有每晚聊天（開學週）：預設排在聊天之後
     });
-    if (!forced && !isWeekend(day)) out.push({ key: 'activity', kind: 'activity', run: function (next) { activityDay(day, next); } });
     out.push({ key: 'bond', kind: 'bond', run: function (next) { bondRun(next); } });
     chats.forEach(function (c) { out.push({ key: 'chat:' + (c.id || c.date), kind: 'chat', def: c }); });
     if (meLate) out.push(meLate);
@@ -475,7 +475,7 @@
   /* ---- 有事的日子的放學 ---- */
   if (window.GAME) {
     /* 一天的順序：主線劇情、節日、生日、14 日送禮、每晚聊天（強制訊息）、日程、愛情線／CP 線，全部排成一列依序播
-     *   預設：送禮 → 主線（早上的在前）→ 節日 → 生日 → 日程（一句話、特殊／固定／隨機劇情）→ 愛情線／CP → 每晚聊天 → 玩家生日（那天有聊天的話）
+     *   預設：送禮 → 主線（早上的在前）→ 日程（一句話、特殊／固定／隨機劇情）→ 節日 → 生日 → 愛情線／CP → 每晚聊天 → 玩家生日（那天有聊天的話）
      *   data.js 的 plan.dayOrder 寫了那天（SORT 月曆拖曳排的）就照它：{ "09-01": ["story:d0901", "chat:09-01", …] }
      *   每一格開始時記下旗標（di_第幾天_格子），重新整理、讀檔不會重播；日程不會重複加好感 */
     G().onPhase('afterschool', function (done) {

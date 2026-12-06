@@ -200,7 +200,7 @@ const TESTS = [
   }],
   ['一句話接到有其他劇情的日子：漸黑 → 全黑轉場，不出日期畫面', async (b, base) => {
     const days = { '09-08': 'club', '09-09': 'club' };
-    const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.reduce((o, m) => (o[m] = 1, o), {}), days }, 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS, 'riiiize-stats': { visits: { club: 1 } } }));
+    const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.reduce((o, m) => (o[m] = 1, o), {}), days }, 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS, 'riiiize-stats': { visits: { club: 5 } } }));
     await p.evaluate(() => {
       SITE_DATA.storySpeed = 1; SITE_DATA.plan.random.chance = 0;
       SITE_DATA.scenes.__hol = [{ text: '測試節日' }];
@@ -229,7 +229,7 @@ const TESTS = [
     });
     for (let i = 0; i < 40 && !(await p.evaluate(() => GAME.day === 8)); i++) await sleep(250);
     const order = await p.evaluate(() => PLAN.dayItems());
-    if (order.slice(0, 3).join() !== 'chat:t_chat,story:__s1,holiday:__h') throw new Error('順序不對：' + order.join());
+    if (order.filter(k => k !== 'activity').slice(0, 3).join() !== 'chat:t_chat,story:__s1,holiday:__h' || order.indexOf('activity') !== 2) throw new Error('順序不對：' + order.join());
     for (let i = 0; i < 40 && !(await p.evaluate(() => location.hash.indexOf('#/kakao/chat/') === 0)); i++) { await curScene(p); await sleep(250); }
     if (!(await chatThrough(p, 20000))) throw new Error('聊天沒有結束');
     await clickStory(p, async () => (await p.evaluate(() => window.__log.indexOf('scene:__h'))) >= 0, 80);
