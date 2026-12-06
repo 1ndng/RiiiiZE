@@ -2086,17 +2086,22 @@
     var hit = (D.home.icons || []).concat(D.home.apps || []).filter(function (a) { return a.id === id; })[0];
     return hit ? hit.icon : '';
   }
+  // 往左滑清掉的通知：只是從通知列表拿掉，不算已讀（App 裡還是未讀）。記在 riiiize-ncgone（重新開始會清掉）
+  var GONE_KEY = 'riiiize-ncgone';
+  function goneList() { try { return JSON.parse(localStorage.getItem(GONE_KEY)) || []; } catch (e) { return []; } }
+  function goneAdd(k) { var a = goneList(); if (a.indexOf(k) < 0) a.push(k); try { localStorage.setItem(GONE_KEY, JSON.stringify(a.slice(-300))); } catch (e) {} }
   function notifList() {
     var out = [];
-    igUnseen().forEach(function (x) { out.push({ icon: appIcon('ig'), href: '#/ig/activity', title: 'Instagram', text: x.text, time: x.time }); });
+    igUnseen().forEach(function (x) { out.push({ key: 'ig|' + x.n.day + '|' + x.n.hm + '|' + x.text, icon: appIcon('ig'), href: '#/ig/activity', title: 'Instagram', text: x.text, time: x.time }); });
     if (window.SOSHO_KAKAO && window.SOSHO_KAKAO.unreadList) window.SOSHO_KAKAO.unreadList().forEach(function (n) {
-      out.push({ icon: appIcon('kakao') || 'images/icon_kakao.png', href: '#/kakao/chat/' + encodeURIComponent(n.id), title: n.title, text: n.text, time: n.time });
+      out.push({ key: 'k|' + n.id + '|' + n.time + '|' + n.text, icon: appIcon('kakao') || 'images/icon_kakao.png', href: '#/kakao/chat/' + encodeURIComponent(n.id), title: n.title, text: n.text, time: n.time });
     });
-    return out;
+    var gone = goneList();
+    return out.filter(function (n) { return gone.indexOf(n.key) < 0; });
   }
   function notifCards(cls, attr) {
     return notifList().map(function (n) {
-      return '<button type="button" class="' + cls + '" ' + attr + '="' + esc(n.href) + '">' +
+      return '<button type="button" class="' + cls + '" ' + attr + '="' + esc(n.href) + '" data-nkey="' + esc(n.key) + '">' +
         '<img src="' + esc(n.icon) + '" alt="">' +
         '<span class="lc-note-t"><b>' + esc(n.title) + '</b><span>' + esc(n.text) + '</span></span>' +
         '<small>' + esc(n.time) + '</small>' +
@@ -2132,6 +2137,45 @@
       closeNC();
       if (b) location.hash = b.getAttribute('data-nc-open');
     });
+    // 通知（鎖定畫面、通知中心）往左滑 → 清掉這一則
+    var sw = null, swallow = false;
+    document.addEventListener('pointerdown', function (e) {
+      var card = e.target.closest && e.target.closest('.lc-note[data-nkey]');
+      sw = card ? { el: card, x: e.clientX, y: e.clientY, dx: 0, on: false } : null;
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (!sw) return;
+      var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (!sw.on) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }   // 上下滑：交給捲動、解鎖
+        if (dx > -10) return;
+        sw.on = true; sw.el.style.transition = 'none';
+      }
+      e.stopPropagation();
+      sw.dx = Math.min(0, dx);
+      sw.el.style.transform = 'translateX(' + sw.dx + 'px)';
+      sw.el.style.opacity = String(Math.max(.2, 1 + sw.dx / sw.el.offsetWidth));
+    }, true);
+    function swEnd(e) {
+      if (!sw) return;
+      var s = sw; sw = null;
+      if (!s.on) return;
+      e.stopPropagation(); swallow = true; setTimeout(function () { swallow = false; }, 350);
+      s.el.style.transition = 'transform .2s, opacity .2s, height .2s .15s, margin .2s .15s, padding .2s .15s';
+      if (s.dx < -s.el.offsetWidth * 0.3) {
+        goneAdd(s.el.getAttribute('data-nkey'));
+        s.el.style.transform = 'translateX(-110%)'; s.el.style.opacity = '0';
+        s.el.style.height = s.el.offsetHeight + 'px'; void s.el.offsetWidth;
+        s.el.style.height = '0'; s.el.style.paddingTop = s.el.style.paddingBottom = '0'; s.el.style.marginTop = '-10px';
+        setTimeout(function () {
+          var list = s.el.parentNode; s.el.remove();
+          if (list && list.classList.contains('nc-list') && !list.querySelector('.lc-note')) list.innerHTML = '<div class="nc-empty">' + esc(NCT.empty) + '</div>';
+        }, 380);
+      } else { s.el.style.transform = ''; s.el.style.opacity = ''; }
+    }
+    document.addEventListener('pointerup', swEnd, true);
+    document.addEventListener('pointercancel', swEnd, true);
+    document.addEventListener('click', function (e) { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);   // 滑完不要當成點開
     // 通知中心往上滑 → 收起來
     var sy = null;
     document.addEventListener('pointerdown', function (e) { if (document.getElementById('nc') && e.target.closest('#nc')) sy = e.clientY; }, true);

@@ -634,6 +634,12 @@
         if ((st.msgs[sa.room] || []).slice(sa.n).some(function (m) { return m.from === 'me'; })) { st.fired[ev.id] = 1; changed = true; return; }   // 玩家回了 → 不追問
         if (gameDay() - sa.day < (ev.noReplyDays || 1)) return;
       }
+      // 解鎖手機（phone_unlocked）：手機鎖著就先不算；從這一次解鎖（或在用手機時條件剛成立）那一刻開始算秒數，每一則各自算
+      if (need.indexOf('phone_unlocked') >= 0) {
+        var ph = document.getElementById('phone');
+        if (ph && ph.classList.contains('locked')) return;
+        key = 'u:' + ev.id;
+      }
       if (!st.since[key]) { st.since[key] = now; changed = true; }
       if (now - st.since[key] < (ev.delay || 0)) return;
       // 正在看那個聊天室：先顯示「輸入中」一下子才傳來（不會傳的就不顯示）

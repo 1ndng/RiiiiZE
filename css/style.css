@@ -409,7 +409,7 @@ div.ig-frow-main { cursor: default; }
 .lc-time { margin-top: 2px; font-family: "New York", "Iowan Old Style", Georgia, "Times New Roman", serif; font-size: 96px; font-weight: 700; line-height: 1; letter-spacing: -2px; font-variant-numeric: lining-nums; text-shadow: 0 2px 12px rgba(0,0,0,.12); }
 .lc-notes { width: 100%; margin-top: 34px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; flex: 1; padding-bottom: 12px; scrollbar-width: none; }
 .lc-notes::-webkit-scrollbar { display: none; }
-.lc-note { position: relative; flex: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; border-radius: 22px; text-align: left; color: #fff; font: inherit; background: rgba(70,50,110,.42); backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3); }
+.lc-note { position: relative; flex: none; touch-action: pan-y; display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; border-radius: 22px; text-align: left; color: #fff; font: inherit; background: rgba(70,50,110,.42); backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3); }
 .lc-note img { width: 38px; height: 38px; border-radius: 9px; flex: none; }
 .lc-note-t { flex: 1; min-width: 0; }
 .lc-note-t b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -625,7 +625,7 @@ div.ig-frow-main { cursor: default; }
 .ig-home-top { display: grid; grid-template-columns: 44px 1fr 44px; height: 52px; padding: 0 6px; }
 .ig-home-top .ig-logo { text-align: center; padding: 0; line-height: 52px; }   /* 字型、大小和原本一樣 */
 .ig-act-ico { position: relative; }
-.ig-act-ico .ig-tab-dot { bottom: 6px; }
+.ig-act-ico .ig-tab-dot { bottom: -2px; }
 .ig-home-top .ig-ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #000; background: none; border: 0; padding: 0; }
 .ig-home-top .ig-ico svg { width: 27px; height: 27px; }
 .ig-stories-row { gap: 12px; padding: 6px 12px 12px; border-bottom: 0; }

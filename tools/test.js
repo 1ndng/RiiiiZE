@@ -75,6 +75,12 @@ async function open(browser, base, seed, opt) {
 async function curScene(p) {
   return p.evaluate(() => { const s = (window.STORY && STORY.scene && STORY.scene()) || ''; if (s === '__narrate') { const v = document.getElementById('vn-box') || document.querySelector('.vn'); if (v) v.click(); } return s; });
 }
+// 試玩版的最後一天（data.js 的 game.trialEnd 前一天）：{ day, md }
+const TRIAL_LAST = (() => {
+  const m = /trialEnd:\s*"(\d\d)-(\d\d)"/.exec(require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'data.js'), 'utf8'));
+  const d = new Date(2025, +m[1] - 1, +m[2] - 1), day = Math.round((d - new Date(2025, 8, 1)) / 864e5) + 1;
+  return { day, md: String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
+})();
 const NIGHT7_FLAGS = { alarm_done: 1, intro_done: 1, 'daychat_09-07': 1, daychat_0907_helper: 1 };
 function played(extra) {
   return Object.assign({
@@ -241,6 +247,40 @@ const TESTS = [
     if (!(await watch('晚安 祝夢到我', 8000))) throw new Error('關鍵字回覆之前沒有「輸入中」');
     await p.evaluate(() => { SITE_DATA.kakao.live.push({ id: 't_live', when: 't_live_go', room: 'f2', text: '測試即時訊息' }); SOSHO.setFlag('t_live_go'); });
     if (!(await watch('測試即時訊息', 8000))) throw new Error('即時訊息之前沒有「輸入中」');
+    return p;
+  }],
+  ['解鎖後過幾秒的即時訊息：手機鎖著不傳，從這次解鎖開始算秒數（不是從第一次解鎖）；通知往左滑清掉（不算已讀）', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': Object.assign({ phone_unlocked: 1 }, NIGHT7_FLAGS), 'riiiize-kakao': { since: { phone_unlocked: 1 } } }), { keepFreePhone: true });
+    await p.evaluate(() => {
+      document.querySelectorAll('.vn, .fp-ask').forEach(e => e.remove());
+      const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l);
+      SITE_DATA.kakao.live.push({ id: 't_unlock3', when: 'phone_unlocked', delay: 3000, room: 'f2', text: '解鎖後三秒' });
+      SOSHO.lock({ onUnlock: function () {} });
+    });
+    const got = () => p.evaluate(() => ((JSON.parse(localStorage.getItem('riiiize-kakao') || '{}').msgs || {}).f2 || []).some(m => m.text === '解鎖後三秒'));
+    await sleep(4000);
+    if (await got()) throw new Error('手機還鎖著就傳來了');
+    await p.mouse.move(195, 780); await p.mouse.down(); await p.mouse.move(195, 300, { steps: 10 }); await p.mouse.up(); await sleep(600);
+    for (const c of '1014') { await p.click('[data-lock="' + c + '"]'); await sleep(60); }
+    await sleep(1800);
+    if (await got()) throw new Error('解鎖後不到 3 秒就傳來了');
+    await sleep(3500);
+    if (!(await got())) throw new Error('解鎖後 3 秒要傳來');
+    // 通知中心：往左滑清掉
+    await p.evaluate(() => { location.hash = '#/home'; }); await sleep(300);
+    await p.click('#nc-pull'); await sleep(500);
+    const card = await p.$('#nc .lc-note[data-nkey*="解鎖後三秒"]');
+    if (!card) throw new Error('通知中心沒有這則通知');
+    const bx = await card.boundingBox();
+    await p.mouse.move(bx.x + bx.width - 20, bx.y + bx.height / 2); await p.mouse.down();
+    await p.mouse.move(bx.x + 20, bx.y + bx.height / 2, { steps: 8 }); await p.mouse.up(); await sleep(700);
+    if (await p.$('#nc .lc-note[data-nkey*="解鎖後三秒"]')) throw new Error('往左滑沒有清掉');
+    if (!(await p.$('#nc'))) throw new Error('滑掉通知不該收起通知中心');
+    if ((await p.evaluate(() => location.hash)) !== '#/home') throw new Error('滑掉不該打開聊天室');
+    await p.evaluate(() => { const n = document.getElementById('nc'); if (n) n.remove(); }); await sleep(300);
+    await p.click('#nc-pull'); await sleep(500);
+    if (await p.$('#nc .lc-note[data-nkey*="解鎖後三秒"]')) throw new Error('清掉的通知又出現了');
+    if (!(await p.evaluate(() => SOSHO_KAKAO.unreadList().some(n => n.text === '解鎖後三秒')))) throw new Error('清掉通知不該變成已讀');
     return p;
   }],
   ['每週卡片：星期日晚上按睡覺 → 列出這週每天去了哪裡＋這週加了多少好感，之後到星期一', async (b, base) => {
@@ -515,8 +555,8 @@ const TESTS = [
     if (fx < 2) throw new Error('日程 +1、隨機劇情 +1 應該至少 2：' + sc + ' = ' + fx);
     return p;
   }],
-  ['試玩版：9/28 晚上自由用手機 → 按睡覺出現前方施工中，可以存檔、回到手機畫面', async (b, base) => {
-    const p = await open(b, base, played({ 'riiiize-game': { day: 28, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, freephone_28: 1, 'daychat_09-28': 1 }, riiiizeNoTrial: '0' }));
+  ['試玩版：最後一天晚上自由用手機 → 按睡覺出現前方施工中，可以存檔、回到手機畫面', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: TRIAL_LAST.day, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, ['freephone_' + TRIAL_LAST.day]: 1, ['daychat_' + TRIAL_LAST.md]: 1 }, riiiizeNoTrial: '0' }));
     await p.evaluate(() => { localStorage.removeItem('riiiizeNoTrial'); const l = document.getElementById('lock'); if (l) l.remove(); PLAN.go(); });
     await p.waitForSelector('.trial-end', { timeout: 15000 });
     if (await p.evaluate(() => !!document.querySelector('.vn'))) throw new Error('擋住之後還在播劇情');
@@ -525,13 +565,13 @@ const TESTS = [
     const has = await p.evaluate(() => !!GAME.saves().slots[1]);
     if (!has || !/存檔 1/.test(msg || '')) throw new Error('存檔沒有成功：' + msg);
     await p.click('[data-trial-back]'); await sleep(300);
-    const back = await p.evaluate(() => !document.querySelector('.trial-end') && GAME.day === 28 && GAME.phase === 'night');
+    const back = await p.evaluate(d => !document.querySelector('.trial-end') && GAME.day === d && GAME.phase === 'night', TRIAL_LAST.day);
     if (!back) throw new Error('回到手機畫面失敗');
     return p;
   }],
-  ['試玩版 9/28：先出每週卡片（連點繼續只算一次）→ 前方施工中 → 回到手機畫面，畫面沒有卡住', async (b, base) => {
+  ['試玩版最後一天：先出每週卡片（連點繼續只算一次）→ 前方施工中 → 回到手機畫面，畫面沒有卡住', async (b, base) => {
     const wk = [{ day: 8, act: 'club', met: ['m4'], fx: { aff: { m4: 4 }, pair: {} }, rnd: [] }, { day: 13, act: 'sports', met: ['m4'], fx: { aff: { m4: 10 }, pair: {} }, rnd: [] }];
-    const p = await open(b, base, played({ 'riiiize-game': { day: 28, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, freephone_28: 1, 'daychat_09-28': 1 }, 'riiiize-weekpend': wk, riiiizeNoTrial: '0' }));
+    const p = await open(b, base, played({ 'riiiize-game': { day: TRIAL_LAST.day, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, ['freephone_' + TRIAL_LAST.day]: 1, ['daychat_' + TRIAL_LAST.md]: 1 }, 'riiiize-weekpend': wk, riiiizeNoTrial: '0' }));
     await p.evaluate(() => { localStorage.removeItem('riiiizeNoTrial'); const l = document.getElementById('lock'); if (l) l.remove(); PLAN.go(); });
     await p.waitForSelector('.wk', { timeout: 8000 });
     await p.evaluate(() => { const g = document.querySelector('[data-wk-go]'); g.click(); g.click(); g.click(); });
