@@ -865,13 +865,13 @@ window.SITE_DATA = {
       // 覺醒線索 m6_1（燦榮）：12/7 星期日晚上突然傳來一句話；玩家回任何話 → 觸發
       { id: "helper_0802_a5at0", when: "phone_unlocked", if: { date: "08-02", phase: "night" }, room: "helper", text: "會到來⋯⋯嗎？", delay: 1500 },
       // 成燦：9/21 星期日晚上傳吃漢堡（玩家可以點選項回覆）
-      { id: "f3_0921_1", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", text: "吃🍔ing", time: "下午 10:01" },
-      { id: "f3_0921_2", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", image: "images/sort/story_mx91bn7n6.jpg", time: "下午 10:01", delay: 1500, flag: "f3_0921_2_sent" },
+      { id: "f3_0921_1", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", text: "吃🍔ing", delay: 3000 },
+      { id: "f3_0921_2", when: "phone_unlocked", if: { date: "09-21", phase: "night" }, room: "f3", image: "images/sort/story_mx91bn7n6.jpg", delay: 1500, flag: "f3_0921_2_sent" },
       // 燦榮：9/28 星期日晚上傳照片＋感謝贈與（玩家回任何話 → 「嘿嘿」，見 f6 的 replies）
-      { id: "f6_0928_1", when: "phone_unlocked", if: { date: "09-28", phase: "night" }, room: "f6", image: "images/sort/story_mx90scog5.jpg", time: "下午 9:19" },
-      { id: "f6_0928_2", when: "phone_unlocked", if: { date: "09-28", phase: "night" }, room: "f6", text: "感謝贈與ㅠ_ㅜ", time: "下午 9:19", delay: 1500 },
+      { id: "f6_0928_1", when: "phone_unlocked", if: { date: "09-28", phase: "night" }, room: "f6", image: "images/sort/story_mx90scog5.jpg", delay: 3000 },
+      { id: "f6_0928_2", when: "phone_unlocked", if: { date: "09-28", phase: "night" }, room: "f6", text: "感謝贈與ㅠ_ㅜ", delay: 1500 },
       { id: "anton_1207", when: "phone_unlocked", if: { date: "12-07", phase: "night" }, room: "f6", text: "你有看過〈Another Life〉的歌詞嗎？", flag: "anton_1207" },
-      { id: "g_council_1005_fcrs0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "明天！記得要開會哦" },
+      { id: "g_council_1005_fcrs0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "明天！記得要開會哦", delay: 3000 },
       { id: "g_council_1005_i2zj0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "目標是確定好主題和各種行政事宜～", delay: 1500 },
       { id: "g_council_1005_i2zj0_ezmv", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f2", delay: 1500, text: "OK" },
       { id: "g_council_1005_i2zj0_ezmv_g51j", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f5", delay: 1500, text: "收~" },
