@@ -99,7 +99,6 @@ RIIIZE_ADD({
 
     // 劇情名稱：中秋節
     x_mxaefvnf: [
-      { text: "" },
       { bg: "images/bg/wander.jpg" },
       { text: "今天是中秋節。" },
       { text: "你們迅速開完會後，便相約出遊。" },
