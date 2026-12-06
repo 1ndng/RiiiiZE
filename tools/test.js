@@ -685,23 +685,6 @@ const TESTS = [
     if (await p.evaluate(() => SITE_DATA.photos.photos.filter(x => x.saved).length) !== 2) throw new Error('重新整理之後還要在相簿裡');
     return p;
   }],
-  ['IG 有新貼文：分頁列「首頁」下面有紅點，打開首頁就消失', async (b, base) => {
-    const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'night' }, 'riiiize-flags': Object.assign({ freephone_14: 1, 'daychat_09-14': 1, giftdone_14: 1, phone_unlocked: 1 }, NIGHT7_FLAGS) }));
-    await p.evaluate(() => { document.querySelectorAll('#lock, .vn, .fp-ask').forEach(e => e.remove()); document.getElementById('phone').classList.remove('locked'); location.hash = '#/ig/home'; });
-    await sleep(800);
-    const dot = () => p.$('#ig-tabbar a[href="#/ig/home"] .ig-tab-dot');
-    await p.evaluate(() => { location.hash = '#/ig'; }); await sleep(600);
-    if (await dot()) throw new Error('看過首頁之後不該有紅點');
-    await p.evaluate(() => { const I = SITE_DATA.instagram; I.posts.push(Object.assign({}, I.posts[0], { from: '09-10', sort: undefined })); location.hash = '#/ig/home'; location.hash = '#/ig'; });
-    await sleep(600);
-    await p.evaluate(() => { location.hash = '#/home'; }); await sleep(200);
-    await p.evaluate(() => { location.hash = '#/ig'; }); await sleep(600);
-    if (!(await dot())) throw new Error('有新貼文：首頁分頁要有紅點');
-    await p.click('#ig-tabbar a[href="#/ig/home"]'); await sleep(600);
-    await p.evaluate(() => { location.hash = '#/ig'; }); await sleep(600);
-    if (await dot()) throw new Error('打開首頁之後紅點要消失');
-    return p;
-  }],
   ['IG 首頁、發文、限動、通知：主畫面點 IG → 首頁動態；從手機選照片發文／限動；下週打開手機有讚（少於粉絲數、名字是成員）→ 通知、鎖定畫面、通知中心', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 14, phase: 'night' }, 'riiiize-flags': Object.assign({ freephone_14: 1, 'daychat_09-14': 1, giftdone_14: 1, phone_unlocked: 1 }, NIGHT7_FLAGS) }));
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn').forEach(v => v.parentNode.removeChild(v)); location.hash = '#/home'; });

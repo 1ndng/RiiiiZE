@@ -1883,27 +1883,14 @@
   }
 
   // ---- 分頁列 ----
-  // 首頁有還沒看過的新貼文 → 分頁列「首頁」下面有紅點；打開首頁就消失（記在 riiiize-igfeedseen，重新開始會清掉）
-  var FEED_KEY = 'riiiize-igfeedseen';
-  function feedKeys() {   // 首頁動態裡、後來才出現的貼文（寫了 from／if）
-    return feedItems().filter(function (x) { var p = x.g.posts[x.i]; return p && (p.from != null || p.if != null); }).map(function (x) { return postKey(x.g, x.i); });
-  }
-  function feedSeen() { try { return JSON.parse(localStorage.getItem(FEED_KEY)) || {}; } catch (e) { return {}; } }
-  function feedNew() { var seen = feedSeen(); return feedKeys().some(function (k) { return !seen[k]; }); }
-  function feedMark() {
-    var seen = feedSeen(), ch = false;
-    feedKeys().forEach(function (k) { if (!seen[k]) { seen[k] = 1; ch = true; } });
-    if (ch) try { localStorage.setItem(FEED_KEY, JSON.stringify(seen)); } catch (e) {}
-  }
   function igTabbar(on) {
     var bar = $('#ig-tabbar'), me = currentAccount();   // 首頁、＋、個人主頁（通知在首頁右上角的 ♡）
     if (!bar) return;
     bar.hidden = !on;
     if (!on) { $('#app-ig').classList.remove('ig-has-tabs'); return; }
     $('#app-ig').classList.add('ig-has-tabs');
-    if (on === 'home') feedMark();
     bar.innerHTML =
-      '<a href="#/ig/home"' + (on === 'home' ? ' class="on"' : '') + ' aria-label="' + esc(MT.home) + '">' + ICON.igHome + (on !== 'home' && feedNew() ? '<i class="ig-tab-dot"></i>' : '') + '</a>' +
+      '<a href="#/ig/home"' + (on === 'home' ? ' class="on"' : '') + ' aria-label="' + esc(MT.home) + '">' + ICON.igHome + '</a>' +
       '<button type="button" data-ig-new aria-label="' + esc(MT.newTitle) + '">' + ICON.igNew + '</button>' +
       '<a href="#/ig"' + (on === 'me' ? ' class="on"' : '') + ' aria-label="me"><img src="' + esc(me.avatar) + '" alt=""></a>';
   }
