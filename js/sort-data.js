@@ -170,18 +170,6 @@ window.SORT_ITEMS = [
   "updated": 1796470193477
  },
  {
-  "id": "mxabywqsgnvv",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxabwu71h17s_mxabyuj36.jpg"
-  ],
-  "dateISO": "2026-12-05",
-  "timeHM": "09:35",
-  "created": 1796470193476,
-  "updated": 1796470193476
- },
- {
   "id": "mxabywqsultu",
   "app": "lib",
   "status": "draft",
@@ -211,18 +199,6 @@ window.SORT_ITEMS = [
   "status": "draft",
   "images": [
    "images/sort/mxabwu71h17s_mxabyuj310.jpg"
-  ],
-  "dateISO": "2026-12-05",
-  "timeHM": "03:13",
-  "created": 1796470193476,
-  "updated": 1796470193476
- },
- {
-  "id": "mxabywqsbw4p",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxabwu71h17s_mxabyuj311.jpg"
   ],
   "dateISO": "2026-12-05",
   "timeHM": "03:13",
@@ -620,28 +596,6 @@ window.SORT_ITEMS = [
   "updated": 1796448726505
  },
  {
-  "id": "mx9z6s0sdhq1",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/story_mx91hcgn5.jpg"
-  ],
-  "dateISO": "2026-02-01",
-  "created": 1796448725596,
-  "updated": 1796448725596
- },
- {
-  "id": "mx9z6re8zcik",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/story_mx91hcgn6.jpg"
-  ],
-  "dateISO": "2026-02-01",
-  "created": 1796448724784,
-  "updated": 1796448724784
- },
- {
   "id": "mx9z6qteyryj",
   "app": "lib",
   "status": "draft",
@@ -664,26 +618,6 @@ window.SORT_ITEMS = [
   "updated": 1796448723213
  },
  {
-  "id": "mx9z5ny6j8a4",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/story_mx91bn7n1.jpg"
-  ],
-  "created": 1796448673662,
-  "updated": 1796448673662
- },
- {
-  "id": "mx9z5mwd0cjc",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/story_mx91bn7n2.jpg"
-  ],
-  "created": 1796448672301,
-  "updated": 1796448672301
- },
- {
   "id": "mx9z5m9ivzhb",
   "app": "lib",
   "status": "draft",
@@ -702,26 +636,6 @@ window.SORT_ITEMS = [
   ],
   "created": 1796448670654,
   "updated": 1796448670654
- },
- {
-  "id": "mx9z5kzuoxd1",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/story_mx91bn7n5.jpg"
-  ],
-  "created": 1796448669834,
-  "updated": 1796448669834
- },
- {
-  "id": "mx9z5kd6ev4u",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/story_mx91bn7n7.jpg"
-  ],
-  "created": 1796448669018,
-  "updated": 1796448669018
  },
  {
   "id": "mx9z5jrnuz1w",
