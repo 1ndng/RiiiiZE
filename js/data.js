@@ -927,6 +927,34 @@ window.SITE_DATA = {
         cast: "m1",
         name: "Shotaro",   // 預設顯示的名字（玩家可以在個人檔案改成自己的備註）；大頭照用 cast 的
         status: "",
+        // 打給將太郎：「想聽你的聲音」第一次選才好感 +1（之後再選不加）
+        call: { start: "start", nodes: {
+          start: { lines: [
+            { who: "them", text: "喂～{name}？" },
+            { who: "them", text: "怎麼突然打來了，我剛剛在練舞，現在正好在休息。" }
+          ], choices: [
+            { label: "想聽你的聲音", next: "voice", if: { notFlag: "call_m1_voice" }, effects: { aff: { m1: 1 } } },
+            { label: "想聽你的聲音", next: "voice", if: { flag: "call_m1_voice" } },
+            { label: "沒事，打錯了", next: "wrong" }
+          ] },
+          voice: { flag: "call_m1_voice", lines: [
+            { who: "them", text: "欸？" },
+            { who: "them", text: "好突然，但是很開心。" },
+            { who: "them", text: "……" },
+            { who: "them", text: "我有很多事情都想跟你分享～" },
+            { who: "them", text: "但我要回去練舞了，等等我再打給你！" },
+            { who: "them", text: "那我回去練習了！" },
+            { who: "them", text: "{name}希望下次你也可以打給我。" }
+          ] },
+          wrong: { lines: [
+            { who: "them", text: "咦——" },
+            { who: "them", text: "那你原本是要打給誰ㅎㅎ" },
+            { who: "them", text: "算了。" },
+            { who: "them", text: "那你快去打給那個人吧，掰掰～" },
+            { who: "them", text: "那我回去練習了！" },
+            { who: "them", text: "{name}希望下次你也可以打給我。" }
+          ] }
+        } },
         unread: 0,
         messages: [],
         replies: [

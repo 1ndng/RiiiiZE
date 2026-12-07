@@ -1029,6 +1029,27 @@ const TESTS = [
     if (!(await p.evaluate(() => SOSHO.hasFlag('photos_hidden_unlocked')))) throw new Error('沒有記錄旗標');
     return p;
   }],
+  ['打給將太郎：接起來 → 選「想聽你的聲音」第一次好感 +1，第二次不加；「打錯了」也會掛斷', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }), { keepFreePhone: true });
+    await p.evaluate(() => { SITE_DATA.storySpeed = 1; const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn, .fp-ask').forEach(e => e.remove()); location.hash = '#/kakao/chat/f1'; });
+    await sleep(800);
+    const talk = async label => {
+      await p.click('.kk-chat-head [data-kcall]');
+      await p.waitForSelector('[data-kc-choice]', { timeout: 15000 });
+      await p.locator('[data-kc-choice]', { hasText: label }).first().click();
+      for (let i = 0; i < 120 && (await p.$('.kc')); i++) await sleep(250);
+      if (await p.$('.kc')) throw new Error('通話沒有結束');
+      return p.evaluate(() => document.body.dataset.lastCaps || '');
+    };
+    const a0 = await p.evaluate(() => GAME.stat('aff', 'm1'));
+    await talk('想聽你的聲音');
+    const a1 = await p.evaluate(() => GAME.stat('aff', 'm1'));
+    if (a1 !== a0 + 1) throw new Error('第一次沒有 +1：' + a0 + ' → ' + a1);
+    await talk('想聽你的聲音');
+    if (await p.evaluate(() => GAME.stat('aff', 'm1')) !== a1) throw new Error('第二次不該再加');
+    await talk('打錯了');
+    return p;
+  }],
   ['強制聊天：不能離開聊天室', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-plan': { months: {}, days: {} } }));
     await clickStory(p, async () => (await p.evaluate(() => location.hash)).indexOf('#/kakao/chat/') === 0, 250);   // 中間有元彬的出場動畫（9 秒）
