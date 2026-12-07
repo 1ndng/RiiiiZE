@@ -242,7 +242,7 @@ const TESTS = [
     const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }), { keepFreePhone: true });
     await p.evaluate(() => {
       const f = SITE_DATA.kakao.friends.find(x => x.id === 'f2');
-      f.replies.unshift({ keywords: ['測自拍'], random: true, reply: ['自拍A', '自拍B', ['自拍C', '自拍C2']] });
+      f.replies.unshift({ keywords: ['測隨機ㄅ'], random: true, reply: ['自拍A', '自拍B', ['自拍C', '自拍C2']] });
       f.defaultReply = ['預設回覆'];
       const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn, .fp-ask').forEach(e => e.remove()); location.hash = '#/kakao/chat/f2';
     });
@@ -251,7 +251,7 @@ const TESTS = [
     const got = [];
     for (let n = 0; n < 4; n++) {
       const before = (await them()).length;
-      await p.fill('#kk-form [name=m]', '給我測自拍'); await p.evaluate(() => document.querySelector('#kk-form').requestSubmit());
+      await p.fill('#kk-form [name=m]', '給我測隨機ㄅ'); await p.evaluate(() => document.querySelector('#kk-form').requestSubmit());
       // 等到回完（連續 2.5 秒沒有新訊息、沒有「輸入中」）
       let last = before, still = 0;
       for (let i = 0; i < 80 && still < 2500; i++) { await sleep(250); const now = (await them()).length; if (now !== last || (await p.$('.kk-typing')) || now === before) { last = now; still = 0; } else still += 250; }
@@ -984,6 +984,11 @@ const TESTS = [
     if (await p.evaluate(() => location.hash) !== '#/kakao/chat/f1') throw new Error('沒有打開將太郎的聊天室');
     if (await p.evaluate(() => GAME.stat('awake', 'm1')) !== 0) throw new Error('還沒傳就算了線索');
     await p.click('#kk-choices .kk-chip'); await sleep(200); await p.click('.kk-send');
+    // 選項裡的換行要留著（輸入框是單行，不能從輸入框拿文字）
+    if (await p.evaluate(() => SITE_DATA.clues.m1_1.chat.steps[0].choices[0].text.indexOf('\n') >= 0)) {
+      await sleep(300);
+      if (await p.evaluate(() => [...document.querySelectorAll('.kk-msg.me .kk-bubble')].pop().innerText.indexOf('\n') < 0)) throw new Error('傳出去的訊息換行不見了');
+    }
     for (let i = 0; i < 80 && !(await p.evaluate(() => GAME.stat('awake', 'm1'))); i++) await sleep(300);
     if (await p.evaluate(() => GAME.stat('awake', 'm1')) !== 1) throw new Error('聊完沒有算線索');
     await clickStory(p);

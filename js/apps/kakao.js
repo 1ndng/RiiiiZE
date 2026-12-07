@@ -303,9 +303,10 @@
     form.m.addEventListener('input', function () { form.querySelector('.kk-send').disabled = !form.m.value.trim(); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var text = form.m.value.trim();
-      if (!text) return;
       var chosen = picked, set = activeChoices(f);
+      // 選了選項：用選項原本的文字（輸入框是單行，會把換行吃掉）
+      var text = chosen ? String(F(chosen.o.text) || '').trim() : form.m.value.trim();
+      if (!text) return;
       var mine = { from: 'me', text: text, time: (chosen && chosen.o.time) || nowTime() };   // 選項寫了 time = 用那個時間
       if (chosen && chosen.o.image) mine.image = chosen.o.image;   // 選項可以附一張照片（強制傳送照片）
       if (chosen && chosen.o.video) mine.video = chosen.o.video;   // 選項也可以附一段影片（強制傳送影片）
