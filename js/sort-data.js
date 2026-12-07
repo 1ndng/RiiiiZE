@@ -821,16 +821,6 @@ window.SORT_ITEMS = [
   "updated": 1796448657372
  },
  {
-  "id": "mx9z5aur9k1o",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/story_mx9166zf7.jpg"
-  ],
-  "created": 1796448656691,
-  "updated": 1796448656691
- },
- {
   "id": "mx9z5a44lq8q",
   "app": "lib",
   "status": "draft",
