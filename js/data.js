@@ -880,7 +880,8 @@ window.SITE_DATA = {
       { id: "g_council_1005_ljxf0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f3", text: "ㅠㅠ", delay: 1500 },
       { id: "g_council_1005_m62b0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "@{name} 記得喔！", delay: 1500 },
       { id: "f5_0412_08vf0", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", image: "images/sort/story_mx9t08sl1.jpg" },
-      { id: "f5_0412_08vf0_19jz", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", delay: 1500, text: "去看了蜘蛛人" }
+      { id: "f5_0412_08vf0_19jz", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", delay: 1500, text: "去看了蜘蛛人" },
+      { id: "f4_1012_49db0", when: "phone_unlocked", if: { date: "10-12", phase: "night" }, room: "f4", image: "images/sort/story_mx9166zf7.jpg", delay: 3000 }
     ],
     // 來電：達成 when 的旗標後過 delay 毫秒，room 這個好友打來（任何畫面都會跳出來；手機解鎖後才會響）
     //   ringFor = 響多久沒接就算未接（預設 30 秒）
@@ -1094,6 +1095,7 @@ window.SITE_DATA = {
           { keywords: ["在幹嘛", "做什麼", "忙什麼", "忙嗎", "幹什麼", "在嗎", "有空嗎"], reply: ["練吉他"] },
           { keywords: ["哈哈", "笑死", "好笑", "ㅋㅋ"], reply: ["什麼呀"] },
           { keywords: ["寶貝", "寶寶", "心肝"], reply: ["什麼啊"] },
+          { keywords: [], if: { date: "10-12", notFlag: "kw_f4_mxcv7m0m" }, typing: [1500, 600, 1500], reply: [ { text: "我傳錯了⋯⋯", flag: "kw_f4_mxcv7m0m" } ] },
         ],
         defaultReply: ["知道了"]
       },
