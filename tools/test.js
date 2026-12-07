@@ -238,6 +238,31 @@ const TESTS = [
     if (log.join() !== 'chat,scene:__s1,scene:__h') throw new Error('播放順序：' + log.join());
     return p;
   }],
+  ['關鍵字隨機回一則（random）：每次從裡面挑一則，傳過的不再傳；全部傳完就照沒打到關鍵字處理', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }), { keepFreePhone: true });
+    await p.evaluate(() => {
+      const f = SITE_DATA.kakao.friends.find(x => x.id === 'f2');
+      f.replies.unshift({ keywords: ['測自拍'], random: true, reply: ['自拍A', '自拍B', ['自拍C', '自拍C2']] });
+      f.defaultReply = ['預設回覆'];
+      const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn, .fp-ask').forEach(e => e.remove()); location.hash = '#/kakao/chat/f2';
+    });
+    await sleep(800);
+    const them = () => p.evaluate(() => ((JSON.parse(localStorage.getItem('riiiize-kakao') || '{}').msgs || {}).f2 || []).filter(m => m.from !== 'me').map(m => m.text));
+    const got = [];
+    for (let n = 0; n < 4; n++) {
+      const before = (await them()).length;
+      await p.fill('#kk-form [name=m]', '給我測自拍'); await p.evaluate(() => document.querySelector('#kk-form').requestSubmit());
+      // 等到回完（連續 2.5 秒沒有新訊息、沒有「輸入中」）
+      let last = before, still = 0;
+      for (let i = 0; i < 80 && still < 2500; i++) { await sleep(250); const now = (await them()).length; if (now !== last || (await p.$('.kk-typing')) || now === before) { last = now; still = 0; } else still += 250; }
+      got.push((await them()).slice(before));
+    }
+    const firsts = got.slice(0, 3).map(x => x[0]).sort().join();
+    if (firsts !== '自拍A,自拍B,自拍C') throw new Error('前三次要各回一則、不重複：' + JSON.stringify(got));
+    const c = got.find(x => x[0] === '自拍C'); if (!c || c[1] !== '自拍C2') throw new Error('一個選項是好幾則時要全部傳：' + JSON.stringify(c));
+    if ((got[3] || [])[0] !== '預設回覆') throw new Error('全部傳完要照沒打到關鍵字處理：' + JSON.stringify(got[3]));
+    return p;
+  }],
   ['輸入中：關鍵字回覆、即時訊息傳來之前都會先顯示「輸入中」', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }), { keepFreePhone: true });
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn, .fp-ask').forEach(e => e.remove()); location.hash = '#/kakao/chat/f2'; });

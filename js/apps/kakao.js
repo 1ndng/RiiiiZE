@@ -381,6 +381,7 @@
   }
 
   // 關鍵字自動回覆：訊息包含任一個 keyword → 依序送出 reply
+  //   random: true = 從 reply 裡隨機挑一則傳（傳過的不再傳，記在 riiiize-kakao 的 kwUsed；全部傳完就不再觸發）
   var typing = {};   // 正在顯示「輸入中」的聊天室
   // 「輸入中」要顯示多久：看字數（和每晚聊天一樣）
   function typingMs(line) { var t = line && typeof line === 'object' ? line.text : line; return 900 + Math.min(1600, String(t || '').length * 40); }
@@ -396,6 +397,17 @@
       var kws = r.keywords || [];
       var hit = !kws.length || kws.some(function (k) { return k && lower.indexOf(String(k).toLowerCase()) >= 0; });
       if (hit && (r.exclude || []).some(function (k) { return lower.indexOf(String(k).toLowerCase()) >= 0; })) hit = false;
+      if (hit && r.random) {
+        // random：從 reply 裡隨機挑一則（傳過的不再傳；全部傳過 → 這條不算，往下找／預設回覆）
+        var all = [].concat(r.reply || []), rk = f.id + '|' + [].concat(r.keywords || []).join('/'), st0 = state();
+        var used = ((st0.kwUsed = st0.kwUsed || {})[rk] = st0.kwUsed[rk] || []);
+        var left = all.map(function (_, j) { return j; }).filter(function (j) { return used.indexOf(j) < 0; });
+        if (!left.length) return false;
+        var pick = left[Math.floor(Math.random() * left.length)];
+        used.push(pick); S().save(KEY, st0);
+        rule = r; lines = [].concat(all[pick]); fx(r.effects);   // 一個選項也可以是好幾則：["…", "…"]
+        return true;
+      }
       if (hit) { rule = r; lines = [].concat(r.reply || []); fx(r.effects); }
       return hit;
     });
