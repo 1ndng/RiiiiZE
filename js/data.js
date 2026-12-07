@@ -735,8 +735,10 @@ window.SITE_DATA = {
    * hiddenPasscode：打開「已隱藏」相簿要輸入的密碼（留空 "" = 不鎖）；解開時記錄旗標 photos_hidden_unlocked
    */
   photos: {
-    hiddenPasscode: "0000",
-    hiddenAlwaysWrong: true,       // 目前「已隱藏」不管輸入什麼密碼都算錯（之後要開放時改成 false）
+    hiddenPasscode: "0904",
+    hiddenAlwaysWrong: false,      // true = 不管輸入什麼密碼都算錯
+    wrongHint: "？？？？？生日",     // 輸錯 wrongHintAfter 次之後，「輸入密碼來檢視」改成這句提示
+    wrongHintAfter: 5,
     photos: [],   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
     albums: [
       { id: "amx87op", name: "🦌別亂撞", cast: ["m3"] },

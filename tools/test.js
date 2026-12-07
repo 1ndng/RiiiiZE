@@ -1007,6 +1007,23 @@ const TESTS = [
     if (await p.evaluate(() => GAME.stat('awake', 'm4')) !== 1) throw new Error('留言後沒有算線索');
     return p;
   }],
+  ['相簿「已隱藏」：密碼 data.js 的 hiddenPasscode；輸錯 5 次提示換成 wrongHint；輸對才打開', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); location.hash = '#/photos/album/hidden'; });
+    await p.waitForSelector('#pt-lock-dots', { timeout: 8000 });
+    const P = await p.evaluate(() => SITE_DATA.photos);
+    if (P.hiddenAlwaysWrong) return p;
+    const press = async code => { for (const k of code) { await p.click('[data-ppin="' + k + '"]'); await sleep(60); } await sleep(700); };
+    const wrong = P.hiddenPasscode === '1111' ? '2222' : '1111';
+    for (let i = 0; i < (P.wrongHintAfter || 5) - 1; i++) await press(wrong);
+    if (P.wrongHint && (await p.evaluate(() => document.getElementById('pt-lock-hint').textContent)) === P.wrongHint) throw new Error('還沒輸錯夠多次就出現提示');
+    await press(wrong);
+    if (P.wrongHint && (await p.evaluate(() => document.getElementById('pt-lock-hint').textContent)) !== P.wrongHint) throw new Error('輸錯夠多次沒有出現提示');
+    await press(P.hiddenPasscode);
+    if (await p.$('#pt-lock-dots')) throw new Error('輸入正確密碼沒有打開');
+    if (!(await p.evaluate(() => SOSHO.hasFlag('photos_hidden_unlocked')))) throw new Error('沒有記錄旗標');
+    return p;
+  }],
   ['強制聊天：不能離開聊天室', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-plan': { months: {}, days: {} } }));
     await clickStory(p, async () => (await p.evaluate(() => location.hash)).indexOf('#/kakao/chat/') === 0, 250);   // 中間有元彬的出場動畫（9 秒）
