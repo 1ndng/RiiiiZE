@@ -881,7 +881,9 @@ window.SITE_DATA = {
       { id: "g_council_1005_m62b0", when: "phone_unlocked", if: { date: "10-05", phase: "night" }, room: "g_council", from: "f1", text: "@{name} 記得喔！", delay: 1500 },
       { id: "f5_0412_08vf0", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", image: "images/sort/story_mx9t08sl1.jpg" },
       { id: "f5_0412_08vf0_19jz", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", delay: 1500, text: "去看了蜘蛛人" },
-      { id: "f4_1012_49db0", when: "phone_unlocked", if: { date: "10-12", phase: "night" }, room: "f4", image: "images/sort/story_mx9166zf7.jpg", delay: 3000 }
+      { id: "f4_1012_49db0", when: "phone_unlocked", if: { date: "10-12", phase: "night" }, room: "f4", image: "images/sort/story_mx9166zf7.jpg", delay: 3000 },
+      { id: "f2_1019_ifwk0", when: "phone_unlocked", if: { date: "10-19", phase: "night" }, room: "f2", image: "images/sort/mxabwu71h17s_mxabyuj31.jpg", flag: "f2_1019_ifwk0_sent" },
+      { id: "f2_1019_ifwk0_izq6", when: "phone_unlocked", if: { date: "10-19", phase: "night" }, room: "f2", delay: 1500, text: "看比賽 你來嗎？" }
     ],
     // 來電：達成 when 的旗標後過 delay 毫秒，room 這個好友打來（任何畫面都會跳出來；手機解鎖後才會響）
     //   ringFor = 響多久沒接就算未接（預設 30 秒）
@@ -957,6 +959,13 @@ window.SITE_DATA = {
           { keywords: ["在幹嘛", "做什麼", "忙什麼", "忙嗎", "幹什麼", "在嗎", "有空嗎"], reply: ["正在練舞ㅎㅎ"] },
           { keywords: ["哈哈", "笑死", "好笑", "ㅋㅋ"], reply: ["😝"] },
           { keywords: ["寶貝", "寶寶", "心肝"], reply: ["嘿嘿✿"] },
+          { keywords: ["自拍", "照片", "看看臉", "想看你"], typing: [1500, 600, 1500], reply: [
+            { image: "images/sort/story_mx91szai3.jpg" },
+            { image: "images/sort/story_mx91szai5.jpg" },
+            { image: "images/sort/story_mx91szai6.jpg" },
+            { image: "images/sort/story_mx91szai8.jpg" },
+            { image: "images/sort/story_mx91szai9.jpg" }
+          ], random: true },
         ],
         defaultReply: ["ㅎㅎ☺️"]
       },
@@ -1005,8 +1014,18 @@ window.SITE_DATA = {
           { keywords: ["在幹嘛", "做什麼", "忙什麼", "忙嗎", "幹什麼", "在嗎", "有空嗎"], reply: ["遊戲正打得火熱"] },
           { keywords: ["哈哈", "笑死", "好笑", "ㅋㅋ"], reply: ["很有趣呢"] },
           { keywords: ["寶貝", "寶寶", "心肝"], reply: ["怎麼了寶貝"] },
+          { keywords: ["自拍", "照片", "看看臉", "想看你"], typing: [1500, 600, 1500], reply: [
+            { image: "images/sort/story_mx91hcgn1.jpg" },
+            { image: "images/sort/story_mx91hcgn2.jpg" },
+            { image: "images/sort/story_mx91hcgn3.jpg" },
+            { image: "images/sort/story_mx91hcgn5.jpg" },
+            { image: "images/sort/story_mx91hcgn6.jpg" }
+          ], random: true },
         ],
-        defaultReply: ["哦！"]
+        defaultReply: ["哦！"],
+        choices: [
+          { id: "live_f2_1019_ifwk0", if: { flag: "f2_1019_ifwk0_sent" }, options: [ { text: "來", reply: ["等等見"] }, { text: "不來", reply: ["真可惜呢"] } ] }
+        ]
       },
       {
         id: "f3",
@@ -1047,6 +1066,13 @@ window.SITE_DATA = {
           { keywords: ["在幹嘛", "做什麼", "忙什麼", "忙嗎", "幹什麼", "在嗎", "有空嗎"], reply: ["等等要去踢足球"] },
           { keywords: ["哈哈", "笑死", "好笑", "ㅋㅋ"], reply: ["ㅋㅋㅋㅋㅋ"] },
           { keywords: ["寶貝", "寶寶", "心肝"], reply: ["嗯呢！"] },
+          { keywords: ["自拍", "照片", "看看臉", "想看你"], typing: [1500, 600, 1500], reply: [
+            { image: "images/sort/mxabwu71h17s_mxabyuj311.jpg" },
+            { image: "images/sort/story_mx91bn7n1.jpg" },
+            { image: "images/sort/story_mx91bn7n2.jpg" },
+            { image: "images/sort/story_mx91bn7n5.jpg" },
+            { image: "images/sort/story_mx91bn7n7.jpg" }
+          ], random: true },
         ],
         choices: [
           { id: "live_f3_0921_2", if: { flag: "f3_0921_2_sent" }, options: [
@@ -1064,7 +1090,6 @@ window.SITE_DATA = {
         unread: 0,
         messages: [],
         replies: [
-          // 日常關鍵字（不限條件，排在特殊規則後面）
           { keywords: ["生日快樂", "Happy Birthday", "HBD", "生日粗卡", "生快"], if: { date: "03-02" }, reply: ["謝謝~"] },
           { keywords: ["討厭你", "不喜歡你", "煩你", "不爽你", "hate you", "hate u", "不理你", "不想理你", "不在乎你", "不管你"], exclude: ["不討厭你"], reply: ["別開這種玩笑", "別討厭我"] },
           { keywords: ["恨你", "滾", "去死"], exclude: ["不恨你"], reply: ["……希望你能跟我說原因"] },
@@ -1095,7 +1120,14 @@ window.SITE_DATA = {
           { keywords: ["在幹嘛", "做什麼", "忙什麼", "忙嗎", "幹什麼", "在嗎", "有空嗎"], reply: ["練吉他"] },
           { keywords: ["哈哈", "笑死", "好笑", "ㅋㅋ"], reply: ["什麼呀"] },
           { keywords: ["寶貝", "寶寶", "心肝"], reply: ["什麼啊"] },
-          { keywords: [], if: { date: "10-12", notFlag: "kw_f4_mxcv7m0m" }, typing: [1500, 600, 1500], reply: [ { text: "我傳錯了⋯⋯", flag: "kw_f4_mxcv7m0m" } ] },
+          { keywords: ["自拍", "照片", "看看臉", "想看你"], typing: [1500, 600, 1500], reply: [
+            { image: "images/sort/mxabwu71h17s_mxabyuj36.jpg" },
+            { image: "images/sort/story_mx9166zf4.jpg" },
+            { image: "images/sort/story_mx9166zf5.jpg" },
+            { image: "images/sort/story_mx9166zf6.jpg" },
+            { image: "images/sort/story_mx9166zf8.jpg" }
+          ], random: true },
+          { keywords: [], if: { date: "10-12", notFlag: "kw_f4_mxcv7m0m" }, typing: [1500, 600, 1500], reply: [ { text: "我傳錯了⋯⋯", flag: "kw_f4_mxcv7m0m" } ] }
         ],
         defaultReply: ["知道了"]
       },
@@ -1139,6 +1171,13 @@ window.SITE_DATA = {
           { keywords: ["在幹嘛", "做什麼", "忙什麼", "忙嗎", "幹什麼", "在嗎", "有空嗎"], reply: ["當然在等你訊息.."] },
           { keywords: ["哈哈", "笑死", "好笑", "ㅋㅋ"], reply: ["這麼好笑？"] },
           { keywords: ["寶貝", "寶寶", "心肝"], reply: ["在撒嬌嗎~"] },
+          { keywords: ["自拍", "照片", "看看臉", "想看你"], typing: [1500, 600, 1500], reply: [
+            { image: "images/sort/story_mx911sbb3.jpg" },
+            { image: "images/sort/story_mx911sbb4.jpg" },
+            { image: "images/sort/story_mx911sbb7.jpg" },
+            { image: "images/sort/story_mx911sbb8.jpg" },
+            { image: "images/sort/story_mx911sbb10.jpg" }
+          ], random: true },
         ],
         defaultReply: ["嗯嗯"]
       },
@@ -1150,8 +1189,14 @@ window.SITE_DATA = {
         unread: 0,
         messages: [],
         replies: [
+          { keywords: ["自拍", "照片", "看看臉", "想看你"], typing: [1500, 600, 1500], reply: [
+            { image: "images/sort/mxabwu71h17s_mxabyuj35.jpg" },
+            { image: "images/sort/story_mx90scog3.jpg" },
+            { image: "images/sort/story_mx90scog4.jpg" },
+            { image: "images/sort/story_mx90yztk1.jpg" },
+            { image: "images/sort/story_mx90yztk3.jpg" }
+          ], random: true },
           { keywords: [], if: { date: "09-28", notFlag: "kw_f6_mx9udhfk" }, typing: [1500, 600, 1500], reply: [ { text: "嘿嘿", flag: "kw_f6_mx9udhfk" } ] },
-          // 日常關鍵字（不限條件，排在特殊規則後面）
           { keywords: ["生日快樂", "Happy Birthday", "HBD", "生日粗卡", "生快"], if: { date: "03-21" }, reply: ["tks~"] },
           { keywords: ["討厭你", "不喜歡你", "煩你", "不爽你", "hate you", "hate u", "不理你", "不想理你", "不在乎你", "不管你"], exclude: ["不討厭你"], reply: ["不相信！"] },
           { keywords: ["恨你", "滾", "去死"], exclude: ["不恨你"], reply: ["🥺"] },
@@ -1181,7 +1226,7 @@ window.SITE_DATA = {
           { keywords: ["真的嗎", "真假", "真的假的", "really"], reply: ["yes"] },
           { keywords: ["在幹嘛", "做什麼", "忙什麼", "忙嗎", "幹什麼", "在嗎", "有空嗎"], reply: ["{name}現在很無聊嗎？"] },
           { keywords: ["哈哈", "笑死", "好笑", "ㅋㅋ"], reply: ["hehehe"] },
-          { keywords: ["寶貝", "寶寶", "心肝"], reply: ["yes baby girl"] },
+          { keywords: ["寶貝", "寶寶", "心肝"], reply: ["yes baby girl"] }
         ],
         defaultReply: ["什麼呀"]
       }
