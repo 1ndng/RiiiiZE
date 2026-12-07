@@ -486,6 +486,18 @@
     dcStarts.push(dcId(def));
     var st = state(); st.dayChat = st.dayChat || {};
     dc = { def: def, room: def.room, i: st.dayChat[dcId(def)] || 0, ask: null, done: done, free: free, last: Date.now() };
+    // intro：在觸發的地方（例如正在看的照片）先用劇情對話框播一段（背景 = 變暗的手機畫面），播完才打開聊天室
+    if (def.intro && dc.i === 0 && window.STORY && !dc.introDone) {
+      var me = dc;
+      setTimeout(function () {
+        window.STORY.play(def.intro, function () { if (dc !== me) return; me.introDone = true; me.last = Date.now(); dayChatOpen(def); }, null, 'phone-dim');
+      }, 300);
+      return;
+    }
+    dayChatOpen(def);
+  }
+  function dayChatOpen(def) {
+    var st = state();
     // before：這天稍早就傳來的訊息（例如早上 10:16 的邀請），打開聊天室時已經在裡面（寫 time，例如 "上午 10:16"）
     if (def.before && !(st.dayBefore || {})[dcId(def)]) {
       var f0 = friend(def.room);
@@ -506,11 +518,7 @@
     // 用「取代」打開聊天室：不留在上一頁的紀錄裡，聊完按返回 = 回到 KakaoTalk 聊天列表（不會回到前一段強制聊天）
     S().replaceHash('#/kakao/chat/' + encodeURIComponent(def.room));
     function lightUp() { if (!dark) return; dark.classList.add('out'); var d = dark; dark = null; setTimeout(function () { d.remove(); }, 900); }
-    var wait = def.dark ? 1000 : 700;
-    // intro：打開聊天室後，先用劇情對話框播一段（背景 = 變暗的手機畫面），播完才開始聊天
-    if (def.intro && dc.i === 0 && window.STORY) {
-      setTimeout(function () { window.STORY.play(def.intro, function () { setTimeout(dayChatNext, 500); }, null, 'phone-dim'); lightUp(); }, wait);
-    } else setTimeout(function () { lightUp(); dayChatNext(); }, def.dark ? wait : 800);
+    setTimeout(function () { lightUp(); dayChatNext(); }, def.dark ? 1000 : 800);
   }
   // 保險：訊息都傳完了（包括選項之後的回覆）、超過 8 秒沒有動靜（計時器沒有觸發）→ 直接收尾，避免停在聊天室不換天
   setInterval(function () {

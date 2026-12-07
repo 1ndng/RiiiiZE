@@ -974,6 +974,12 @@ const TESTS = [
   ['覺醒線索後續：置頂備忘錄 → 強制傳給將太郎；元彬貼文 → 強制留言', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 77, phase: 'night' } }));   // 11/16 星期日
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); location.hash = '#/notes/n/n_council'; });
+    // 有開頭劇情（intro）：在觸發的地方（備忘錄）先播，播完才打開聊天室
+    if (await p.evaluate(() => !!((SITE_DATA.clues || {}).m1_1 || {}).chat && !!SITE_DATA.clues.m1_1.chat.intro)) {
+      await p.waitForSelector('.vn', { timeout: 8000 });
+      if ((await p.evaluate(() => location.hash)).indexOf('#/notes/') !== 0) throw new Error('開頭劇情不是在備忘錄（觸發的地方）播');
+      await clickStory(p, async () => !!(await p.$('#kk-choices .kk-chip')));
+    }
     await p.waitForSelector('#kk-choices .kk-chip', { timeout: 8000 });
     if (await p.evaluate(() => location.hash) !== '#/kakao/chat/f1') throw new Error('沒有打開將太郎的聊天室');
     if (await p.evaluate(() => GAME.stat('awake', 'm1')) !== 0) throw new Error('還沒傳就算了線索');
