@@ -2467,3 +2467,13 @@
   window.addEventListener('hashchange', function () { trackNav(); route(); });
   route();
 })();
+
+// 首頁動態的多張貼文：滑動時右上角「1/6」跟著換（scroll 不會冒泡，用 capture 一次接住全部）
+document.addEventListener('scroll', function (e) {
+  var car = e.target;
+  if (!car || !car.classList || !car.classList.contains('ig-feed-car')) return;
+  var cnt = car.parentNode.querySelector('.ig-car-count');
+  if (!cnt) return;
+  var n = car.children.length, i = Math.min(n - 1, Math.round(car.scrollLeft / (car.clientWidth || 1)));
+  cnt.textContent = (i + 1) + '/' + n;
+}, true);

@@ -1050,6 +1050,18 @@ const TESTS = [
     await talk('打錯了');
     return p;
   }],
+  ['IG 首頁動態：多張貼文滑到第幾張，右上角數字跟著換', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }), { keepFreePhone: true });
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn, .fp-ask').forEach(e => e.remove()); location.hash = '#/ig/home'; });
+    await sleep(1200);
+    const has = await p.evaluate(() => { const c = [...document.querySelectorAll('.ig-feed-car')].find(x => x.children.length > 1); if (!c) return false; c.id = '__car'; c.scrollIntoView(); return c.children.length; });
+    if (!has) return p;   // 目前動態裡沒有多張的貼文
+    await p.evaluate(() => { const c = document.getElementById('__car'); c.scrollLeft = c.clientWidth; c.dispatchEvent(new Event('scroll')); });
+    await sleep(400);
+    const t = await p.evaluate(() => document.getElementById('__car').parentNode.querySelector('.ig-car-count').textContent);
+    if (t !== '2/' + has) throw new Error('滑到第 2 張，數字是 ' + t);
+    return p;
+  }],
   ['強制聊天：不能離開聊天室', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-plan': { months: {}, days: {} } }));
     await clickStory(p, async () => (await p.evaluate(() => location.hash)).indexOf('#/kakao/chat/') === 0, 250);   // 中間有元彬的出場動畫（9 秒）
