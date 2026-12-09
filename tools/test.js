@@ -1078,6 +1078,21 @@ const TESTS = [
     if (!(await p.$('#ig-story-like.on-like'))) throw new Error('愛心按了沒有變紅');
     return p;
   }],
+  ['KakaoTalk 影片：關鍵字回覆、即時訊息都可以是影片（聊天室出現影片泡泡、列表顯示「影片」）', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }), { keepFreePhone: true });
+    await p.evaluate(() => {
+      const f = SITE_DATA.kakao.friends.find(x => x.id === 'f2');
+      f.replies.unshift({ keywords: ['測影片ㄅ'], reply: [{ video: 'videos/intro_m1.mp4' }] });
+      const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn, .fp-ask').forEach(e => e.remove()); location.hash = '#/kakao/chat/f2';
+    });
+    await sleep(800);
+    await p.fill('#kk-form [name=m]', '測影片ㄅ'); await p.evaluate(() => document.querySelector('#kk-form').requestSubmit());
+    await p.waitForSelector('.kk-msg.them .kk-video video', { timeout: 10000 });
+    await p.evaluate(() => { SITE_DATA.kakao.live.push({ id: 't_vid', when: 't_vid_go', room: 'f3', video: 'videos/intro_m2.mp4' }); SOSHO.setFlag('t_vid_go'); location.hash = '#/kakao'; });
+    for (let i = 0; i < 40; i++) { if (await p.evaluate(() => ((JSON.parse(localStorage.getItem('riiiize-kakao') || '{}').msgs || {}).f3 || []).some(m => m.video))) break; await sleep(250); }
+    if (!(await p.evaluate(() => ((JSON.parse(localStorage.getItem('riiiize-kakao') || '{}').msgs || {}).f3 || []).some(m => m.video === 'videos/intro_m2.mp4')))) throw new Error('即時訊息的影片沒有傳來');
+    return p;
+  }],
   ['強制聊天：不能離開聊天室', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-plan': { months: {}, days: {} } }));
     await clickStory(p, async () => (await p.evaluate(() => location.hash)).indexOf('#/kakao/chat/') === 0, 250);   // 中間有元彬的出場動畫（9 秒）

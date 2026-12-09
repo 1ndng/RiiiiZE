@@ -460,7 +460,7 @@
         // 回覆可以寫字串，或 { from: "好友id", text: "..." }（群組用來指定誰回）
         var from = line && line.from === 'me' ? 'me' : f.group ? ((line && line.from) || (f.members[0] || {}).id) : 'them';   // from: "me" = 玩家自己再說一句
         var msg = { from: from, time: (line && typeof line === 'object' && line.time) || nowTime() };
-        if (line && typeof line === 'object') { if (line.image) msg.image = line.image; if (line.clue) msg.clue = line.clue; msg.text = line.text; } else msg.text = line;
+        if (line && typeof line === 'object') { if (line.image) msg.image = line.image; if (line.video) msg.video = line.video; if (line.clue) msg.clue = line.clue; msg.text = line.text; } else msg.text = line;
         push(f.id, msg);
         if (line && typeof line === 'object' && line.flag) S().setFlag(line.flag);   // 這句回覆傳來時記錄旗標
         if (openChatId === f.id && location.hash.indexOf('#/kakao/chat/') === 0) { paintChat(); paintChoices(); }
@@ -504,7 +504,7 @@
       var f0 = friend(def.room);
       st.msgs[def.room] = st.msgs[def.room] || [];
       def.before.forEach(function (m) {
-        st.msgs[def.room].push({ from: f0 && f0.group ? (m.from || (f0.members[0] || {}).id) : 'them', text: m.text, image: m.image, time: m.time || nowTime(), day: gameDay() });
+        st.msgs[def.room].push({ from: f0 && f0.group ? (m.from || (f0.members[0] || {}).id) : 'them', text: m.text, image: m.image, video: m.video, time: m.time || nowTime(), day: gameDay() });
       });
       st.dayBefore = st.dayBefore || {}; st.dayBefore[dcId(def)] = 1;
       S().save(KEY, st);
@@ -538,7 +538,7 @@
       if (s.choices) { dc.ask = s; dayChatPaint(); return; }   // 等玩家選、按送出
       if (s.effects) fx(s.effects);
       if (s.flag) [].concat(s.flag).forEach(function (fl) { S().setFlag(fl); });
-      if (s.text == null && !s.image) { dc.i++; dayChatSave(); if (s.wait) { dc.last = Date.now() + s.wait; setTimeout(dayChatNext, s.wait); return; } continue; }
+      if (s.text == null && !s.image && !s.video) { dc.i++; dayChatSave(); if (s.wait) { dc.last = Date.now() + s.wait; setTimeout(dayChatNext, s.wait); return; } continue; }
       dayChatIncoming(s, function () { dc.i++; dayChatSave(); setTimeout(dayChatNext, 500); });
       return;
     }
@@ -558,6 +558,7 @@
         var mm = { from: 'me', time: s.time || nowTime() };
         if (s.text != null) mm.text = s.text;
         if (s.image) mm.image = s.image;
+        if (s.video) mm.video = s.video;
         push(dc.room, mm);
         dc.last = Date.now();
         dayChatPaint();
@@ -574,6 +575,7 @@
       var msg = { from: from, time: s.time || nowTime() };   // 步驟寫了 time（例如 "下午 9:30"）= 用那個時間
       if (s.text != null) msg.text = s.text;
       if (s.image) msg.image = s.image;
+      if (s.video) msg.video = s.video;   // 影片訊息
       if (s.clue) msg.clue = s.clue;
       push(dc.room, msg);
       dc.last = Date.now();
@@ -681,7 +683,7 @@
       st.sent[ev.id] = 1;
       if (ev.flag) S().setFlag(ev.flag);   // 傳來時記錄旗標（例如讓下一組選項出現）
       var msg = { from: ev.from || 'them', time: ev.time || nowTime() };
-      ['text', 'link', 'linkTitle', 'linkSite', 'image', 'clue', 'recalled'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });   // recalled: true = 收回的訊息
+      ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video', 'clue', 'recalled'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });   // recalled: true = 收回的訊息
       msg.day = gameDay();
       (st.msgs[ev.room] = st.msgs[ev.room] || []).push(msg);
       st.sentAt = st.sentAt || {}; st.sentAt[ev.id] = { room: ev.room, n: st.msgs[ev.room].length, day: gameDay() };   // 追問用：傳來的時候
@@ -729,7 +731,7 @@
       if (!f) return;
       st.msgs[room] = st.msgs[room] || [];
       (msgs || []).forEach(function (m) {
-        st.msgs[room].push({ from: f.group ? (m.from || (f.members[0] || {}).id) : 'them', text: m.text, image: m.image, time: m.time || nowTime(), day: gameDay() });
+        st.msgs[room].push({ from: f.group ? (m.from || (f.members[0] || {}).id) : 'them', text: m.text, image: m.image, video: m.video, time: m.time || nowTime(), day: gameDay() });
       });
       st.unread[room] = unreadOf(f) + (msgs || []).length;
       S().save(KEY, st);
@@ -788,7 +790,7 @@
     el.href = '#/kakao/chat/' + encodeURIComponent(f.id);
     el.innerHTML = roomAvatar(f, 'kk-banner-av') +
       '<small class="kk-banner-now">' + esc(TX().now || '現在') + '</small>' +
-      '<span class="kk-banner-txt"><b>' + esc(who) + '</b><span>' + esc(ev.text || (ev.link ? TX().linkNotice || '傳送了一條連結' : ev.image ? TX().photoLabel || '照片' : '')) + '</span></span>';
+      '<span class="kk-banner-txt"><b>' + esc(who) + '</b><span>' + esc(ev.text || (ev.link ? TX().linkNotice || '傳送了一條連結' : ev.video ? TX().videoLabel || '影片' : ev.image ? TX().photoLabel || '照片' : '')) + '</span></span>';
     phone.appendChild(el);
     void el.offsetWidth; el.classList.add('show');
     function hide() {
