@@ -1,6 +1,105 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxfrjnuhsiad",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne25.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686841,
+  "updated": 1796798686841
+ },
+ {
+  "id": "mxfrjnuh7p3u",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne26.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686841,
+  "updated": 1796798686841
+ },
+ {
+  "id": "mxfrjnug8ud4",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne27.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686840,
+  "updated": 1796798686841
+ },
+ {
+  "id": "mxfrjnug3kk9",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne29.mp4"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "raw": {
+   "duration": "0:03"
+  },
+  "created": 1796798686840,
+  "updated": 1796798686840
+ },
+ {
+  "id": "mxfrjnugibqw",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne28.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686840,
+  "updated": 1796798686840
+ },
+ {
+  "id": "mxfrjnugpiik",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne30.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:46",
+  "created": 1796798686840,
+  "updated": 1796798686840
+ },
+ {
+  "id": "mxfrjnuf5v2i",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne31.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "08:25",
+  "created": 1796798686839,
+  "updated": 1796798686839
+ },
+ {
+  "id": "mxfrjnufdzw9",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne32.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "07:44",
+  "created": 1796798686839,
+  "updated": 1796798686839
+ },
+ {
   "id": "mxfrjnufcr7m",
   "app": "lib",
   "status": "draft",
