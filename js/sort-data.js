@@ -1,6 +1,108 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxfrjnujyihm",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne17.mp4"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:48",
+  "raw": {
+   "duration": "0:11"
+  },
+  "created": 1796798686843,
+  "updated": 1796798686843
+ },
+ {
+  "id": "mxfrjnuj0xk7",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne18.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686843,
+  "updated": 1796798686843
+ },
+ {
+  "id": "mxfrjnuj1n1b",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne22.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686843,
+  "updated": 1796798686843
+ },
+ {
+  "id": "mxfrjnuj1a59",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne20.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686843,
+  "updated": 1796798686843
+ },
+ {
+  "id": "mxfrjnuipp3q",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne19.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686842,
+  "updated": 1796798686843
+ },
+ {
+  "id": "mxfrjnui3y4p",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne23.mp4"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "raw": {
+   "duration": "0:16"
+  },
+  "created": 1796798686842,
+  "updated": 1796798686842
+ },
+ {
+  "id": "mxfrjnuh8lsq",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne21.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686841,
+  "updated": 1796798686842
+ },
+ {
+  "id": "mxfrjnuhg83d",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne24.jpg"
+  ],
+  "dateISO": "2026-12-08",
+  "timeHM": "20:47",
+  "created": 1796798686841,
+  "updated": 1796798686841
+ },
+ {
   "id": "mxfrjnuhsiad",
   "app": "lib",
   "status": "draft",
