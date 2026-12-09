@@ -304,7 +304,7 @@ img { display: block; max-width: 100%; }
 .ig-story-tap { position: absolute; left: 0; right: 0; top: 110px; bottom: 86px; z-index: 1; display: flex; }
 .ig-story-tap span:first-child { width: 33%; }
 .ig-story-tap span:last-child { flex: 1; }
-.ig-story-foot { position: absolute; left: 0; right: 0; bottom: 34px; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+.ig-story-foot { position: absolute; left: 0; right: 0; bottom: 34px; height: 52px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 0 16px; }
 /* 帳號主人在自己限動左下角的留言泡泡 */
 .ig-story-note { position: absolute; left: 14px; bottom: 100px; z-index: 2; display: flex; align-items: flex-end; gap: 8px; max-width: 80%; pointer-events: none; }
 .ig-story-note img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }

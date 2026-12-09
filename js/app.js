@@ -1215,7 +1215,7 @@
         // 帳號主人自己在限動下方的留言（data.js 限動加 note: "文字"）
         '<div class="ig-story-note" id="ig-story-note"><img src="' + esc(g.avatar) + '" alt=""><span></span></div>' +
         '<form class="ig-story-foot" id="ig-story-form" autocomplete="off">' +
-          '<input class="ig-story-msg" name="m" placeholder="' + esc(L.storyMessagePlaceholder) + '" autocomplete="off">' +
+          // 下面只有愛心（不能傳訊息）
           '<button type="button" class="ig-ico" id="ig-story-like">' + ICON.heart + '</button>' +
         '</form>' +
       '</div>';
@@ -1369,16 +1369,7 @@
       paintLike();
     }
     // 輸入訊息時暫停；送出後顯示「訊息已傳送」
-    var form = $('#ig-story-form');
-    form.m.addEventListener('focus', pause);
-    form.m.addEventListener('blur', resume);
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!form.m.value.trim()) return;
-      form.m.value = '';
-      form.m.blur();
-      toast(T().storyMessageSent);
-    });
+    $('#ig-story-form').addEventListener('submit', function (e) { e.preventDefault(); });
     $('#ig-story-like').onclick = function () {
       var k = likeKey();
       store.storyLikes[k] = likedNow() ? 0 : 1;

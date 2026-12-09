@@ -1062,6 +1062,22 @@ const TESTS = [
     if (t !== '2/' + has) throw new Error('滑到第 2 張，數字是 ' + t);
     return p;
   }],
+  ['IG 限時動態：下面沒有傳訊息的輸入框，只有愛心（按了變紅）', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }), { keepFreePhone: true });
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); document.querySelectorAll('.vn, .fp-ask').forEach(e => e.remove()); location.hash = '#/ig/home'; });
+    await sleep(1200);
+    // 找一則看得到的精選動態（成員頁面上的）
+    let found = false;
+    for (const u of ['252525252_', 'bin032', 'sungchan913', 'seokkkk', 'antonnie']) {
+      await p.evaluate(h => location.hash = h, '#/ig/u/' + u + '/story/0'); await sleep(700);
+      if (await p.$('.ig-story')) { found = true; break; }
+    }
+    if (!found) throw new Error('找不到看得到的精選動態');
+    if (await p.$('.ig-story input, .ig-story-msg')) throw new Error('還有傳訊息的輸入框');
+    await p.click('#ig-story-like'); await sleep(200);
+    if (!(await p.$('#ig-story-like.on-like'))) throw new Error('愛心按了沒有變紅');
+    return p;
+  }],
   ['強制聊天：不能離開聊天室', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-plan': { months: {}, days: {} } }));
     await clickStory(p, async () => (await p.evaluate(() => location.hash)).indexOf('#/kakao/chat/') === 0, 250);   // 中間有元彬的出場動畫（9 秒）
