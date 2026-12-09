@@ -1,6 +1,102 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxfrjnunicjq",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne1.jpg"
+  ],
+  "dateISO": "2026-12-09",
+  "timeHM": "14:26",
+  "created": 1796798686847,
+  "updated": 1796798686847
+ },
+ {
+  "id": "mxfrjnung6og",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne3.jpg"
+  ],
+  "dateISO": "2026-12-09",
+  "timeHM": "14:26",
+  "created": 1796798686847,
+  "updated": 1796798686847
+ },
+ {
+  "id": "mxfrjnunq2i4",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne2.jpg"
+  ],
+  "dateISO": "2026-12-09",
+  "timeHM": "14:26",
+  "created": 1796798686847,
+  "updated": 1796798686847
+ },
+ {
+  "id": "mxfrjnum95nk",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne4.jpg"
+  ],
+  "dateISO": "2026-12-09",
+  "timeHM": "12:28",
+  "created": 1796798686846,
+  "updated": 1796798686846
+ },
+ {
+  "id": "mxfrjnumg4yl",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne5.jpg"
+  ],
+  "dateISO": "2026-12-09",
+  "timeHM": "12:28",
+  "created": 1796798686846,
+  "updated": 1796798686846
+ },
+ {
+  "id": "mxfrjnumhuif",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne6.jpg"
+  ],
+  "dateISO": "2026-12-09",
+  "timeHM": "12:28",
+  "created": 1796798686846,
+  "updated": 1796798686846
+ },
+ {
+  "id": "mxfrjnulz8of",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne7.jpg"
+  ],
+  "dateISO": "2026-12-09",
+  "timeHM": "12:28",
+  "created": 1796798686845,
+  "updated": 1796798686846
+ },
+ {
+  "id": "mxfrjnuljfjk",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxfrhrun51gn_mxfrjhne8.jpg"
+  ],
+  "dateISO": "2026-12-09",
+  "timeHM": "12:28",
+  "created": 1796798686845,
+  "updated": 1796798686845
+ },
+ {
   "id": "mxfrjnulqahq",
   "app": "lib",
   "status": "draft",
