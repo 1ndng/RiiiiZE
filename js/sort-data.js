@@ -265,74 +265,11 @@ window.SORT_ITEMS = [
   "updated": 1796798686845
  },
  {
-  "id": "mxfrjnukfxme",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne13.jpg"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:48",
-  "created": 1796798686844,
-  "updated": 1796798686844
- },
- {
-  "id": "mxfrjnukfs4g",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne14.mp4"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:48",
-  "raw": {
-   "duration": "0:09"
-  },
-  "created": 1796798686844,
-  "updated": 1796798686844
- },
- {
-  "id": "mxfrjnuk7kqy",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne16.jpg"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:48",
-  "created": 1796798686844,
-  "updated": 1796798686844
- },
- {
-  "id": "mxfrjnujr324",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne15.jpg"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:48",
-  "created": 1796798686843,
-  "updated": 1796798686844
- },
- {
   "id": "mxfrjnuj1n1b",
   "app": "lib",
   "status": "draft",
   "images": [
    "images/sort/mxfrhrun51gn_mxfrjhne22.jpg"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:47",
-  "created": 1796798686843,
-  "updated": 1796798686843
- },
- {
-  "id": "mxfrjnuj1a59",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne20.jpg"
   ],
   "dateISO": "2026-12-08",
   "timeHM": "20:47",
@@ -352,21 +289,6 @@ window.SORT_ITEMS = [
   "updated": 1796798686843
  },
  {
-  "id": "mxfrjnui3y4p",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne23.mp4"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:47",
-  "raw": {
-   "duration": "0:16"
-  },
-  "created": 1796798686842,
-  "updated": 1796798686842
- },
- {
   "id": "mxfrjnuh8lsq",
   "app": "lib",
   "status": "draft",
@@ -384,18 +306,6 @@ window.SORT_ITEMS = [
   "status": "draft",
   "images": [
    "images/sort/mxfrhrun51gn_mxfrjhne24.jpg"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:47",
-  "created": 1796798686841,
-  "updated": 1796798686841
- },
- {
-  "id": "mxfrjnuhsiad",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne25.jpg"
   ],
   "dateISO": "2026-12-08",
   "timeHM": "20:47",
@@ -475,18 +385,6 @@ window.SORT_ITEMS = [
   "dateISO": "2026-12-06",
   "timeHM": "11:30",
   "created": 1796798686837,
-  "updated": 1796798686837
- },
- {
-  "id": "mxfrjnucufam",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne38.jpg"
-  ],
-  "dateISO": "2026-12-06",
-  "timeHM": "11:30",
-  "created": 1796798686836,
   "updated": 1796798686837
  },
  {
