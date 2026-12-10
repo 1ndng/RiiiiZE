@@ -1,19 +1,55 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
-  "id": "mxgwqou2tyg1",
-  "app": "lib",
-  "status": "draft",
+  "id": "mxgxdmggbptt",
+  "app": "ig",
+  "status": "public",
   "images": [
-   "images/sort/mxgwqe57csyl_mxgwqinn1.mp4"
+   "images/sort/mxabwu71h17s_mxabyuj316.jpg",
+   "images/sort/mxabwu71h17s_mxabyuj315.jpg",
+   "images/sort/mxabwu71h17s_mxabyuj314.jpg"
   ],
-  "dateISO": "2026-12-10",
-  "timeHM": "00:08",
-  "raw": {
-   "duration": "0:09"
-  },
-  "created": 1796867878971,
-  "updated": 1796867878975
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "account": "bin032",
+  "comments": [],
+  "time": "8月31日",
+  "created": 1796868948977,
+  "updated": 1796868948977
+ },
+ {
+  "id": "mxgxcr9qsddv",
+  "app": "ig",
+  "status": "public",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj326.jpg",
+   "images/sort/mxabwu71h17s_mxabyuj327.jpg",
+   "images/sort/mxabwu71h17s_mxabyuj325.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "account": "sungchan913",
+  "comments": [],
+  "time": "8月31日",
+  "created": 1796868908559,
+  "updated": 1796868908559
+ },
+ {
+  "id": "mxgxbgu1fghx",
+  "app": "ig",
+  "status": "public",
+  "images": [
+   "images/sort/mxabwu71h17s_mxabyuj334.jpg",
+   "images/sort/mxabwu71h17s_mxabyuj335.jpg",
+   "images/sort/mxabwu71h17s_mxabyuj333.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "account": "sungchan913",
+  "comments": [],
+  "time": "8月31日",
+  "created": 1796868848379,
+  "updated": 1796868886392
  },
  {
   "id": "mxgwos58mgx4",
@@ -241,18 +277,6 @@ window.SORT_ITEMS = [
   "updated": 1796798901341
  },
  {
-  "id": "mxfrjnung6og",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne3.jpg"
-  ],
-  "dateISO": "2026-12-09",
-  "timeHM": "14:26",
-  "created": 1796798686847,
-  "updated": 1796798686847
- },
- {
   "id": "mxfrjnulqahq",
   "app": "lib",
   "status": "draft",
@@ -362,18 +386,6 @@ window.SORT_ITEMS = [
   "timeHM": "12:25",
   "created": 1796798686838,
   "updated": 1796798686838
- },
- {
-  "id": "mxfrjnudy56a",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne36.jpg"
-  ],
-  "dateISO": "2026-12-06",
-  "timeHM": "11:30",
-  "created": 1796798686837,
-  "updated": 1796798686837
  },
  {
   "id": "mxfrjnud6ysn",
@@ -730,30 +742,6 @@ window.SORT_ITEMS = [
   "status": "draft",
   "images": [
    "images/sort/mxabwu71h17s_mxabyuj334.jpg"
-  ],
-  "dateISO": "2026-12-05",
-  "timeHM": "03:08",
-  "created": 1796470193474,
-  "updated": 1796470193474
- },
- {
-  "id": "mxabywqqx8qp",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxabwu71h17s_mxabyuj333.jpg"
-  ],
-  "dateISO": "2026-12-05",
-  "timeHM": "03:08",
-  "created": 1796470193474,
-  "updated": 1796470193474
- },
- {
-  "id": "mxabywqqqs01",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxabwu71h17s_mxabyuj335.jpg"
   ],
   "dateISO": "2026-12-05",
   "timeHM": "03:08",
