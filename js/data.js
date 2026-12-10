@@ -885,7 +885,8 @@ window.SITE_DATA = {
       { id: "f5_0412_08vf0_19jz", when: "phone_unlocked", if: { date: "04-12", phase: "night", aff: { m5: "love2" } }, room: "f5", delay: 1500, text: "去看了蜘蛛人" },
       { id: "f4_1012_49db0", when: "phone_unlocked", if: { date: "10-12", phase: "night" }, room: "f4", image: "images/sort/story_mx9166zf7.jpg", delay: 3000 },
       { id: "f2_1019_ifwk0", when: "phone_unlocked", if: { date: "10-19", phase: "night" }, room: "f2", image: "images/sort/mxabwu71h17s_mxabyuj31.jpg", flag: "f2_1019_ifwk0_sent" },
-      { id: "f2_1019_ifwk0_izq6", when: "phone_unlocked", if: { date: "10-19", phase: "night" }, room: "f2", delay: 1500, text: "看比賽 你來嗎？" }
+      { id: "f2_1019_ifwk0_izq6", when: "phone_unlocked", if: { date: "10-19", phase: "night" }, room: "f2", delay: 1500, text: "看比賽 你來嗎？" },
+      { id: "f4_0519_u4b40", when: "phone_unlocked", if: { date: "05-19", phase: "night" }, room: "f4", image: "images/sort/story_mx9166zf1.jpg" }
     ],
     // 來電：達成 when 的旗標後過 delay 毫秒，room 這個好友打來（任何畫面都會跳出來；手機解鎖後才會響）
     //   ringFor = 響多久沒接就算未接（預設 30 秒）
