@@ -176,15 +176,7 @@ RIIIZE_ADD({
 
   // 每晚聊天（data.js 的 kakao.dayChats）
   dayChats: [
-    { date: "03-02", room: "f4", steps: [
-      { text: "蛋糕上的字" },
-      { text: "是你想的吧" },
-      { choices: [
-        { text: "被發現了", reply: ["……", "謝謝", "今年是最好的生日"] },
-        { text: "是大家一起想的", reply: ["騙人", "炤熙說是你", "……謝謝"] }
-      ] }
-    ] }
-  ],
+],
 
   // X 貼文（data.js 的 x.tweets）
   tweets: []   // 已搬到 SORT 管理（js/sort-data.js），請在 SORT 編輯
