@@ -253,42 +253,6 @@ window.SORT_ITEMS = [
   "updated": 1796798686847
  },
  {
-  "id": "mxfrjnum95nk",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne4.jpg"
-  ],
-  "dateISO": "2026-12-09",
-  "timeHM": "12:28",
-  "created": 1796798686846,
-  "updated": 1796798686846
- },
- {
-  "id": "mxfrjnumg4yl",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne5.jpg"
-  ],
-  "dateISO": "2026-12-09",
-  "timeHM": "12:28",
-  "created": 1796798686846,
-  "updated": 1796798686846
- },
- {
-  "id": "mxfrjnumhuif",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne6.jpg"
-  ],
-  "dateISO": "2026-12-09",
-  "timeHM": "12:28",
-  "created": 1796798686846,
-  "updated": 1796798686846
- },
- {
   "id": "mxfrjnulqahq",
   "app": "lib",
   "status": "draft",
@@ -299,42 +263,6 @@ window.SORT_ITEMS = [
   "timeHM": "12:28",
   "created": 1796798686845,
   "updated": 1796798686845
- },
- {
-  "id": "mxfrjnul165o",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne10.jpg"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:48",
-  "created": 1796798686845,
-  "updated": 1796798686845
- },
- {
-  "id": "mxfrjnulhb0j",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne11.jpg"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:48",
-  "created": 1796798686845,
-  "updated": 1796798686845
- },
- {
-  "id": "mxfrjnuk30yp",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne12.jpg"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:48",
-  "created": 1796798686844,
-  "updated": 1796798686844
  },
  {
   "id": "mxfrjnukfxme",
@@ -386,33 +314,6 @@ window.SORT_ITEMS = [
   "timeHM": "20:48",
   "created": 1796798686843,
   "updated": 1796798686844
- },
- {
-  "id": "mxfrjnujyihm",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne17.mp4"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:48",
-  "raw": {
-   "duration": "0:11"
-  },
-  "created": 1796798686843,
-  "updated": 1796798686843
- },
- {
-  "id": "mxfrjnuj0xk7",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxfrhrun51gn_mxfrjhne18.jpg"
-  ],
-  "dateISO": "2026-12-08",
-  "timeHM": "20:47",
-  "created": 1796798686843,
-  "updated": 1796798686843
  },
  {
   "id": "mxfrjnuj1n1b",
