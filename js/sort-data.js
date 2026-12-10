@@ -811,16 +811,6 @@ window.SORT_ITEMS = [
   "updated": 1796448671478
  },
  {
-  "id": "mx9z5lmmiz91",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/story_mx91bn7n4.jpg"
-  ],
-  "created": 1796448670654,
-  "updated": 1796448670654
- },
- {
   "id": "mx9z5jrnuz1w",
   "app": "lib",
   "status": "draft",
@@ -4170,29 +4160,6 @@ window.SORT_ITEMS = [
   },
   "created": 1796394483819,
   "updated": 1796449437732
- },
- {
-  "id": "mx92w6rv73v4",
-  "app": "photos",
-  "status": "public",
-  "images": [
-   "images/sort/mx92qp1vv3cn_mx92vzxu36.jpg"
-  ],
-  "dateISO": "2027-09-22",
-  "timeHM": "20:39",
-  "date": "2027年9月22日",
-  "time": "下午 8:39",
-  "people": [
-   "m1"
-  ],
-  "fromISO": "2026-05-01",
-  "from": "05-01",
-  "raw": {
-   "album": "amx895m",
-   "clue": "m1_3"
-  },
-  "created": 1796394483787,
-  "updated": 1796431179616
  },
  {
   "id": "mx92w6r0hx3z",
@@ -8529,29 +8496,6 @@ window.SORT_ITEMS = [
   },
   "created": 1700000000016,
   "updated": 1796374356794
- },
- {
-  "id": "impphotosf",
-  "app": "photos",
-  "status": "public",
-  "text": "ㅋㅋㅋ捕捉到了",
-  "images": [
-   "images/photos/0905_dance2.jpg"
-  ],
-  "dateISO": "2025-09-05",
-  "timeHM": "20:11",
-  "date": "2025年9月5日",
-  "time": "下午 8:11",
-  "people": [
-   "m5"
-  ],
-  "fromISO": "2025-09-05",
-  "from": "09-05",
-  "raw": {
-   "album": "amx87s8"
-  },
-  "created": 1700000000015,
-  "updated": 1796362812395
  },
  {
   "id": "impphotose",
