@@ -143,11 +143,16 @@ const TESTS = [
     await p.fill('.vn-name input', '小明'); await p.click('.vn-name button[type=submit]'); await sleep(500);
     await p.click('.vn-name button[type=submit]'); await sleep(500);   // 生日（預設值）
     await p.click('.vn-name button[type=submit]'); await sleep(500);   // 照片：下一步
-    // 不想配對：選元彬（和我）、元彬×燦榮（成員之間），再點一次元彬取消
-    await p.click('[data-blk-me=m4]'); await p.click('[data-blk-pair="m4-m6"]'); await p.click('[data-blk-me=m4]');
-    const blk = await p.evaluate(() => JSON.stringify(GAME.block()));
-    if (blk !== '{"me":[],"pairs":["m4-m6"]}') throw new Error('不想配對沒有存好：' + blk);
-    await p.click('.vn-name button[type=submit]'); await sleep(500);   // 不想配對：下一步
+    if (await p.evaluate(() => SITE_DATA.game.pairBlock === false)) {
+      // 配對禁止先不用（data.js 的 game.pairBlock: false）：照片之後直接是「準備好遊玩了嗎？」
+      if (await p.$('[data-blk-me]')) throw new Error('配對禁止要隱藏');
+    } else {
+      // 不想配對：選元彬（和我）、元彬×燦榮（成員之間），再點一次元彬取消
+      await p.click('[data-blk-me=m4]'); await p.click('[data-blk-pair="m4-m6"]'); await p.click('[data-blk-me=m4]');
+      const blk = await p.evaluate(() => JSON.stringify(GAME.block()));
+      if (blk !== '{"me":[],"pairs":["m4-m6"]}') throw new Error('不想配對沒有存好：' + blk);
+      await p.click('.vn-name button[type=submit]'); await sleep(500);   // 不想配對：下一步
+    }
     await p.click('.vn-name button[type=submit]'); await sleep(900);   // 開始遊戲
     const knob = await p.$('#alarm-knob'); if (!knob) throw new Error('沒有鬧鐘');
     const bb = await knob.boundingBox();
@@ -469,7 +474,8 @@ const TESTS = [
     await p.waitForSelector('[data-st-go="#/settings/people"]', { timeout: 8000 });
     if (await p.$('[data-collect]') || await p.$('[data-st-go="#/settings/replay"]') || await p.$('[data-st-go="#/settings/cg"]') || await p.$('[data-st-go="#/settings/gallery"]')) throw new Error('總收集率那一區要隱藏');
     const labels = await p.$$eval('.st-label', a => a.map(x => x.textContent));
-    if (!labels.includes('配對選擇')) throw new Error('要叫「配對選擇」：' + labels.join('、'));
+    if (await p.evaluate(() => SITE_DATA.game.pairBlock === false)) { if (labels.includes('配對選擇')) throw new Error('配對選擇要隱藏'); }
+    else if (!labels.includes('配對選擇')) throw new Error('要叫「配對選擇」：' + labels.join('、'));
     await p.evaluate(() => { location.hash = '#/settings/people/m6'; });
     await p.waitForSelector('.pf-head', { timeout: 5000 });
     if (await p.$('.pf-rel') || await p.$('.pf-story') || await p.$('.pf-cols')) throw new Error('好感度、關係階段、？？？要隱藏');
@@ -541,6 +547,7 @@ const TESTS = [
     const r = await p.evaluate(() => {
       const A = (id, v) => GAME.addStat('aff', id, v - GAME.stat('aff', id)), P = (k, v) => GAME.addStat('pair', k, v - GAME.stat('pair', k));
       const q = () => { const x = PLAN.bondFor(GAME.day); return x ? (x.id || x.kind) : '-'; };
+      SITE_DATA.game.pairBlock = true;   // 這個功能先隱藏了，測試時打開
       GAME.setBlock({ me: ['m4'], pairs: ['m4-m6'] });
       const out = [];
       A('m4', 310); out.push(q());                        // 元彬好感夠曖昧，但被排除 → 沒有愛情線
@@ -1091,6 +1098,12 @@ const TESTS = [
     await p.evaluate(() => { SITE_DATA.kakao.live.push({ id: 't_vid', when: 't_vid_go', room: 'f3', video: 'videos/intro_m2.mp4' }); SOSHO.setFlag('t_vid_go'); location.hash = '#/kakao'; });
     for (let i = 0; i < 40; i++) { if (await p.evaluate(() => ((JSON.parse(localStorage.getItem('riiiize-kakao') || '{}').msgs || {}).f3 || []).some(m => m.video))) break; await sleep(250); }
     if (!(await p.evaluate(() => ((JSON.parse(localStorage.getItem('riiiize-kakao') || '{}').msgs || {}).f3 || []).some(m => m.video === 'videos/intro_m2.mp4')))) throw new Error('即時訊息的影片沒有傳來');
+    return p;
+  }],
+  ['配對選擇先不用（pairBlock: false）：以前選過的不想配對也不算', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 40, phase: 'night' } }));
+    const r = await p.evaluate(() => { SITE_DATA.game.pairBlock = false; GAME.setBlock({ me: ['m4'], pairs: ['m4-m6'] }); return [GAME.blockedMe('m4'), GAME.blockedPair('m4', 'm6'), GAME.blockedAny(['m4', 'm6'])].join(); });
+    if (r !== 'false,false,false') throw new Error(r);
     return p;
   }],
   ['強制聊天：不能離開聊天室', async (b, base) => {

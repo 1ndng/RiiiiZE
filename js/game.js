@@ -281,11 +281,14 @@
 
   /* 不想配對的組合（第一次玩時選、設定裡可以改）：存在 riiiize-player 的 block = { me: ["m4"], pairs: ["m4-m6"] }
    *   me = 不想和玩家配對的成員（愛情線不觸發）；pairs = 不想配對的兩位成員（CP 線、兩人的隨機／特殊／星期日劇情不出現） */
-  function blockOf() { var b = (load('riiiize-player', {}) || {}).block || {}; return { me: b.me || [], pairs: b.pairs || [] }; }
+  // data.js 的 game.pairBlock: false = 這個功能先不用：一律當作沒選（以前選過的也不算）
+  function blockOn() { return ((window.SITE_DATA || {}).game || {}).pairBlock !== false; }
+  function blockOf() { var b = blockOn() ? (load('riiiize-player', {}) || {}).block || {} : {}; return { me: b.me || [], pairs: b.pairs || [] }; }
   function blockKey(a, b) { return [a, b].sort().join("-"); }
   window.GAME = {
     cast: cast,
     block: blockOf,
+    blockOn: blockOn,
     // 重新打開（取消排除）的組合：記 catchup，下一個有事的日子把累積的好感度劇情一次播完（js/plan.js）
     setBlock: function (b) {
       var p = load('riiiize-player', {}) || {}, old = blockOf();

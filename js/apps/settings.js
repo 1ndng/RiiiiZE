@@ -107,7 +107,7 @@
       '<div class="st-group">' +
         row(ICON.person, '#007aff', esc(t.myName), esc(window.STORY ? window.STORY.playerName() || '—' : '—'), 'data-st-myname', true) +
         row(ICON.chat, '#34c759', esc(t.nickName), esc(window.STORY ? window.STORY.playerNick() : '—'), 'data-st-nick', true) +
-        (window.INTRO && window.INTRO.blockUI ? row(ICON.person, '#ff9500', esc(t.block), esc(blockCount()), 'data-st-go="#/settings/block"', true) : '') +
+        (window.INTRO && window.INTRO.blockUI && G().blockOn() ? row(ICON.person, '#ff9500', esc(t.block), esc(blockCount()), 'data-st-go="#/settings/block"', true) : '') +
         row(ICON.image, '#30b0c7', esc(t.wallpaper), '', 'data-st-go="#/settings/wallpaper"', true) +
       '</div>' +
       sec(t.secFunc) +
@@ -644,7 +644,7 @@
     if (parts[0] === 'replay' && window.STORY) { renderReplay(parts[1]); return; }
     if (parts[0] === 'clues') { if (cluesOpen()) renderClues(); else renderMain(); return; }
     if (parts[0] === 'cg' && window.STORY) { renderCG(); return; }
-    if (parts[0] === 'block' && window.INTRO && window.INTRO.blockUI) { renderBlock(); return; }
+    if (parts[0] === 'block' && window.INTRO && window.INTRO.blockUI && G().blockOn()) { renderBlock(); return; }
     if (parts[0] === 'people') { if (parts[1]) renderPerson(parts[1]); else renderPeople(); return; }
     if (parts[0] === 'dev') { renderDev(); return; }
     if (parts[0] === 'stats' && (D().game || {}).debug) renderStats();

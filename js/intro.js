@@ -217,7 +217,10 @@
     function name() { window.STORY.askName(bday, toTitle, t.back); }
     function bday() { window.STORY.askBirthday(photo, name, t.back); }
     function photo() { askPhoto(block, bday); }
-    function block() { askBlock(function () { askStart(block, done); }, photo); }   // 照片 → 不想配對的組合 → 準備好遊玩了嗎？
+    function block() {   // 照片 → 不想配對的組合 → 準備好遊玩了嗎？（配對禁止先不用：照片 → 準備好遊玩了嗎？）
+      if (window.GAME && window.GAME.blockOn && !window.GAME.blockOn()) { askStart(photo, done); return; }
+      askBlock(function () { askStart(block, done); }, photo);
+    }
     name();
   }
 
