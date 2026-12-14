@@ -1297,6 +1297,37 @@ const TESTS = [
     if (r.join() !== 'false,true,false') throw new Error(r.join());
     return p;
   }],
+  ['條件 chance（機率）：同一天結果固定；成立過就一直成立；0% 不成立、100% 成立；其他條件不成立不抽', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 10, phase: 'night' } }));
+    const r = await p.evaluate(() => {
+      const out = {};
+      out.zero = GAME.check({ chance: 0 });
+      out.full = GAME.check({ chance: 100, month: 9 });
+      const c = { chance: 50, month: 9, weekday: [0, 1, 2, 3, 4, 5, 6] };
+      const a = GAME.check(c), a2 = GAME.check(c);
+      out.same = a === a2;
+      // 找到第一個成立的天，之後每天都成立
+      let hit = -1; for (let d = 1; d <= 30 && hit < 0; d++) { GAME.setDay(d); if (GAME.check({ chance: 20, month: [9, 10] })) hit = d; }
+      out.hit = hit;
+      GAME.setDay(hit + 3); out.latched = GAME.check({ chance: 20, month: [9, 10] });
+      GAME.setDay(10);
+      out.noDraw = GAME.check({ chance: 100, month: 12 });
+      out.nodrawStore = Object.keys(JSON.parse(localStorage.getItem('riiiize-chance') || '{}')).length;
+      return out;
+    });
+    if (r.zero !== false || r.full !== true || !r.same) throw new Error(JSON.stringify(r));
+    if (r.hit < 1 || r.latched !== true) throw new Error('成立過要一直成立：' + JSON.stringify(r));
+    if (r.noDraw !== false) throw new Error('月份不對不該成立');
+    return p;
+  }],
+  ['效果 clue：選項找到線索 → 覺醒度 +1、記旗標，同一個線索只算一次', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 10, phase: 'night' } }));
+    const key = await p.evaluate(() => { const k = Object.keys(SITE_DATA.clues || {}).find(k => !(SITE_DATA.clues[k] || {}).chat && !(SITE_DATA.clues[k] || {}).comment && !(SITE_DATA.clues[k] || {}).deletePhoto) || 'm1_9'; window.__k = k; window.__a0 = GAME.stat('awake', k.split('_')[0]); GAME.apply({ clue: k }); GAME.apply({ clue: k }); return k; });
+    await sleep(1500);
+    const r = await p.evaluate(() => ({ d: GAME.stat('awake', __k.split('_')[0]) - __a0, f: SOSHO.hasFlag('clue_' + __k) }));
+    if (r.d !== 1 || !r.f) throw new Error(key + ' ' + JSON.stringify(r));
+    return p;
+  }],
   ['IG 留言的回覆：縮排在那則留言下面，先收起來，點「查看另外 N 則回覆」才展開', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked');

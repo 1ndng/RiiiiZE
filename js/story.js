@@ -690,12 +690,12 @@
     if (!G || !P || !P.phoneDay) return true;
     return (P.phoneDay() && G.phase === 'night') || !!G.ended;
   }
-  function clue(c) {
+  function clue(c, force) {
     if (!c || !window.GAME) return;
     var key = typeof c === 'object' ? c.id : c, def = clueDef(key) || {};
     if (clueRunning[key] || (window.SOSHO && window.SOSHO.hasFlag('clue_' + key))) return;
     clueRunning[key] = true;
-    function busy() { return cur || (window.SOSHO_KAKAO && window.SOSHO_KAKAO.dayChatting && window.SOSHO_KAKAO.dayChatting()); }
+    function busy() { return cur || (window.SOSHO_KAKAO && window.SOSHO_KAKAO.dayChatting && window.SOSHO_KAKAO.dayChatting()) || (window.SOSHO_KAKAO_CALL && window.SOSHO_KAKAO_CALL.busy()); }
     function found() {
       clueRunning[key] = false;
       if (!window.GAME.findClue(key)) return;
@@ -708,7 +708,7 @@
     }
     (function start(n) {
       if (busy()) { if (n < 600) setTimeout(function () { start(n + 1); }, 1000); else clueRunning[key] = false; return; }
-      if (!freePhone()) { clueRunning[key] = false; return; }   // 等的時候換天了：這次不算
+      if (!force && !freePhone()) { clueRunning[key] = false; return; }   // 等的時候換天了：這次不算（選項給的線索不管）
       // deletePhoto：聊完（聊過就記住，重新整理後再看到照片直接進到刪照片）→ 強制刪照片 → 才算找到
       var after = def.deletePhoto ? function () { if (window.SOSHO) window.SOSHO.setFlag('cluechat_' + key); setTimeout(function () { forceDelete(key, found); }, 500); } : found;
       if (def.deletePhoto && window.SOSHO && window.SOSHO.hasFlag('cluechat_' + key)) { forceDelete(key, found); return; }
@@ -731,6 +731,8 @@
       if (!ms) { clue(c); return; }
       setTimeout(function () { if (location.hash === h) clue(c); }, ms);
     },
+    // 劇情、訊息、電話的選項寫 effects.clue：不管現在能不能自由用手機都算（等劇情、聊天結束再做）
+    foundBy: function (key) { clue(key, true); },
     held: function () { return !!held; }, dropHeld: dropHeld,
     lastPick: function () { return lastPick; },
     play: play, fill: fill, playerName: playerName, playerNick: playerNick,

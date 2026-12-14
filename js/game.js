@@ -138,7 +138,8 @@
   }
 
   /* ---- 效果：選項、訊息回覆、電話段落都可以寫 effects ----
-   *   { aff: { m1: 2 }, pair: { "m1-m2": 1 }, awake: { m3: 1 }, flag: "旗標" 或 ["旗標", …] } */
+   *   { aff: { m1: 2 }, pair: { "m1-m2": 1 }, awake: { m3: 1 }, flag: "旗標" 或 ["旗標", …],
+   *     clue: "m3_1" 或 [...]（找到這個覺醒線索：跟在手機裡找到一樣，覺醒度 +1、做 clues 寫的事、播 awake_線索；找過就不再算） } */
   // 套用效果。覺醒度不在這裡加：只能靠在手機裡找到線索（findClue），劇情、日程、訊息寫 awake 都不會生效
   function apply(fx) {
     if (!fx) return;
@@ -146,6 +147,24 @@
       Object.keys(fx[kind] || {}).forEach(function (id) { statAdd(kind, id, fx[kind][id]); });
     });
     [].concat(fx.flag || []).forEach(function (f) { if (window.SOSHO) window.SOSHO.setFlag(f); });
+    // 找到線索：等目前的劇情、聊天、電話結束後才開始（js/story.js 的 foundBy）
+    [].concat(fx.clue || []).forEach(function (k) {
+      if (!k) return;
+      setTimeout(function () { if (window.STORY && window.STORY.foundBy) window.STORY.foundBy(k); else window.GAME.findClue(k); }, 0);
+    });
+  }
+  /* 機率條件（chance）：用「這一輪的種子 + 條件內容 + 第幾天」算，同一天怎麼重新整理結果都一樣；成立過就記住 */
+  function chanceKey(c) { var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k]; }); return JSON.stringify(o); }
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function chanceOk(c) {
+    var seed = load('riiiize-seed', null);
+    if (seed == null) { seed = Math.floor(Math.random() * 1e9); store('riiiize-seed', seed); }
+    var key = String(hash(chanceKey(c))), hit = load('riiiize-chance', {}) || {};
+    if (hit[key] != null) return true;
+    var roll = hash(seed + '|' + key + '|' + st.day) % 10000 / 100;
+    if (roll >= +c.chance) return false;
+    hit[key] = st.day; store('riiiize-chance', hit);
+    return true;
   }
 
   /* ---- 條件：劇情、訊息、電話、日程都可以寫 if ----
@@ -158,6 +177,8 @@
    *     lover: "m1"（是戀人）, notLover: "m1", couple: "m1-m2"（兩位是一對）, notCouple: "m1-m2",
    *     loop: ">=2"（第幾輪，時間循環）,
    *     allAwake: true（六位都覺醒）／false, awakened: "m1"（這位已覺醒）, notAwakened: "m1", awakeCount: ">=3",
+   *     chance: 15（機率：其他條件都成立的日子，每天有 15% 機會成立；成立過一次之後就一直算成立，
+   *       例如「10/1～10/31 隨機某天打來」= { date: ["10-01", "10-31"], chance: 15 }；每一輪重新抽）,
    *     any: [ 條件, 條件 ]（其中一個成立就好）, not: 條件（不成立才算） }
    *   數字比較可寫 ">=10"、">3"、"<=2"、"<5"、"=4"，或只寫數字（= 至少這個數字）
    *   好感度、關係也可以寫門檻的名字（THRESHOLD_NAMES）：">=love2" = 到了曖昧、"<confess" = 還沒到告白
@@ -276,6 +297,7 @@
     if (c.loop != null && !cmp(loopNo(), c.loop)) return false;                     // loop: ">=2" = 第二輪以後   // awakeCount: ">=3" = 已經覺醒幾位
     if (c.any && !c.any.some(check)) return false;
     if (c.not && check(c.not)) return false;
+    if (c.chance != null && !chanceOk(c)) return false;   // 機率放最後：其他條件都成立才抽
     return true;
   }
 
