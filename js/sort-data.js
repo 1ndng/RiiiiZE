@@ -1,6 +1,105 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxixb1hjpsub",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxix9xllt2m4_mxixazq06.jpg"
+  ],
+  "dateISO": "2026-12-11",
+  "timeHM": "13:35",
+  "created": 1796989760839,
+  "updated": 1796989760839
+ },
+ {
+  "id": "mxixb1hj74ic",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxix9xllt2m4_mxixazq010.jpg"
+  ],
+  "dateISO": "2026-12-11",
+  "timeHM": "08:20",
+  "created": 1796989760839,
+  "updated": 1796989760839
+ },
+ {
+  "id": "mxixb1hjuk5x",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxix9xllt2m4_mxixazq011.jpg"
+  ],
+  "dateISO": "2026-12-11",
+  "timeHM": "00:47",
+  "created": 1796989760839,
+  "updated": 1796989760839
+ },
+ {
+  "id": "mxixb1hiuft1",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxix9xllt2m4_mxixazq013.jpg"
+  ],
+  "dateISO": "2026-12-10",
+  "timeHM": "16:22",
+  "created": 1796989760838,
+  "updated": 1796989760838
+ },
+ {
+  "id": "mxixb1hhrnib",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxix9xllt2m4_mxixazq012.jpg"
+  ],
+  "dateISO": "2026-12-10",
+  "timeHM": "16:22",
+  "created": 1796989760838,
+  "updated": 1796989760838
+ },
+ {
+  "id": "mxh4663zf1yc",
+  "app": "x",
+  "status": "public",
+  "images": [
+   "images/sort/mxgwo9ylyz63_mxgwolyk1.jpg"
+  ],
+  "dateISO": "2025-12-25",
+  "account": "antonnie",
+  "comments": [],
+  "time": "12月25日",
+  "date": "2025/12/25",
+  "created": 1796880358513,
+  "updated": 1797261148199
+ },
+ {
+  "id": "mxh45wbz6hiu",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxh45sg718fk_mxh45w8y1.jpg"
+  ],
+  "dateISO": "2026-12-10",
+  "timeHM": "10:47",
+  "created": 1796880345839,
+  "updated": 1796880345839
+ },
+ {
+  "id": "mxh45wbxo17i",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxh45sg718fk_mxh45w8y2.jpg"
+  ],
+  "dateISO": "2026-12-10",
+  "timeHM": "10:26",
+  "created": 1796880345838,
+  "updated": 1796880345838
+ },
+ {
   "id": "mxgxdmggbptt",
   "app": "ig",
   "status": "public",
