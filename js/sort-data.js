@@ -1,6 +1,108 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxnetzfwxqct",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w24.jpg"
+  ],
+  "dateISO": "2026-12-14",
+  "timeHM": "19:23",
+  "created": 1797261062828,
+  "updated": 1797261062829
+ },
+ {
+  "id": "mxnetzfws6go",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w23.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "14:49",
+  "created": 1797261062828,
+  "updated": 1797261062828
+ },
+ {
+  "id": "mxnetzfwgc0p",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w22.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "14:49",
+  "created": 1797261062828,
+  "updated": 1797261062828
+ },
+ {
+  "id": "mxnetzfvfrxn",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w21.mp4"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "14:49",
+  "raw": {
+   "duration": "0:02"
+  },
+  "created": 1797261062828,
+  "updated": 1797261117591,
+  "posters": [
+   "images/sort/mxnesi5ez8ut_mxnett8w21_poster.jpg"
+  ]
+ },
+ {
+  "id": "mxnetzfv7hr0",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w20.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:46",
+  "created": 1797261062827,
+  "updated": 1797261062827
+ },
+ {
+  "id": "mxnetzfv7ylv",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w19.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:46",
+  "created": 1797261062827,
+  "updated": 1797261062827
+ },
+ {
+  "id": "mxnetzfver8s",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w18.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:46",
+  "created": 1797261062827,
+  "updated": 1797261062827
+ },
+ {
+  "id": "mxnetzfuf95t",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w17.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:46",
+  "created": 1797261062826,
+  "updated": 1797261062827
+ },
+ {
   "id": "mxnetzfu3022",
   "app": "lib",
   "status": "draft",
