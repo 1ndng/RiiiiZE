@@ -226,6 +226,7 @@
       }).join('') + '</div>' +
       '<div class="st-sec">' + esc(t.visits) + '</div>' +
       '<div class="st-group">' + ((D().plan || {}).activities || []).map(function (a) { return stepper('visits', a.id, esc(a.label)); }).join('') + '</div>' +
+      ((D().vars || []).length ? '<div class="st-sec">自訂數值</div><div class="st-group">' + D().vars.map(function (v) { return stepper('vars', v.id, esc(v.name || v.id)); }).join('') + '</div>' : '') +
       '<div class="st-sec">' + esc(t.flags) + '</div>' +
       '<div class="st-group st-flags">' + (flags.length ? flags.map(function (f) { return '<i>' + esc(f) + '</i>'; }).join('') : '<small>' + esc(t.noFlags) + '</small>') + '</div>' +
       (window.PLAN ? '<div class="st-group">' + row('', '', esc(t.planNow), '', 'data-st-plan', true) + '</div>' : '') +

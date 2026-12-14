@@ -301,7 +301,7 @@
   try { flags = JSON.parse(localStorage.getItem(FLAG_KEY)) || {}; } catch (e) {}
   function setFlag(name) {
     if (!name || flags[name]) return;
-    flags[name] = 1;
+    flags[name] = (window.GAME && window.GAME.day) || 1;   // 記下是第幾天（條件 since：那件事之後過了幾天）
     try { localStorage.setItem(FLAG_KEY, JSON.stringify(flags)); } catch (e) {}
   }
   function hasFlag(name) { return !name || !!flags[name]; }

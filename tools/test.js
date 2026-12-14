@@ -1328,6 +1328,75 @@ const TESTS = [
     if (r.d !== 1 || !r.f) throw new Error(key + ' ' + JSON.stringify(r));
     return p;
   }],
+  ['自訂數值 vars：效果加減、設成某數、起始值；條件比較', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 10, phase: 'night' } }));
+    const r = await p.evaluate(() => {
+      SITE_DATA.vars = [{ id: 'v1', name: '拒接次數' }, { id: 'v2', name: '信任', start: 5 }];
+      const o = {};
+      o.s0 = GAME.stat('vars', 'v2');
+      GAME.apply({ vars: { v1: 1 } }); GAME.apply({ vars: { v1: 2, v2: -1 } });
+      o.a = GAME.stat('vars', 'v1'); o.b = GAME.stat('vars', 'v2');
+      o.c1 = GAME.check({ vars: { v1: '>=3' } }); o.c2 = GAME.check({ vars: { v1: '>=4' } }); o.c3 = GAME.check({ vars: { v2: '<5' } });
+      GAME.apply({ vars: { v1: '=0' } }); o.z = GAME.stat('vars', 'v1');
+      return o;
+    });
+    if (r.s0 !== 5 || r.a !== 3 || r.b !== 4 || !r.c1 || r.c2 || !r.c3 || r.z !== 0) throw new Error(JSON.stringify(r));
+    return p;
+  }],
+  ['條件 since：某件事（旗標）之後過了幾天；還沒發生不成立', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 10, phase: 'night' } }));
+    const r = await p.evaluate(() => {
+      const o = {};
+      o.none = GAME.check({ since: { test_x: 3 } });
+      SOSHO.setFlag('test_x');
+      const d = GAME.day; o.day = JSON.parse(localStorage.getItem('riiiize-flags')).test_x === d;
+      o.d0 = GAME.check({ since: { test_x: 3 } });
+      GAME.setDay(d + 2); o.d2 = GAME.check({ since: { test_x: 3 } });
+      GAME.setDay(d + 3); o.d3 = GAME.check({ since: { test_x: 3 } });
+      o.lt = GAME.check({ since: { test_x: '<3' } });
+      return o;
+    });
+    if (r.none || !r.day || r.d0 || r.d2 || !r.d3 || r.lt) throw new Error(JSON.stringify(r));
+    return p;
+  }],
+  ['條件 chance + every：抽中那天成立、隔天不成立，至少隔 N 天才會再中', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 10, phase: 'night' } }));
+    const r = await p.evaluate(() => {
+      const c = { chance: 100, every: 3 }, o = [];
+      for (let d = 1; d <= 10; d++) { GAME.setDay(d); o.push(GAME.check(c) ? 1 : 0); }
+      GAME.setDay(10); const again = GAME.check(c);
+      return { o: o.join(''), again };
+    });
+    if (r.o !== '1001001001' || !r.again) throw new Error(JSON.stringify(r));
+    return p;
+  }],
+  ['來電 repeat：同一通電話不同天可以再打來', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': Object.assign({ phone_unlocked: 1 }, NIGHT7_FLAGS) }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked');
+      const f = (SITE_DATA.kakao.friends || [])[0];
+      SITE_DATA.kakao.incoming = [{ id: 'rep_t', room: f.id, repeat: true, if: { chance: 100, every: 1 }, nodes: { start: { lines: [{ who: 'them', text: '喂' }] } }, start: 'start' }]; });
+    await sleep(2500);
+    const f1 = await p.evaluate(() => JSON.parse(localStorage.getItem('riiiize-kakao-calls') || '{}').fired || {});
+    if (!f1.rep_t) throw new Error('第一次沒打來 ' + JSON.stringify(f1) + JSON.stringify(await p.evaluate(() => ({ day: GAME.day, ph: GAME.phase, pl: STORY.playing(), lock: !!document.getElementById('lock'), same: SOSHO.data === SITE_DATA, inc: (SOSHO.data.kakao.incoming || []).length }))));
+    await p.evaluate(() => { const b = document.querySelector('[data-kc=decline], .kc-decline, [data-kc-decline]'); if (b) b.click(); });
+    await sleep(2500);
+    await p.evaluate(() => GAME.setDay(GAME.day + 1));
+    await sleep(2500);
+    const f2 = await p.evaluate(() => JSON.parse(localStorage.getItem('riiiize-kakao-calls') || '{}').fired || {});
+    if (!(f2.rep_t > f1.rep_t)) throw new Error('隔天沒再打來 ' + JSON.stringify(f2));
+    return p;
+  }],
+  ['SORT 試玩網址 #sortplay=：換成那個狀態（天、時段、數值、旗標），存檔和玩家資料不動', async (b, base) => {
+    const st = { day: 40, phase: 'afterschool', stats: { aff: { m1: 7 }, vars: { v1: 2 } }, flags: ['clue_m1_1', 'test_y'] };
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    p.errors = []; p.on('pageerror', e => p.errors.push(e.message));
+    await p.addInitScript(() => { if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', 1); localStorage.clear(); localStorage.setItem('riiiizeNoTrial', '1'); localStorage.setItem('riiiize-player', JSON.stringify({ name: '原本', birthday: '10-14' })); localStorage.setItem('riiiizeSaves', JSON.stringify({ slots: { 1: { meta: {}, data: {} } } })); localStorage.setItem('riiiize-stats', JSON.stringify({ aff: { m2: 9 } })); });
+    await p.goto(base + '/#sortplay=' + encodeURIComponent(JSON.stringify(st)));
+    await sleep(1500);
+    const r = await p.evaluate(() => ({ day: GAME.day, ph: GAME.phase, a1: GAME.stat('aff', 'm1'), a2: GAME.stat('aff', 'm2'), v: GAME.stat('vars', 'v1'), f: SOSHO.hasFlag('clue_m1_1') && SOSHO.hasFlag('test_y') && SOSHO.hasFlag('intro_done'), pl: JSON.parse(localStorage.getItem('riiiize-player')).name, sv: !!JSON.parse(localStorage.getItem('riiiizeSaves')).slots[1], hash: location.hash, title: !!document.querySelector('.title-screen, #title:not([hidden])') }));
+    if (r.day !== 40 || r.a1 !== 7 || r.a2 !== 0 || r.v !== 2 || !r.f || r.pl !== '原本' || !r.sv || /sortplay/.test(r.hash)) throw new Error(JSON.stringify(r));
+    return p;
+  }],
   ['IG 留言的回覆：縮排在那則留言下面，先收起來，點「查看另外 N 則回覆」才展開', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked');

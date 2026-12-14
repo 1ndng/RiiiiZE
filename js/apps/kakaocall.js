@@ -1,7 +1,7 @@
 /* KakaoTalk 語音通話
  *   打出去：聊天室右上角的電話鍵 → 對方有寫 call 劇本就會接，沒有就「對方未接聽」
  *   群組也可以打（群組寫 call 劇本；lines 的 who 寫好友 id = 那位成員說的話）；好友寫 noCall: true = 沒有電話鍵
- *   打進來：data.js 的 kakao.incoming（達成旗標後過幾秒對方打來，任何畫面都會跳出來）
+ *   打進來：data.js 的 kakao.incoming（達成旗標後過幾秒對方打來，任何畫面都會跳出來；repeat: true = 不同天可以再打來）
  *   通話結束後，聊天室會多一則通話紀錄
  * 劇本格式（call / incoming 共用）：nodes 裡每一段有 lines（逐句字幕）和 choices（選項）
  *   lines：who = "them" / "me"；text = 字幕；sub = 字幕下的小字；ms = 這句停留多久
@@ -112,10 +112,14 @@
     st.fired = st.fired || {}; st.since = st.since || {};
     list.some(function (c) {
       var need = [].concat(c.when || []);
-      if (st.fired[c.id] || !need.every(S().hasFlag) || !ok(c.if)) return false;
-      if (!st.since[c.id]) { st.since[c.id] = now; S().save(IKEY, st); }
+      // repeat: true = 可以重複打來（不同天；配合條件的機率 every 用）：記的是打來的那天
+      var today = window.GAME ? window.GAME.day : 0;
+      if (st.fired[c.id] && !(c.repeat && st.fired[c.id] !== 1 && st.fired[c.id] < today)) return false;
+      if (!need.every(S().hasFlag) || !ok(c.if)) return false;
+      if (c.repeat && st.since[c.id] && st.sinceDay && st.sinceDay[c.id] !== today) delete st.since[c.id];
+      if (!st.since[c.id]) { st.since[c.id] = now; st.sinceDay = st.sinceDay || {}; st.sinceDay[c.id] = today; S().save(IKEY, st); }
       if (now - st.since[c.id] < (c.delay || 0)) return false;
-      st.fired[c.id] = 1; S().save(IKEY, st);
+      st.fired[c.id] = c.repeat ? Math.max(2, today) : 1; S().save(IKEY, st);
       ring(c);
       return true;
     });

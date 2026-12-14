@@ -41,6 +41,26 @@
     });
   })();
   var KEY = 'riiiize-game', SAVES = 'riiiizeSaves', PREFIX = 'riiiize-';
+  /* ---- SORT「從某個狀態試玩」：網址 #sortplay=（JSON）→ 換成那個狀態再開始（存檔、玩家資料不動） ----
+   *   { day, phase, stats: { aff, pair, awake, vars }, flags: ["clue_m1_1", …], player: { name, birthday }（沒玩過才用） } */
+  (function sortPlay() {
+    var m = /[#&]sortplay=([^&]+)/.exec(location.hash || ''); if (!m) return;
+    var o; try { o = JSON.parse(decodeURIComponent(m[1])); } catch (e) { return; }
+    try {
+      var keep = { 'riiiize-player': 1 };
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREFIX) === 0 && !keep[k]) localStorage.removeItem(k); });
+      var day = Math.max(1, +o.day || 1), fl = {};
+      [].concat(o.flags || []).forEach(function (f) { fl[f] = Math.max(1, day - 1); });
+      ['intro_explore', 'intro_done', 'phone_unlocked'].forEach(function (f) { fl[f] = 1; });
+      for (var d = 1; d <= day; d++) fl['day_' + d] = d;
+      localStorage.setItem('riiiize-flags', JSON.stringify(fl));
+      localStorage.setItem('riiiize-stats', JSON.stringify(o.stats || {}));
+      localStorage.setItem(KEY, JSON.stringify({ day: day, phase: o.phase || 'morning' }));
+      if (!localStorage.getItem('riiiize-player')) localStorage.setItem('riiiize-player', JSON.stringify(o.player || { name: '測試', birthday: '2000-01-01' }));
+      sessionStorage.setItem('riiiizeSkipTitle', '1');
+      history.replaceState(null, '', location.pathname);
+    } catch (e) { console.error(e); }
+  })();
   var PHASES = ['morning', 'afterschool', 'night'];
   var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -118,20 +138,28 @@
   var SKEY = 'riiiize-stats';
   function cast() { return (D.cast || []); }
   // visits = 每個日程去過幾次（條件可以寫 visits: { council: ">=3" }）
-  function stats() { var v = load(SKEY, null) || {}; v.aff = v.aff || {}; v.pair = v.pair || {}; v.awake = v.awake || {}; v.visits = v.visits || {}; return v; }
+  function stats() { var v = load(SKEY, null) || {}; v.aff = v.aff || {}; v.pair = v.pair || {}; v.awake = v.awake || {}; v.visits = v.visits || {}; v.vars = v.vars || {}; return v; }
   // "m2-m1" → "m1-m2"（照 cast 的順序排）
   function pairKey(k) {
     var ids = cast().map(function (c) { return c.id; });
     var ab = String(k).split(/\s*[-–,&]\s*/);
     return ab.sort(function (x, y) { return ids.indexOf(x) - ids.indexOf(y); }).join('-');
   }
-  function statGet(kind, id) { var v = stats()[kind] || {}; return +(v[kind === 'pair' ? pairKey(id) : id] || 0); }
+  function statGet(kind, id) {
+    var v = stats()[kind] || {}, k = kind === 'pair' ? pairKey(id) : id;
+    if (kind === 'vars' && v[k] == null) return varStart(k);
+    return +(v[k] || 0);
+  }
+  // 自訂數值（data.js 的 vars: [{ id: "v1", name: "拒接次數", start: 0 }]）：效果加減、條件比較
+  function varStart(id) { var d = (D.vars || []).filter(function (x) { return x.id === id; })[0]; return d && d.start != null ? +d.start : 0; }
   function statAdd(kind, id, n) {
     var v = stats(), k = kind === 'pair' ? pairKey(id) : id;
-    v[kind][k] = (+(v[kind][k] || 0)) + (+n || 0);
+    v[kind][k] = (v[kind][k] == null ? statGet(kind, k) : +v[kind][k]) + (+n || 0);
     store(SKEY, v);
   }
   function statSet(kind, id, n) { var v = stats(), k = kind === 'pair' ? pairKey(id) : id; v[kind][k] = +n || 0; store(SKEY, v); }
+  // 旗標是第幾天記下的（舊存檔沒記：當作第 1 天）
+  function flagDay(f) { var v = (load('riiiize-flags', {}) || {})[f]; return v ? (+v > 1 ? +v : 1) : null; }
   function hasFlag(f) {
     if (window.SOSHO) return window.SOSHO.hasFlag(f);
     return !!(load('riiiize-flags', {}) || {})[f];
@@ -139,12 +167,18 @@
 
   /* ---- 效果：選項、訊息回覆、電話段落都可以寫 effects ----
    *   { aff: { m1: 2 }, pair: { "m1-m2": 1 }, awake: { m3: 1 }, flag: "旗標" 或 ["旗標", …],
+   *     vars: { v1: 1 }（自訂數值 +1；"=0" = 設成 0）,
    *     clue: "m3_1" 或 [...]（找到這個覺醒線索：跟在手機裡找到一樣，覺醒度 +1、做 clues 寫的事、播 awake_線索；找過就不再算） } */
   // 套用效果。覺醒度不在這裡加：只能靠在手機裡找到線索（findClue），劇情、日程、訊息寫 awake 都不會生效
   function apply(fx) {
     if (!fx) return;
     ['aff', 'pair'].forEach(function (kind) {
       Object.keys(fx[kind] || {}).forEach(function (id) { statAdd(kind, id, fx[kind][id]); });
+    });
+    // 自訂數值：vars: { v1: 1 }（加 1）、{ v1: -2 }（減 2）、{ v1: "=0" }（設成 0）
+    Object.keys(fx.vars || {}).forEach(function (id) {
+      var n = fx.vars[id], m = /^\s*=\s*(-?[\d.]+)\s*$/.exec(String(n));
+      if (m) statSet('vars', id, +m[1]); else statAdd('vars', id, +n || 0);
     });
     [].concat(fx.flag || []).forEach(function (f) { if (window.SOSHO) window.SOSHO.setFlag(f); });
     // 找到線索：等目前的劇情、聊天、電話結束後才開始（js/story.js 的 foundBy）
@@ -160,7 +194,12 @@
     var seed = load('riiiize-seed', null);
     if (seed == null) { seed = Math.floor(Math.random() * 1e9); store('riiiize-seed', seed); }
     var key = String(hash(chanceKey(c))), hit = load('riiiize-chance', {}) || {};
-    if (hit[key] != null) return true;
+    // every: N = 可以重複：抽中的那天成立；之後至少隔 N 天才再抽（沒寫 every = 抽中後一直成立）
+    if (hit[key] != null) {
+      if (c.every == null) return true;
+      if (hit[key] === st.day) return true;
+      if (st.day - hit[key] < Math.max(1, +c.every || 1)) return false;
+    }
     var roll = hash(seed + '|' + key + '|' + st.day) % 10000 / 100;
     if (roll >= +c.chance) return false;
     hit[key] = st.day; store('riiiize-chance', hit);
@@ -177,6 +216,8 @@
    *     lover: "m1"（是戀人）, notLover: "m1", couple: "m1-m2"（兩位是一對）, notCouple: "m1-m2",
    *     loop: ">=2"（第幾輪，時間循環）,
    *     allAwake: true（六位都覺醒）／false, awakened: "m1"（這位已覺醒）, notAwakened: "m1", awakeCount: ">=3",
+   *     vars: { v1: ">=3" }（自訂數值）, since: { 旗標: 3 }（那件事發生後過了至少 3 天；延遲事件）,
+   *     chance: 15, every: 7（可以重複：抽中那天成立，之後隔 7 天以上再抽；沒寫 every = 抽中後一直成立）,
    *     chance: 15（機率：其他條件都成立的日子，每天有 15% 機會成立；成立過一次之後就一直算成立，
    *       例如「10/1～10/31 隨機某天打來」= { date: ["10-01", "10-31"], chance: 15 }；每一輪重新抽）,
    *     any: [ 條件, 條件 ]（其中一個成立就好）, not: 條件（不成立才算） }
@@ -264,6 +305,9 @@
     }
     if (c.weekday != null && [].concat(c.weekday).indexOf(dateOf(st.day).getDay()) < 0) return false;
     if (c.month != null && [].concat(c.month).indexOf(dateOf(st.day).getMonth() + 1) < 0) return false;
+    if (c.vars && !Object.keys(c.vars).every(function (id) { return cmp(statGet('vars', id), c.vars[id]); })) return false;
+    // since: { 旗標: 3 } = 那件事（旗標）發生後過了至少 3 天（">=3"、"<2" 也可以）；還沒發生 = 不成立
+    if (c.since && !Object.keys(c.since).every(function (f) { var d = flagDay(f); return d != null && cmp(st.day - d, c.since[f]); })) return false;
     if (c.visits && !Object.keys(c.visits).every(function (id) { return cmp(statGet('visits', id), c.visits[id]); })) return false;
     if (c.phase && [].concat(c.phase).indexOf(st.phase) < 0) return false;
     if (c.flag && ![].concat(c.flag).every(hasFlag)) return false;
