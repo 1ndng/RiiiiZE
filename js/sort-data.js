@@ -1,6 +1,18 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxnetzfx4ysf",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w25.jpg"
+  ],
+  "dateISO": "2026-12-14",
+  "timeHM": "19:23",
+  "created": 1797261062829,
+  "updated": 1797261062829
+ },
+ {
   "id": "mxnetzfwxqct",
   "app": "lib",
   "status": "draft",
@@ -539,18 +551,6 @@ window.SORT_ITEMS = [
   "time": "8月31日",
   "created": 1796868848379,
   "updated": 1796868886392
- },
- {
-  "id": "mxgwos58mgx4",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxgwo9ylyz63_mxgwolyk1.jpg"
-  ],
-  "dateISO": "2026-12-10",
-  "timeHM": "03:04",
-  "created": 1796867789948,
-  "updated": 1796867789948
  },
  {
   "id": "mxgwos553bwu",
