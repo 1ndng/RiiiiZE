@@ -762,6 +762,13 @@
       return out;
     },
     replied: function (id) { return (state().msgs[id] || []).some(function (m) { return m.from === 'me'; }); },
+    // 已讀不回：玩家最後一次回話之後，對方第一則傳來的訊息過了幾天（遊戲裡）；玩家回了（或對方沒傳）= null
+    noReplyDays: function (id) {
+      var ms = state().msgs[id] || [], i = ms.length - 1;
+      while (i >= 0 && ms[i].from !== 'me') i--;
+      for (var j = i + 1; j < ms.length; j++) if (ms[j].day) return gameDay() - ms[j].day;
+      return null;
+    },
     // 通話結束 → 聊天室多一則通話紀錄；對方打來沒接的算未讀
     addCall: function (id, msg) {
       var st = state();

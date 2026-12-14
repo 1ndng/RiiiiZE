@@ -1,7 +1,8 @@
 /* KakaoTalk 語音通話
  *   打出去：聊天室右上角的電話鍵 → 對方有寫 call 劇本就會接，沒有就「對方未接聽」
  *   群組也可以打（群組寫 call 劇本；lines 的 who 寫好友 id = 那位成員說的話）；好友寫 noCall: true = 沒有電話鍵
- *   打進來：data.js 的 kakao.incoming（達成旗標後過幾秒對方打來，任何畫面都會跳出來；repeat: true = 不同天可以再打來）
+ *   打進來：data.js 的 kakao.incoming（達成旗標後過幾秒對方打來，任何畫面都會跳出來；repeat: true = 不同天可以再打來；
+ *     missedFx = 沒接的效果；漏接次數記在數值 missed，條件寫 missed: { 聊天室 id: ">=2" } 或 { all: ">=3" }）
  *   通話結束後，聊天室會多一則通話紀錄
  * 劇本格式（call / incoming 共用）：nodes 裡每一段有 lines（逐句字幕）和 choices（選項）
  *   lines：who = "them" / "me"；text = 字幕；sub = 字幕下的小字；ms = 這句停留多久
@@ -141,6 +142,8 @@
     var c = call.cfg;
     S().setFlag(c.declineFlag);
     KK().addCall(call.f.id, { from: themId(), call: 'voice' });   // 未接來電
+    // 漏接次數（條件 missed: { 聊天室: ">=2" }、{ all: ">=3" }）；missedFx = 沒接的效果（好感度、自訂數值…）
+    if (window.GAME) { window.GAME.addStat('missed', c.room, 1); window.GAME.addStat('missed', 'all', 1); if (c.missedFx) window.GAME.apply(c.missedFx); }
     close();
   }
   function accept() {

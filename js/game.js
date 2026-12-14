@@ -138,7 +138,7 @@
   var SKEY = 'riiiize-stats';
   function cast() { return (D.cast || []); }
   // visits = 每個日程去過幾次（條件可以寫 visits: { council: ">=3" }）
-  function stats() { var v = load(SKEY, null) || {}; v.aff = v.aff || {}; v.pair = v.pair || {}; v.awake = v.awake || {}; v.visits = v.visits || {}; v.vars = v.vars || {}; return v; }
+  function stats() { var v = load(SKEY, null) || {}; v.aff = v.aff || {}; v.pair = v.pair || {}; v.awake = v.awake || {}; v.visits = v.visits || {}; v.vars = v.vars || {}; v.missed = v.missed || {}; return v; }
   // "m2-m1" → "m1-m2"（照 cast 的順序排）
   function pairKey(k) {
     var ids = cast().map(function (c) { return c.id; });
@@ -216,10 +216,12 @@
    *     lover: "m1"（是戀人）, notLover: "m1", couple: "m1-m2"（兩位是一對）, notCouple: "m1-m2",
    *     loop: ">=2"（第幾輪，時間循環）,
    *     allAwake: true（六位都覺醒）／false, awakened: "m1"（這位已覺醒）, notAwakened: "m1", awakeCount: ">=3",
+   *     missed: { f2: ">=2" } 或 { all: ">=3" }（漏接電話幾次）, noReply: { f2: ">=2" }（那個聊天室已讀不回幾天）,
    *     vars: { v1: ">=3" }（自訂數值）, since: { 旗標: 3 }（那件事發生後過了至少 3 天；延遲事件）,
    *     chance: 15, every: 7（可以重複：抽中那天成立，之後隔 7 天以上再抽；沒寫 every = 抽中後一直成立）,
    *     chance: 15（機率：其他條件都成立的日子，每天有 15% 機會成立；成立過一次之後就一直算成立，
    *       例如「10/1～10/31 隨機某天打來」= { date: ["10-01", "10-31"], chance: 15 }；每一輪重新抽）,
+   *     use: "c1"（命名條件：data.js 的 conds，改一個地方全部跟著變）,
    *     any: [ 條件, 條件 ]（其中一個成立就好）, not: 條件（不成立才算） }
    *   數字比較可寫 ">=10"、">3"、"<=2"、"<5"、"=4"，或只寫數字（= 至少這個數字）
    *   好感度、關係也可以寫門檻的名字（THRESHOLD_NAMES）：">=love2" = 到了曖昧、"<confess" = 還沒到告白
@@ -293,10 +295,18 @@
       .sort(function (x, y) { return statGet('pair', y) - statGet('pair', x); })[0] || null);
     return { lover: lover, friend: friend, couples: couples, pairFriend: pf };
   }
+  var useDepth = 0;
   function check(c) {
     if (c == null || c === true) return true;
     if (typeof c === 'string') return hasFlag(c);
     if (Array.isArray(c)) return c.every(check);
+    // use: "c1" 或 ["c1", "c2"] = 命名條件（data.js 的 conds: { c1: { name: "第一次覺醒後的晚上", if: {…} } }）；找不到 = 不成立
+    if (c.use != null) {
+      if (useDepth > 8) return false;
+      useDepth++;
+      try { if (![].concat(c.use).every(function (id) { var d = (D.conds || {})[id]; return !!d && check(d['if']); })) return false; }
+      finally { useDepth--; }
+    }
     if (c.day != null && !cmp(st.day, c.day)) return false;
     // 日期：date: "12-24" 或 ["10-01", "10-31"]（範圍）；weekday: 0（日）～6（六）；month: 9 或 [9, 10]
     if (c.date != null) {
@@ -305,6 +315,9 @@
     }
     if (c.weekday != null && [].concat(c.weekday).indexOf(dateOf(st.day).getDay()) < 0) return false;
     if (c.month != null && [].concat(c.month).indexOf(dateOf(st.day).getMonth() + 1) < 0) return false;
+    // missed: { f2: ">=2", all: ">=3" } = 漏接幾次電話；noReply: { f2: ">=2" } = 那個聊天室已讀不回幾天（玩家回了就不成立）
+    if (c.missed && !Object.keys(c.missed).every(function (r) { return cmp(statGet('missed', r), c.missed[r]); })) return false;
+    if (c.noReply && !Object.keys(c.noReply).every(function (r) { var d = window.SOSHO_KAKAO && window.SOSHO_KAKAO.noReplyDays ? window.SOSHO_KAKAO.noReplyDays(r) : null; return d != null && cmp(d, c.noReply[r]); })) return false;
     if (c.vars && !Object.keys(c.vars).every(function (id) { return cmp(statGet('vars', id), c.vars[id]); })) return false;
     // since: { 旗標: 3 } = 那件事（旗標）發生後過了至少 3 天（">=3"、"<2" 也可以）；還沒發生 = 不成立
     if (c.since && !Object.keys(c.since).every(function (f) { var d = flagDay(f); return d != null && cmp(st.day - d, c.since[f]); })) return false;

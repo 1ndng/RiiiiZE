@@ -1386,6 +1386,36 @@ const TESTS = [
     if (!(f2.rep_t > f1.rep_t)) throw new Error('隔天沒再打來 ' + JSON.stringify(f2));
     return p;
   }],
+  ['條件 missed（漏接幾次）、noReply（已讀不回幾天）；沒接的效果 missedFx', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': Object.assign({ phone_unlocked: 1 }, NIGHT7_FLAGS) }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked');
+      SITE_DATA.vars = [{ id: 'v1', name: '拒接' }];
+      const f = (SITE_DATA.kakao.friends || [])[0]; window.__room = f.id;
+      SITE_DATA.kakao.incoming = [{ id: 'miss_t', room: f.id, ringFor: 1500, declineFlag: 'miss_t_missed', missedFx: { vars: { v1: 1 } }, nodes: { start: { lines: [{ who: 'them', text: '喂' }] } }, start: 'start' }]; });
+    await sleep(5000);
+    const r = await p.evaluate(() => {
+      const o = { m1: GAME.check({ missed: { [__room]: 1 } }), m2: GAME.check({ missed: { all: '>=2' } }), v: GAME.stat('vars', 'v1'), fl: SOSHO.hasFlag('miss_t_missed') };
+      // 已讀不回：對方今天傳了一則，玩家沒回
+      const st = JSON.parse(localStorage.getItem('riiiize-kakao') || '{}'); st.msgs = st.msgs || {}; const rm = 'f_test';
+      st.msgs[rm] = [{ from: 'me', text: 'hi', day: GAME.day }, { from: 'them', text: '在嗎', day: GAME.day }]; localStorage.setItem('riiiize-kakao', JSON.stringify(st));
+      o.n0 = GAME.check({ noReply: { f_test: 2 } });
+      const d = GAME.day; GAME.setDay(d + 2); o.n2 = GAME.check({ noReply: { f_test: 2 } });
+      st.msgs[rm].push({ from: 'me', text: '在', day: d + 2 }); localStorage.setItem('riiiize-kakao', JSON.stringify(st));
+      o.n3 = GAME.check({ noReply: { f_test: 0 } });
+      return o;
+    });
+    if (!r.m1 || r.m2 || r.v !== 1 || !r.fl || r.n0 || !r.n2 || r.n3) throw new Error(JSON.stringify(r));
+    return p;
+  }],
+  ['條件 use：命名條件（data.js conds）；找不到不成立；可以和其他條件一起用', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 10, phase: 'night' } }));
+    const r = await p.evaluate(() => {
+      SITE_DATA.conds = { c1: { name: '九月', if: { month: 9 } }, c2: { name: '十二月', if: { month: 12 } }, c3: { name: '套娃', if: { use: 'c1' } } };
+      return [GAME.check({ use: 'c1' }), GAME.check({ use: 'c2' }), GAME.check({ use: 'nope' }), GAME.check({ use: ['c1', 'c3'] }), GAME.check({ use: 'c1', month: 10 }), GAME.check({ any: [{ use: 'c2' }, { use: 'c3' }] })].map(x => x ? 1 : 0).join('');
+    });
+    if (r !== '100101') throw new Error(r);
+    return p;
+  }],
   ['SORT 試玩網址 #sortplay=：換成那個狀態（天、時段、數值、旗標），存檔和玩家資料不動', async (b, base) => {
     const st = { day: 40, phase: 'afterschool', stats: { aff: { m1: 7 }, vars: { v1: 2 } }, flags: ['clue_m1_1', 'test_y'] };
     const p = await b.newPage({ viewport: { width: 390, height: 844 } });
