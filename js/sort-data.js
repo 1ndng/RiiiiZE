@@ -1,6 +1,102 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxnetzfu3022",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w16.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:46",
+  "created": 1797261062826,
+  "updated": 1797261062826
+ },
+ {
+  "id": "mxnetzfuqz2v",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w15.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:46",
+  "created": 1797261062826,
+  "updated": 1797261062826
+ },
+ {
+  "id": "mxnetzfuoybd",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w14.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:46",
+  "created": 1797261062826,
+  "updated": 1797261062826
+ },
+ {
+  "id": "mxnetzftnnhh",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w13.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:45",
+  "created": 1797261062825,
+  "updated": 1797261062825
+ },
+ {
+  "id": "mxnetzft2n3u",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w12.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:45",
+  "created": 1797261062825,
+  "updated": 1797261062825
+ },
+ {
+  "id": "mxnetzftazqu",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w11.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:45",
+  "created": 1797261062825,
+  "updated": 1797261062825
+ },
+ {
+  "id": "mxnetzfsd76o",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w10.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:45",
+  "created": 1797261062824,
+  "updated": 1797261062824
+ },
+ {
+  "id": "mxnetzfsohk7",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w9.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:45",
+  "created": 1797261062824,
+  "updated": 1797261062824
+ },
+ {
   "id": "mxnetzfsam6o",
   "app": "lib",
   "status": "draft",
