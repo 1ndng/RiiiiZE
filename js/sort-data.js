@@ -1,6 +1,102 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxnetzfsam6o",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w8.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:45",
+  "created": 1797261062824,
+  "updated": 1797261062824
+ },
+ {
+  "id": "mxnetzfr1hha",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w7.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:45",
+  "created": 1797261062823,
+  "updated": 1797261062823
+ },
+ {
+  "id": "mxnetzfrcde3",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w6.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:44",
+  "created": 1797261062823,
+  "updated": 1797261062823
+ },
+ {
+  "id": "mxnetzfr00ds",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w5.jpg"
+  ],
+  "dateISO": "2026-12-13",
+  "timeHM": "09:44",
+  "created": 1797261062823,
+  "updated": 1797261062823
+ },
+ {
+  "id": "mxnetzfq7n2k",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w4.jpg"
+  ],
+  "dateISO": "2026-12-12",
+  "timeHM": "08:38",
+  "created": 1797261062822,
+  "updated": 1797261062822
+ },
+ {
+  "id": "mxnetzfq7pai",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w3.jpg"
+  ],
+  "dateISO": "2026-12-11",
+  "timeHM": "23:53",
+  "created": 1797261062822,
+  "updated": 1797261062822
+ },
+ {
+  "id": "mxnetzfpq5ru",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w2.jpg"
+  ],
+  "dateISO": "2026-12-11",
+  "timeHM": "21:11",
+  "created": 1797261062821,
+  "updated": 1797261062822
+ },
+ {
+  "id": "mxnetzfl6luy",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxnesi5ez8ut_mxnett8w1.jpg"
+  ],
+  "dateISO": "2026-12-11",
+  "timeHM": "21:11",
+  "created": 1797261062818,
+  "updated": 1797261062821
+ },
+ {
   "id": "mxixb1hkk0i4",
   "app": "lib",
   "status": "draft",
