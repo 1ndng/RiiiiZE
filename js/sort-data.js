@@ -1,6 +1,102 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxosq8kgdfkg",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxosq0e9zysz_mxosq8hh2.jpg"
+  ],
+  "dateISO": "2026-12-14",
+  "timeHM": "15:11",
+  "created": 1797344868832,
+  "updated": 1797344868833
+ },
+ {
+  "id": "mxospx2m63me",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxospbivo16j_mxospwsy1.jpg"
+  ],
+  "dateISO": "2026-12-15",
+  "timeHM": "20:46",
+  "created": 1797344853934,
+  "updated": 1797344853934
+ },
+ {
+  "id": "mxospx2mli7e",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxospbivo16j_mxospwsy2.jpg"
+  ],
+  "dateISO": "2026-12-15",
+  "timeHM": "13:42",
+  "created": 1797344853934,
+  "updated": 1797344853934
+ },
+ {
+  "id": "mxospx2mhfll",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxospbivo16j_mxospwsy3.jpg"
+  ],
+  "dateISO": "2026-12-15",
+  "timeHM": "13:42",
+  "created": 1797344853934,
+  "updated": 1797344853934
+ },
+ {
+  "id": "mxospx2mtt47",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxospbivo16j_mxospwsy4.jpg"
+  ],
+  "dateISO": "2026-12-15",
+  "timeHM": "02:35",
+  "created": 1797344853934,
+  "updated": 1797344853934
+ },
+ {
+  "id": "mxospx2ljn5b",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxospbivo16j_mxospwsy5.jpg"
+  ],
+  "dateISO": "2026-12-15",
+  "timeHM": "01:19",
+  "created": 1797344853933,
+  "updated": 1797344853934
+ },
+ {
+  "id": "mxospx2lmj72",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxospbivo16j_mxospwsy6.jpg"
+  ],
+  "dateISO": "2026-12-15",
+  "timeHM": "01:11",
+  "created": 1797344853933,
+  "updated": 1797344853933
+ },
+ {
+  "id": "mxospx2kiyjw",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxospbivo16j_mxospwsy7.jpg"
+  ],
+  "dateISO": "2026-12-15",
+  "timeHM": "01:08",
+  "created": 1797344853932,
+  "updated": 1797344853933
+ },
+ {
   "id": "mxnetzfx4ysf",
   "app": "lib",
   "status": "draft",
