@@ -178,7 +178,7 @@ const TESTS = [
     const g = await game(p); if (g.day !== 2) throw new Error('沒有進入 9/2，現在第 ' + g.day + ' 天');
     return p;
   }],
-  ['每天一句話：9/8 先出「9/8（一），你去了舞室。（好感度：…）」，再播當天的劇情；平日不出卡片', async (b, base) => {
+  ['每天一句話：9/8 先出「9/8（一），你去了舞室。」（不顯示加了多少好感），再播當天的劇情；平日不出卡片', async (b, base) => {
     const days = { '09-08': 'club', '09-09': 'volunteer' };
     const visits = { club: 1, volunteer: 1, home: 1 };
     const p = await open(b, base, played({ 'riiiize-plan': { months: MONTHS.reduce((o, m) => (o[m] = 1, o), {}), days }, 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS, 'riiiize-stats': { visits } }));
@@ -190,8 +190,8 @@ const TESTS = [
       if (w.on && !v && !document.querySelector('.vn')) w.gap++;
       if (v && /9\/9（二）/.test(v.textContent)) w.on = false; }, 30); });
     let t = '';
-    for (let i = 0; i < 40 && !/9\/8（一）.*）$/.test(t); i++) { t = await p.evaluate(() => (document.querySelector('.vn') || {}).textContent || ''); await sleep(250); }
-    if (!/9\/8（一），你去了舞室。（好感度：(將太郎|元彬|炤熙) \+\d/.test(t)) throw new Error('9/8 的一句話不對：' + t);
+    for (let i = 0; i < 40 && !/9\/8（一），你去了舞室。$/.test(t); i++) { t = await p.evaluate(() => (document.querySelector('.vn') || {}).textContent || ''); await sleep(250); }
+    if (!/9\/8（一），你去了舞室。$/.test(t) || /好感度/.test(t)) throw new Error('9/8 的一句話不對：' + t);
     // 點掉 → 自動往下一天（9/9 小學）
     for (let i = 0; i < 60 && !/9\/9（二）/.test(t); i++) { await curScene(p); t = await p.evaluate(() => (document.querySelector('.vn') || {}).textContent || ''); await sleep(250); }
     if (!/9\/9（二），你去了小學。/.test(t)) throw new Error('9/9 的一句話不對：' + t);
@@ -213,7 +213,7 @@ const TESTS = [
       const w = window.__watch = { date: 0 }; setInterval(() => { if (document.querySelector('.day-fade.text')) w.date++; }, 30);
       const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); PLAN.go(); });
     let t = '';
-    for (let i = 0; i < 40 && !/9\/8（一）.*）$/.test(t); i++) { t = await p.evaluate(() => (document.querySelector('.vn') || {}).textContent || ''); await sleep(250); }
+    for (let i = 0; i < 40 && !/9\/8（一），你去了舞室。$/.test(t); i++) { t = await p.evaluate(() => (document.querySelector('.vn') || {}).textContent || ''); await sleep(250); }
     for (let i = 0; i < 60 && !/測試節日/.test(t); i++) { await curScene(p); t = await p.evaluate(() => (document.querySelector('.vn.show') || {}).textContent || ''); await sleep(250); }
     if (!/測試節日/.test(t)) throw new Error('9/9 沒有播節日：' + t);
     const w = await p.evaluate(() => window.__watch);

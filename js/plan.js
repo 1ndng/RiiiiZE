@@ -42,7 +42,7 @@
       giftMeText: '你把禮物送給了{a}。', giftAskText: '{a}把禮物送給了{b}。', birthday: '{name}生日', myBirthday: '我的生日', giftDay: '送禮日',
       skipped: '{from} ～ {to}',
       dayLine: '{date}\n去了{place}，遇到了{who}。',   // {place} = 地點（舞室、小學…）、{act} = 活動名稱（社團活動、訓練…）
-      dayShort: '{date}，{what}。{gain}', gainLabel: '好感度', goPlace: '你去了{place}', stayHomeLine: '你回家了',
+      dayShort: '{date}，{what}。{gain}', goPlace: '你去了{place}', stayHomeLine: '你回家了',
       weekTitle: '這週的安排', weekGo: '繼續', weekNobody: '沒遇到人', home: '回家', weekMet: '這幾天見到了{who}。', weekAff: '好感', weekPair: '關係', weekNoGain: '這幾天沒有遇到人。'
     };
     Object.keys(t).forEach(function (k) { d[k] = t[k]; });
@@ -258,20 +258,12 @@
       .replace('{act}', a.label).replace('{place}', a.place || a.label).replace('{who}', joinNames(ids));
   }
 
-  // 每天的一句話：「9/16（二）　去舞室　將太郎 +2、元彬 +2」（回家：「9/16（二）　回家」）
-  function gainText(fx) {
-    // 「（好感度：將太郎 +2、元彬 +2、將太郎×元彬 +15）」：先每個人的好感，再兩人的關係
-    if (!fx || !fx.aff) return '';
-    var order = cast().map(function (c) { return c.id; });
-    var sh = function (id) { var c = cast().filter(function (x) { return x.id === id; })[0] || {}; return c.short || c.name || id; };
-    var parts = order.filter(function (id) { return fx.aff[id]; }).map(function (id) { return sh(id) + ' +' + fx.aff[id]; })
-      .concat(Object.keys(fx.pair || {}).filter(function (k) { return fx.pair[k]; }).map(function (k) { var p = k.split('-'); return sh(p[0]) + '×' + sh(p[1]) + ' +' + fx.pair[k]; }));
-    return parts.length ? '（' + T().gainLabel + '：' + parts.join('、') + '）' : '';
-  }
+  // 每天的一句話：「9/16（二），你去了舞室。」
   function shortDate(day) { var d = dateOf(day); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + G().weekday(d).replace('星期', '') + '）'; }
   function shortLine(day, act, fx) {
     var t = T(), what = act === 'home' ? t.stayHomeLine : t.goPlace.replace('{place}', actOf(act).place || actOf(act).label);
-    return t.dayShort.replace('{date}', shortDate(day)).replace('{what}', what).replace('{gain}', gainText(fx));
+    // 對話框不顯示加了多少好感（好感照加；一週的回顧還是會列出來）
+    return t.dayShort.replace('{date}', shortDate(day)).replace('{what}', what).replace('{gain}', '');
   }
 
   /* ---- 一句話帶過（用對話框） ---- */
