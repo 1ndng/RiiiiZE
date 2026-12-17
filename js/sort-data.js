@@ -830,7 +830,7 @@ window.SORT_ITEMS = [
  {
   "id": "mxfrqgh4gs85",
   "app": "ig",
-  "status": "public",
+  "status": "draft",
   "images": [
    "images/sort/mxfrhrun51gn_mxfrjhne28.jpg",
    "images/sort/mxfrhrun51gn_mxfrjhne27.jpg",
@@ -841,11 +841,11 @@ window.SORT_ITEMS = [
   "account": "shotaroo0",
   "comments": [],
   "time": "12月9日",
-  "created": 1796799003883,
-  "updated": 1796869021646,
   "posters": [
    "images/sort/mxfrhrun51gn_mxfrjhne29_poster.jpg"
-  ]
+  ],
+  "created": 1796799003883,
+  "updated": 1797487222991
  },
  {
   "id": "mxfrosprn7zk",
