@@ -151,6 +151,8 @@
     var steps = (resume && resume.steps) || (D().scenes || {})[id];
     var replay = !!(opts && opts.replay);
     if (!steps || !steps.length || cur) { done && done(); return; }
+    // 沒有對話框劇情的遊戲（game.features.story: false）：所有劇情直接跳過
+    if (window.GAME && window.GAME.feature && !window.GAME.feature('story')) { if (done) setTimeout(done, 0); return; }
     var reuse = !!(held && opts && opts.reuse);
     if (held && !reuse) dropHeld();
     var gap = (D().storyGap != null ? D().storyGap : 2000) - (Date.now() - lastEnd);
@@ -688,6 +690,7 @@
   function freePhone() {
     var G = window.GAME, P = window.PLAN;
     if (!G || !P || !P.phoneDay) return true;
+    if (G.feature && !G.feature('days')) return true;   // 不分天：一直都是自由玩手機的時間
     return (P.phoneDay() && G.phase === 'night') || !!G.ended;
   }
   function clue(c, force) {

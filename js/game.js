@@ -11,6 +11,15 @@
   'use strict';
 
   var D = window.SITE_DATA || {}, G = D.game || {};
+  /* ---- 遊戲類型開關（data.js 的 game.features；沒寫 = 開）：同一套程式做很簡單或很複雜的遊戲
+   *   player: 開場輸入名字、生日、照片      alarm: 開場的鬧鐘
+   *   story:  對話框劇情（關掉 = 所有劇情直接跳過，只剩手機）
+   *   days:   一天一天過（關掉 = 只有一個時間點：一直可以玩手機，沒有睡覺）
+   *   plan:   日程（社團、打工…）和 14 日送禮      stats: 好感度、愛情線、人物數值
+   * 結束條件（game.finish = { if: {…條件…}, ending: "結局id" }）：條件一成立就進結局（例如找到全部線索），見 js/ending.js */
+  var FEAT = G.features || {};
+  function feature(k) { return FEAT[k] !== false; }
+  if (!feature('stats')) { G.hidePeopleStats = true; G.pairBlock = false; }
   // 暫時隱藏的劇情（data.js 的 hideScenes，舊草稿）：從劇情清單拿掉 = 不會播、劇情回想也不列
   (D.hideScenes || []).forEach(function (id) { if (D.scenes) delete D.scenes[id]; });
 
@@ -393,6 +402,7 @@
     setStat: function (kind, id, n) { statSet(kind, id, n); },
     apply: apply,
     check: check,
+    feature: feature,
     // 開發用：直接跳到第幾天（設定 → 數值）
     setDay: function (n) { st.day = Math.max(1, n | 0); persist(); emit(); },
     get day() { return st.day; },

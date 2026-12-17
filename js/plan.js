@@ -50,7 +50,8 @@
   }
   function cast() { return D().cast || []; }
   function nameOf(id) { var c = cast().filter(function (x) { return x.id === id; })[0]; return c ? c.name : id; }
-  function acts() { return C().activities || []; }
+  function F(k) { return !G() || !G().feature || G().feature(k); }   // 遊戲類型開關（js/game.js 的 feature）
+  function acts() { return F('plan') ? C().activities || [] : []; }
   // 月曆格子裡的名字：data.js 的 cell（"|" = 換行）；沒寫就用 label
   function cellOf(id) { var a = actOf(id); return esc(a.cell || a.label).replace(/\|/g, '<br>'); }
   function actOf(id) { return acts().filter(function (a) { return a.id === id; })[0] || { id: id, label: id }; }
@@ -81,7 +82,7 @@
   function normMD(s) { var m = /(\d+)\D+(\d+)/.exec(String(s)); return m ? ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2) : ''; }
   // 送禮日：每月 14 日，但有節日劇情的 14 日（2/14、3/14）不算
   // 每月 14 日送禮（data.js 的 plan.gift: false = 這個遊戲沒有送禮，例如短篇）
-  function isGiftDay(day) { return C().gift !== false && dateOf(day).getDate() === 14 && !holidaysOn(day).length; }
+  function isGiftDay(day) { return F('plan') && C().gift !== false && dateOf(day).getDate() === 14 && !holidaysOn(day).length; }
   function plannedOn(day) { var a = forcedOn(day) ? null : plans().days[G().md(day)] || null; return a && acts().some(function (x) { return x.id === a; }) ? a : null; }   // 已經刪掉的日程（例如閒晃）= 沒安排
   // 今天這個日程會觸發的特殊劇情（specials：{ activity, if, scene, date }；看過就不再觸發，repeat: true 可以重複）
   function specialFor(day, act) {
@@ -418,14 +419,14 @@
         window.STORY.play(s.scene, next, null, s.bg || bgOf(s.activity));
       } });
     });
-    if (!forced && !isWeekend(day)) out.push({ key: 'activity', kind: 'activity', run: function (next) { activityDay(day, next); } });
+    if (F('plan') && !forced && !isWeekend(day)) out.push({ key: 'activity', kind: 'activity', run: function (next) { activityDay(day, next); } });
     holidaysOn(day).forEach(function (h) { out.push({ key: 'holiday:' + (h.scene || h.date), kind: 'holiday', run: function (next) { playIf(h.scene, next); } }); });
     var meLate = null;
     birthdaysOn(day).forEach(function (b) {
       var it = { key: 'bday:' + b.id, kind: 'bday', run: function (next) { playIf(b.scene, next); } };
       if (b.me && chats.length) meLate = it; else out.push(it);   // 玩家生日剛好有每晚聊天（開學週）：預設排在聊天之後
     });
-    out.push({ key: 'bond', kind: 'bond', run: function (next) { bondRun(next); } });
+    if (F('stats')) out.push({ key: 'bond', kind: 'bond', run: function (next) { bondRun(next); } });
     chats.forEach(function (c) { out.push({ key: 'chat:' + (c.id || c.date), kind: 'chat', def: c }); });
     if (meLate) out.push(meLate);
     // SORT 月曆排的順序：寫在裡面的照它排；沒寫到的（之後新加的）放在預設順序裡前一格的後面
@@ -727,6 +728,13 @@
   function startDay(plain) {
     var day = G().day;
     if (trialBlocked()) { trialBlock(); return; }
+    // 不分天（game.features.days: false）：沒有日期畫面、劇情、睡覺，一直可以玩手機
+    if (!F('days')) {
+      var lk0 = document.getElementById('lock'); if (lk0) lk0.remove();
+      document.getElementById('phone').classList.remove('locked');
+      G().setClock((D().intro || {}).dayTime || null);
+      return;
+    }
     if (location.hash !== '#/home') location.hash = '#/home';
     // 手機上的時間：9/1（第 1 天）開場後從 data.js 的 intro.dayTime 開始走；其他日子用現實時間
     if (G().phase !== 'night') G().setClock(day === 1 ? ((D().intro || {}).dayTime || null) : null);
@@ -861,7 +869,12 @@
   function boot() {
     var fresh = G().day === 1 && G().phase === 'morning' && S();
     if (fresh && !S().hasFlag('alarm_done')) {   // 新遊戲：名字、生日、照片、是否開始 → 鬧鐘
-      if (window.INTRO) window.INTRO.setup(alarm); else alarm();
+      // 開關：player 關掉 = 不問名字生日照片；alarm 關掉 = 沒有鬧鐘，直接到鎖定畫面
+      var wake = F('alarm') ? alarm : function () {
+        S().setFlag('alarm_done');
+        if (S().lock) S().lock({ time: ((D().game || {}).alarm || {}).time, onUnlock: window.INTRO ? window.INTRO.afterUnlock : null });
+      };
+      if (window.INTRO && F('player')) window.INTRO.setup(wake); else wake();
     } else if (fresh && window.INTRO && !S().hasFlag('intro_done')) {   // 開場還沒結束就重新整理：回到鎖定畫面
       if (S().lock) S().lock({ time: ((D().game || {}).alarm || {}).time, onUnlock: window.INTRO.afterUnlock });
     } else startDay();
@@ -1012,6 +1025,7 @@
     sleep: sleep, go: go, wish: wish, trialLast: function (d) { return trialLast(d == null ? G().day : d); }, bondFor: bondFor, eventsOn: eventsOn, phoneDay: function (d) { return phoneDay(d || G().day); },
     // 打開網頁時：新遊戲 → 先響鬧鐘；能用手機的日子 → 鎖定畫面；不能 → 直接開始這一天
     boot: boot,
+    startDay: function () { startDay(); },
     // 開場結束 → 畫面變黑、顯示今天的日期 → 開始這一天（js/intro.js）
     enterDay: function () {
       if (going) return;

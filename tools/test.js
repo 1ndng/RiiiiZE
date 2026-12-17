@@ -1441,6 +1441,27 @@ const TESTS = [
     if (after.join() !== '同意,+1') throw new Error('展開後的回覆不對：' + after.join());
     return p;
   }],
+  ['遊戲類型開關：全部關掉（像撿到手機的解謎）→ 不問名字、沒鬧鐘、沒劇情，解鎖就自由玩手機、沒有睡覺；結束條件成立 → 結局', async (b, base) => {
+    const p = await open(b, base, {});
+    await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
+      d.game.features = { player: false, alarm: false, story: false, days: false, plan: false, stats: false };
+      d.game.finish = { if: { flag: 'solved' }, ending: 'true' };
+      d.lock.passcode = '0525'; v = d; } }); });
+    await p.reload(); await sleep(1500);
+    if (await p.$('.vn-name, .ob-card, .alarm')) throw new Error('不該問名字或響鬧鐘');
+    if (!(await p.$('#lock'))) throw new Error('要直接到鎖定畫面');
+    await unlock(p, '0525'); await sleep(800);
+    const st = await p.evaluate(() => ({ lock: !!document.querySelector('#lock'), vn: !!document.querySelector('.vn'), stage: !!document.getElementById('day-stage'), intro: SOSHO.hasFlag('intro_done'), sleep: (document.getElementById('home-sleep') || {}).hidden !== false, bond: PLAN.dayItems().join(',') }));
+    if (st.lock || st.vn || st.stage || !st.intro || !st.sleep) throw new Error('解鎖後要直接自由玩手機：' + JSON.stringify(st));
+    if (/bond|activity|gift/.test(st.bond)) throw new Error('日程、愛情線要關掉：' + st.bond);
+    // 線索在不分天的遊戲一直都算
+    await p.evaluate(() => location.hash = '#/kakao'); await sleep(500);
+    await p.evaluate(() => SOSHO.setFlag('solved')); await sleep(1800);
+    if (!(await p.$('.end-card'))) throw new Error('結束條件成立要進結局卡：' + JSON.stringify(await p.evaluate(() => ({ ck: GAME.check({ flag: 'solved' }), ended: GAME.ended, pl: window.STORY && STORY.playing, run: ENDING.running(), f: SITE_DATA.game.finish, fl: SOSHO.hasFlag('ending_true'), vn: !!document.querySelector('.vn'), it: SOSHO.hasFlag('intro_done'), en: Object.keys(SITE_DATA.endings) }))));
+    await p.evaluate(() => document.querySelector('.end-card').click()); await sleep(1200);
+    if (await p.$('.end-card')) throw new Error('結局只出現一次');
+    return p;
+  }],
   ['主畫面 App：hidden 藏起來；from 那天之前、if 條件不成立不顯示，條件成立後自己出現', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {

@@ -228,6 +228,14 @@
   var exploring = false, nextFn = null;
   function afterUnlock(next) {
     if (S().hasFlag('intro_done')) { next(); return; }
+    // 沒有對話框劇情（game.features.story: false）：沒有開場劇情、不用探索，解鎖就開始
+    var G = window.GAME;
+    if (G && G.feature && !G.feature('story')) {
+      S().setFlag('intro_explore'); S().setFlag('intro_done');
+      if (G.feature('days') && window.PLAN && window.PLAN.enterDay) { window.PLAN.enterDay(); return; }
+      if (window.PLAN && window.PLAN.startDay) window.PLAN.startDay();   // 不分天：直接自由玩手機（不跑一天的流程）
+      return;
+    }
     nextFn = next;
     if (location.hash !== '#/home') location.hash = '#/home';
     setTimeout(function () {

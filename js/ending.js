@@ -201,6 +201,18 @@
     });
   }
 
+  /* ---- 結束條件（data.js 的 game.finish = { if: {…條件…}, ending: "結局id" }）----
+   *   沒有劇情的遊戲（像撿到手機的解謎）：條件一成立（例如找到全部線索 { awake: … }、某個旗標）就進結局
+   *   每秒檢查一次；劇情、結局播放中不檢查；同一個結局看過了（ending_id 旗標）不會再進 */
+  function finishCheck() {
+    var f = (D().game || {}).finish, G = window.GAME;
+    if (!f || !f.ending || !f.if || running || !G || !S() || G.ended) return;
+    if (S().hasFlag('ending_' + f.ending) || (window.STORY && window.STORY.playing && window.STORY.playing()) || document.querySelector('.vn')) return;
+    if (!S().hasFlag('intro_done')) return;
+    if (G.check(f.if)) run(f.ending);
+  }
+  setInterval(finishCheck, 1000);
+
   window.ENDING = {
     shareCard: shareCard,
     run: run,
