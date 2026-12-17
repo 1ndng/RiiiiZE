@@ -1441,8 +1441,12 @@ const TESTS = [
     if (after.join() !== '同意,+1') throw new Error('展開後的回覆不對：' + after.join());
     return p;
   }],
-  ['論壇：列表、按讚、選一句留言、過幾秒有人回、猜匿名是誰（猜對找到線索）、後來的文章有紅點', async (b, base) => {
+  ['論壇（RCARD，主畫面先隱藏）：列表、按讚、選一句留言、過幾秒有人回、猜匿名是誰（猜對找到線索）、後來的文章有紅點', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    // RCARD 在主畫面先藏起來了（hidden: true）：確認看不到，再打開圖示重新載入來測
+    if (await p.$('.home-grid .app-icon[href="#/forum"]')) throw new Error('hidden: true 的 App 不應該出現在主畫面');
+    await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => { (d.home.icons || []).forEach(a => { if (a.id === 'forum') delete a.hidden; }); v = d; } }); });
+    await p.reload(); await sleep(1200);
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked');
       SITE_DATA.forum.posts.push({ id: 't1', title: '學生會的人是不是在交往', text: '如題', author: 'B4F2', who: 'm2', whoClue: 'm2_3', likes: 5, from: '09-20',
         comments: [{ by: 'C77A', text: '你想太多', who: 'm1' }, { by: 'Z0', text: '明天才看得到', from: '09-22' }],

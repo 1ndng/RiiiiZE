@@ -591,14 +591,14 @@ window.SITE_DATA = {
         { date: "2026-06-27", title: "🦕 live house 20:00", from: "06-01", clue: "m6_3" }
       ]
     },
-    // 行事曆下面的 App 圖示（有名稱；一排 4 個，照這裡的順序上到下、左到右排）
+    // 行事曆下面的 App 圖示（有名稱；一排 4 個，照這裡的順序上到下、左到右排；hidden: true = 先藏起來）
     icons: [
       { id: "photos", label: "相簿",      icon: "images/icon_photos.png" },
       { id: "notes",  label: "備忘錄",    icon: "images/icon_notes.png" },
       { id: "kakao",  label: "KakaoTalk", icon: "images/icon_kakao.png" },
       { id: "ig",     label: "Instagram", icon: "images/icon_insta.png" },
       { id: "x",      label: "X",         icon: "images/icon_x.png" },
-      { id: "forum",  label: "匿名版",    icon: "images/icon_forum.png" },
+      { id: "forum",  label: "RCARD",     icon: "images/icon_forum.png", hidden: true },   // hidden: true = 先不在主畫面顯示
       { id: "settings", label: "設定",     icon: "images/icon_settings.png" }
     ]
   },
@@ -846,7 +846,7 @@ window.SITE_DATA = {
    *   在 SORT：手機模擬 → 論壇 App，點文章、留言直接改；上方的按鈕新增文章、留言、玩家的留言選項
    *   who = 這個匿名其實是誰（玩家點匿名的名字猜對 → whoClue 覺醒線索） */
   forum: {
-    name: "校園匿名版",
+    name: "RCARD",
     sub: "不用登入、匿名發言｜請遵守版規",
     posts: [
       { id: "rules", pin: true, author: "版主", title: "【版規】發文前請先看", text: "1. 匿名不代表可以亂說話，請互相尊重。\n2. 禁止人身攻擊、肉搜。\n3. 有問題請私訊版主。", comments: [] }
