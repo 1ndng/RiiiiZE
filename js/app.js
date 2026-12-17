@@ -1843,7 +1843,7 @@
     }
     if (d < 7) return d + ' 天';
     var g = window.GAME ? window.GAME.date(day) : new Date();
-    return (g.getMonth() + 1) + '月' + g.getDate() + '日';
+    return window.GAME && window.GAME.shortDate ? window.GAME.shortDate(g) : (g.getMonth() + 1) + '月' + g.getDate() + '日';   // 不是今年的加年份
   }
   function dateKeyOf(day, hm) {
     var g = window.GAME ? window.GAME.date(day) : new Date();

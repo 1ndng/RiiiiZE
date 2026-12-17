@@ -248,7 +248,7 @@
     acts.home = { label: '回家', bg: plan.homeBg };
     var byId = {}, byNo = {}; cast.forEach(function (c) { byId[c.id] = c; byNo[c.no] = c; });
     var nameOf = function (c) { return c ? c.short || c.name : ''; };
-    var md = function (x) { var p = String(x).split('-'); return (+p[0]) + '/' + (+p[1]); };
+    var md = function (x) { var p = String(x).split('-'); return window.GAME && window.GAME.mdText ? window.GAME.mdText(x, true) : (+p[0]) + '/' + (+p[1]); };
     var ord = function (x) { var m = +String(x).slice(0, 2); return (m >= 9 ? m - 9 : m + 3) * 100 + (+String(x).slice(3, 5)); };
     var first = function (id) { var st = (sc[id] || []).filter(function (x) { return x.text; })[0]; return st ? window.STORY.fill(st.text) : ''; };
     var groups = [];

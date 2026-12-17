@@ -92,6 +92,11 @@
   }
   function mdOf(day) { var d = dateOf(day); return ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function dateOf(day) { var d = startDate(); d.setDate(d.getDate() + (day || st.day) - 1); return d; }
+  // 短日期：「9月21日」（slash：「9/21」）；不是遊戲裡今年的 → 加年份「2025年9月21日」「2025/9/21」（和真的 IG、X 一樣）
+  function shortDate(d, slash) {
+    var pre = d.getFullYear() !== dateOf(st.day).getFullYear() ? d.getFullYear() + (slash ? '/' : '年') : '';
+    return pre + (d.getMonth() + 1) + (slash ? '/' : '月') + d.getDate() + (slash ? '' : '日');
+  }
   function fmt(d, withWeek) {
     return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日' + (withWeek ? ' ' + WEEK[d.getDay()] : '');
   }
@@ -453,6 +458,8 @@
     },
     sleep: function () { window.GAME.goTo(st.day + 1); },
     totalDays: totalDays,
+    shortDate: shortDate,      // Date → 9月21日／2025年9月21日
+    mdText: function (md, slash) { return shortDate(dateOf(dayOfMD(md)), slash); },   // "09-21" → 9月21日（不是今年加年份）
     dayOf: dayOfMD,            // "12-24" → 第幾天
     md: mdOf,                  // 第幾天 → "12-24"
     slots: function () { return G.saveSlots || 10; },

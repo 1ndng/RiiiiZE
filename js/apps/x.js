@@ -82,7 +82,7 @@
     var mine = state().posts.slice().reverse().map(function (p) {
       // 遊戲裡發文那天（md: "09-03"）：時間顯示「9月3日」，過了那一週就不在首頁
       var md = p.md, mm = md ? md.split('-') : null;
-      return { id: p.id, by: me().handle, text: p.text, time: mm ? (+mm[0]) + '月' + (+mm[1]) + '日' : T().justNow, date: p.date, from: md, mine: true, likes: p.likes || 0 };
+      return { id: p.id, by: me().handle, text: p.text, time: mm ? (window.GAME && window.GAME.mdText ? window.GAME.mdText(md) : (+mm[0]) + '月' + (+mm[1]) + '日') : T().justNow, date: p.date, from: md, mine: true, likes: p.likes || 0 };
     });
     // 貼文什麼時候出現：from: "09-15"（那天起）或 if（條件）；回覆也可以寫
     var un = function (t) { return !window.GAME || window.GAME.unlocked(t); };
