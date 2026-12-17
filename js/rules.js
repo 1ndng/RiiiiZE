@@ -25,6 +25,12 @@
  *   wallpaper: "路徑" 或 { home, lock }                  換桌布（玩家之後自己換就用玩家的）
  *   scene: "劇情 key"                                   播一段劇情（等目前的劇情、電話結束、手機解鎖）
  *   go: "#/browser/p/w1"                                打開某個畫面（等手機解鎖、劇情結束）
+ *   timer: 1800 / "+60" / "-30" / "stop"                倒數：開始（秒）、加減時間、停止
+ *
+ * 全域倒數（data.js 的 countdown）：真實時間，關掉網頁也會繼續倒數
+ *   countdown: { seconds: 1800, auto: true（玩家開始遊戲就開始倒數；沒寫 = 要用效果 timer 開始）,
+ *                label: "離天亮還有"（倒數旁邊的字）, ending: "結局id"（時間到進這個結局）, effects: { 時間到的效果 }, hide: true（不顯示倒數） }
+ *   時間到：記旗標 timer_up（事件規則可以用「有了旗標 timer_up」）；條件 timeLeft: "<60"（剩不到 60 秒）
  * ========================================================= */
 (function () {
   'use strict';
@@ -33,7 +39,7 @@
   function D() { return (S() && S().data) || window.SITE_DATA || {}; }
   function st() {
     var s = (S() ? S().load(KEY, null) : null) || {};
-    s.fired = s.fired || {}; s.pend = s.pend || []; s.q = s.q || []; s.apps = s.apps || {}; s.wall = s.wall || {}; s.notes = s.notes || [];
+    s.fired = s.fired || {}; s.pend = s.pend || []; s.q = s.q || []; s.apps = s.apps || {}; s.wall = s.wall || {}; s.notes = s.notes || []; s.timer = s.timer || null;
     return s;
   }
   function save(s) { if (S()) S().save(KEY, s); }
@@ -89,6 +95,7 @@
     if (due.length) { s.pend = s.pend.filter(function (p) { return p.at > now; }); save(s); due.forEach(function (p) { var r = rules().filter(function (x) { return x.id === p.id; })[0]; if (r) run(r); }); s = st(); }
     // 排隊等空下來的手機動作
     if (s.q.length && free()) { var a = s.q.shift(); save(s); doNow(a); }
+    timerTick(s, now);
     var h = location.hash;
     if (h !== stayHash) { stayHash = h; stayAt = {}; }
     rules().forEach(function (r) {
@@ -110,11 +117,46 @@
   }
   setInterval(tick, 1000);
 
+  /* ---- 全域倒數 ---- */
+  function CD() { return D().countdown || null; }
+  function timerLeft() { var t = st().timer; return t && t.end ? Math.max(0, Math.ceil((t.end - Date.now()) / 1000)) : null; }
+  function timerSet(v) {
+    var s = st(), now = Date.now(), m;
+    if (v === 'stop' || v === 0 || v === false) { s.timer = null; s.timerOn = 1; }
+    else if (typeof v === 'string' && (m = /^\s*([+-])\s*(\d+)\s*$/.exec(v))) { if (s.timer && s.timer.end) s.timer.end += (m[1] === '-' ? -1 : 1) * m[2] * 1000; }
+    else if (+v > 0) { s.timer = { end: now + +v * 1000, total: +v }; s.timerDone = 0; s.timerOn = 1; }
+    save(s); paintTimer();
+  }
+  function timerTick(s, now) {
+    var c = CD(), G = window.GAME;
+    if (G && G.ended) { if (s.timer) { s.timer = null; save(s); } paintTimer(); return; }
+    // 自動開始：玩家開始遊戲（看完開場）就開始
+    if (c && c.auto && +c.seconds > 0 && !s.timer && !s.timerOn && S().hasFlag('intro_done')) { s.timer = { end: now + c.seconds * 1000, total: +c.seconds }; s.timerOn = 1; save(s); }
+    if (s.timer && s.timer.end && now >= s.timer.end) {
+      s.timer = null; s.timerDone = 1; save(s);
+      S().setFlag('timer_up');
+      if (c && c.effects && window.GAME) window.GAME.apply(c.effects);
+      if (c && c.ending && window.ENDING && !window.ENDING.running() && !S().hasFlag('ending_' + c.ending)) window.ENDING.run(c.ending);
+    }
+    paintTimer();
+  }
+  function paintTimer() {
+    var phone = document.getElementById('phone'); if (!phone) return;
+    var el = document.getElementById('rz-timer'), left = timerLeft(), c = CD() || {};
+    if (left == null || c.hide || document.querySelector('.title-scr')) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'rz-timer'; phone.appendChild(el); }
+    var mm = Math.floor(left / 60), ss = left % 60, hh = Math.floor(mm / 60);
+    var t = (hh ? hh + ':' + String(mm % 60).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0');
+    el.className = left <= 60 ? 'low' : '';
+    el.innerHTML = (c.label ? '<span>' + S().esc(c.label) + '</span>' : '') + '<b>' + t + '</b>';
+  }
+
   /* ---- 手機動作 ---- */
-  var ACTS = ['give', 'take', 'kakao', 'sms', 'call', 'recent', 'showApp', 'hideApp', 'notify', 'buzz', 'wallpaper', 'scene', 'go'];
+  var ACTS = ['timer', 'give', 'take', 'kakao', 'sms', 'call', 'recent', 'showApp', 'hideApp', 'notify', 'buzz', 'wallpaper', 'scene', 'go'];
   function act(fx) {
     if (!fx || !S()) return;
     if (!ACTS.some(function (k) { return fx[k] != null; })) return;
+    if (fx.timer != null) timerSet(fx.timer);
     var s = st(), H = window.PK_HOST, PK = window.PhoneKit;
     // 道具（js/engine/items.js）：give 拿到、take 用掉
     if (PK && PK.items && H) { if (fx.give) PK.items.give(H, arr(fx.give)); if (fx.take) PK.items.take(H, arr(fx.take)); if ((fx.give || fx.take) && location.hash.indexOf('#/items') === 0) rerender('items'); }
@@ -191,6 +233,8 @@
 
   window.RULES = {
     act: act, onFlag: onFlag, onApp: onApp, tick: tick,
+    // 全域倒數：剩幾秒（沒在倒數 = null）
+    timeLeft: timerLeft, timer: timerSet,
     // 主畫面 App：true = 一定出現、false = 藏起來、undefined = 照 data.js
     appVis: function (id) { return st().apps[id]; },
     wall: function (kind) { return st().wall[kind] || null; },

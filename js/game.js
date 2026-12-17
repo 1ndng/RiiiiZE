@@ -330,6 +330,8 @@
     if (c.missed && !Object.keys(c.missed).every(function (r) { return cmp(statGet('missed', r), c.missed[r]); })) return false;
     if (c.noReply && !Object.keys(c.noReply).every(function (r) { var d = window.SOSHO_KAKAO && window.SOSHO_KAKAO.noReplyDays ? window.SOSHO_KAKAO.noReplyDays(r) : null; return d != null && cmp(d, c.noReply[r]); })) return false;
     if (c.vars && !Object.keys(c.vars).every(function (id) { return cmp(statGet('vars', id), c.vars[id]); })) return false;
+    // 全域倒數（js/rules.js）：剩幾秒；沒在倒數就不成立
+    if (c.timeLeft != null) { var tl = window.RULES && window.RULES.timeLeft ? window.RULES.timeLeft() : null; if (tl == null || !cmp(tl, c.timeLeft)) return false; }
     // item: "key" 或 ["a", "b"]（背包裡有這些道具，js/engine/items.js）；noItem：都沒有
     if (c.item != null && !(window.PhoneKit && window.PhoneKit.items && window.PhoneKit.items.has(window.PK_HOST, c.item))) return false;
     if (c.noItem != null && window.PhoneKit && window.PhoneKit.items && [].concat(c.noItem).some(function (id) { return window.PhoneKit.items.has(window.PK_HOST, id); })) return false;

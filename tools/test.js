@@ -1679,6 +1679,31 @@ const TESTS = [
     if (!/內容/.test(await text(p, '#app-ca2 .ca-feed')) || !(await p.evaluate(() => SOSHO.hasFlag('view_ca2_n1')))) throw new Error('一路滑下去的樣式');
     return p;
   }],
+  ['全域倒數：效果 timer 開始 → 上方顯示；加時間；條件 timeLeft；時間到記 timer_up、套用效果；auto 開場後自己開始', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    await p.evaluate(() => { SITE_DATA.countdown = { label: '離天亮', effects: { flag: 'boom' } }; GAME.apply({ timer: 3 }); });
+    await sleep(300);
+    const t1 = await text(p, '#rz-timer');
+    if (!/離天亮/.test(t1) || !/0:0[23]/.test(t1)) throw new Error('倒數顯示：' + t1);
+    const c1 = await p.evaluate(() => ({ a: GAME.check({ timeLeft: '<10' }), b: GAME.check({ timeLeft: 10 }) }));
+    if (!c1.a || c1.b) throw new Error('timeLeft 條件：' + JSON.stringify(c1));
+    await p.evaluate(() => GAME.apply({ timer: '+2' })); await sleep(300);
+    if (!/0:0[45]/.test(await text(p, '#rz-timer'))) throw new Error('加時間：' + await text(p, '#rz-timer'));
+    await sleep(5500);
+    const r = await p.evaluate(() => ({ up: SOSHO.hasFlag('timer_up'), boom: SOSHO.hasFlag('boom'), bar: !!document.getElementById('rz-timer'), tl: RULES.timeLeft(), c: GAME.check({ timeLeft: '<10' }) }));
+    if (!r.up || !r.boom || r.bar || r.tl !== null || r.c) throw new Error('時間到：' + JSON.stringify(r));
+    // 停止
+    await p.evaluate(() => GAME.apply({ timer: 100 })); await sleep(300);
+    await p.evaluate(() => GAME.apply({ timer: 'stop' })); await sleep(1200);
+    if (await p.$('#rz-timer')) throw new Error('停止後不顯示');
+    // auto：開場看完（intro_done）就開始
+    await p.evaluate(() => { localStorage.removeItem('riiiize-rules'); SITE_DATA.countdown = { seconds: 1800, auto: true }; }); await sleep(1500);
+    if (!/^29:5\d$|^30:00$/.test(await text(p, '#rz-timer'))) throw new Error('auto：' + await text(p, '#rz-timer'));
+    await p.evaluate(() => GAME.apply({ timer: 'stop' })); await sleep(1500);
+    if (await p.$('#rz-timer')) throw new Error('auto 的倒數停止後不會再自己開始');
+    return p;
+  }],
   ['主畫面 App：hidden 藏起來；from 那天之前、if 條件不成立不顯示，條件成立後自己出現', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
