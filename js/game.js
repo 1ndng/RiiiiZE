@@ -228,7 +228,7 @@
    *     loop: ">=2"（第幾輪，時間循環）,
    *     allAwake: true（六位都覺醒）／false, awakened: "m1"（這位已覺醒）, notAwakened: "m1", awakeCount: ">=3",
    *     missed: { f2: ">=2" } 或 { all: ">=3" }（漏接電話幾次）, noReply: { f2: ">=2" }（那個聊天室已讀不回幾天）,
-   *     vars: { v1: ">=3" }（自訂數值）, since: { 旗標: 3 }（那件事發生後過了至少 3 天；延遲事件）,
+   *     vars: { v1: ">=3" }（自訂數值）, item: "key"（有這個道具）, noItem: "key"（沒有）, since: { 旗標: 3 }（那件事發生後過了至少 3 天；延遲事件）,
    *     chance: 15, every: 7（可以重複：抽中那天成立，之後隔 7 天以上再抽；沒寫 every = 抽中後一直成立）,
    *     chance: 15（機率：其他條件都成立的日子，每天有 15% 機會成立；成立過一次之後就一直算成立，
    *       例如「10/1～10/31 隨機某天打來」= { date: ["10-01", "10-31"], chance: 15 }；每一輪重新抽）,
@@ -330,6 +330,9 @@
     if (c.missed && !Object.keys(c.missed).every(function (r) { return cmp(statGet('missed', r), c.missed[r]); })) return false;
     if (c.noReply && !Object.keys(c.noReply).every(function (r) { var d = window.SOSHO_KAKAO && window.SOSHO_KAKAO.noReplyDays ? window.SOSHO_KAKAO.noReplyDays(r) : null; return d != null && cmp(d, c.noReply[r]); })) return false;
     if (c.vars && !Object.keys(c.vars).every(function (id) { return cmp(statGet('vars', id), c.vars[id]); })) return false;
+    // item: "key" 或 ["a", "b"]（背包裡有這些道具，js/engine/items.js）；noItem：都沒有
+    if (c.item != null && !(window.PhoneKit && window.PhoneKit.items && window.PhoneKit.items.has(window.PK_HOST, c.item))) return false;
+    if (c.noItem != null && window.PhoneKit && window.PhoneKit.items && [].concat(c.noItem).some(function (id) { return window.PhoneKit.items.has(window.PK_HOST, id); })) return false;
     // since: { 旗標: 3 } = 那件事（旗標）發生後過了至少 3 天（">=3"、"<2" 也可以）；還沒發生 = 不成立
     if (c.since && !Object.keys(c.since).every(function (f) { var d = flagDay(f); return d != null && cmp(st.day - d, c.since[f]); })) return false;
     if (c.visits && !Object.keys(c.visits).every(function (id) { return cmp(statGet('visits', id), c.visits[id]); })) return false;

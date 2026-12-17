@@ -35,7 +35,7 @@
 
   window.PK_HOST = host;   // 劇情（js/story.js 的謎題步驟）、主畫面（App 的謎題鎖）也用這個 host
   var apps = window.SOSHO_APPS = window.SOSHO_APPS || {};
-  ['notes', 'photos', 'forum', 'phone', 'sms', 'map', 'music', 'browser', 'shop'].forEach(function (name) {
+  ['notes', 'photos', 'forum', 'phone', 'sms', 'map', 'music', 'browser', 'shop', 'items'].forEach(function (name) {
     if (window.PhoneKit && window.PhoneKit.apps[name]) apps[name] = window.PhoneKit.apps[name](host).route;
   });
 })();

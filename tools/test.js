@@ -1618,6 +1618,37 @@ const TESTS = [
     if ((await p.evaluate(() => location.hash)).indexOf('#/browser') !== 0) throw new Error('回主畫面要回到那個 App');
     return p;
   }],
+  ['道具：效果 give 拿到 → 背包有、條件 item 成立；組合成新道具；用道具開鎖（謎題 type: item，consume 用掉）', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    await sleep(500);
+    await p.evaluate(() => {
+      SITE_DATA.items = { list: [{ id: 'p1', name: '撕破的照片（左）' }, { id: 'p2', name: '撕破的照片（右）' }, { id: 'ph', name: '完整的照片', text: '背面寫著 [0921](#/notes)' }, { id: 'key', name: '鑰匙' }],
+        combos: [{ a: 'p2', b: 'p1', make: 'ph', effects: { flag: 'photo_done' } }] };
+      GAME.apply({ give: ['p1', 'p2', 'key'] });
+    });
+    await sleep(300);
+    const r1 = await p.evaluate(() => ({ has: GAME.check({ item: ['p1', 'key'] }), no: GAME.check({ item: 'ph' }), noItem: GAME.check({ noItem: 'ph' }), fl: SOSHO.hasFlag('item_key') }));
+    if (!r1.has || r1.no || !r1.noItem || !r1.fl) throw new Error('拿到道具：' + JSON.stringify(r1));
+    await p.evaluate(() => location.hash = '#/items'); await sleep(800);
+    if (await p.$$eval('.it-card', a => a.length) !== 3) throw new Error('背包要有 3 個');
+    await p.click('.it-card[href="#/items/i/p1"]'); await sleep(600);
+    await p.click('[data-it-combine]'); await sleep(300);
+    await p.click('[data-it-with="key"]'); await sleep(400);
+    if (!/沒辦法/.test(await text(p, '#it-msg'))) throw new Error('不能組合要說：' + await text(p, '#it-msg'));
+    await p.click('[data-it-combine]'); await sleep(300);
+    await p.click('[data-it-with="p2"]'); await sleep(800);
+    const r2 = await p.evaluate(() => ({ h: location.hash, have: PhoneKit.items.list(PK_HOST).join(), fl: SOSHO.hasFlag('photo_done') && SOSHO.hasFlag('combo_ph'), link: !!document.querySelector('.it-page .pk-link') }));
+    if (r2.h !== '#/items/i/ph' || r2.have !== 'key,ph' || !r2.fl || !r2.link) throw new Error('組合：' + JSON.stringify(r2));
+    // 用道具開鎖
+    await p.evaluate(() => { location.hash = '#/home'; void PhoneKit.puzzle.open(PK_HOST, { id: 'door', type: 'item', item: 'key', consume: true }); }); await sleep(600);
+    await p.click('[data-pz-use]'); await sleep(1500);
+    const r3 = await p.evaluate(() => ({ ok: SOSHO.hasFlag('puzzle_door'), key: PhoneKit.items.has(PK_HOST, 'key') }));
+    if (!r3.ok || r3.key) throw new Error('用鑰匙開鎖、用掉：' + JSON.stringify(r3));
+    await p.evaluate(() => { void PhoneKit.puzzle.open(PK_HOST, { id: 'door2', type: 'item', item: 'key' }); }); await sleep(600);
+    if (await p.$('[data-pz-use]') || !(await p.$('.pk-pz-need'))) throw new Error('沒有道具不能用');
+    return p;
+  }],
   ['主畫面 App：hidden 藏起來；from 那天之前、if 條件不成立不顯示，條件成立後自己出現', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {

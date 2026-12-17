@@ -14,6 +14,7 @@
  *   做過的記在 riiiize-rules（重新開始、時間循環會清掉）；做的時候記旗標 rule_id
  *
  * 手機動作（任何 effects 都可以寫：劇情選項、訊息回覆、電話、謎題解開／失敗、購買……）：
+ *   give: ["key"] / take: ["key"]                       拿到道具／用掉道具（js/engine/items.js）
  *   kakao: [{ room: "聊天室 id", from, text, image }]   KakaoTalk 傳來訊息
  *   sms: [{ thread: "對話 id", text, image }]          收到簡訊（那個對話還沒出現也會出現）
  *   call: "來電 id"                                     kakao.incoming 的那一通現在打來（不看 when）
@@ -110,11 +111,13 @@
   setInterval(tick, 1000);
 
   /* ---- 手機動作 ---- */
-  var ACTS = ['kakao', 'sms', 'call', 'recent', 'showApp', 'hideApp', 'notify', 'buzz', 'wallpaper', 'scene', 'go'];
+  var ACTS = ['give', 'take', 'kakao', 'sms', 'call', 'recent', 'showApp', 'hideApp', 'notify', 'buzz', 'wallpaper', 'scene', 'go'];
   function act(fx) {
     if (!fx || !S()) return;
     if (!ACTS.some(function (k) { return fx[k] != null; })) return;
     var s = st(), H = window.PK_HOST, PK = window.PhoneKit;
+    // 道具（js/engine/items.js）：give 拿到、take 用掉
+    if (PK && PK.items && H) { if (fx.give) PK.items.give(H, arr(fx.give)); if (fx.take) PK.items.take(H, arr(fx.take)); if ((fx.give || fx.take) && location.hash.indexOf('#/items') === 0) rerender('items'); }
     arr(fx.showApp).forEach(function (id) { s.apps[id] = true; });
     arr(fx.hideApp).forEach(function (id) { s.apps[id] = false; });
     if (fx.wallpaper) {

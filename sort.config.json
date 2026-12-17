@@ -15,7 +15,8 @@
     "map",
     "music",
     "browser",
-    "shop"
+    "shop",
+    "items"
   ],
   "css": [
     "css/style.css",
@@ -45,7 +46,8 @@
       "map",
       "music",
       "browser",
-      "shop"
+      "shop",
+      "items"
     ]
   },
   "story": {

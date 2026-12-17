@@ -606,6 +606,7 @@ window.SITE_DATA = {
       { id: "music",  label: "音樂",      icon: "images/icon_music.png", hidden: true },
       { id: "browser", label: "瀏覽器",   icon: "images/icon_browser.png", hidden: true },
       { id: "shop",   label: "購物",      icon: "images/icon_shop.png", hidden: true },
+      { id: "items",  label: "道具",      icon: "images/icon_items.png", hidden: true },
       { id: "settings", label: "設定",     icon: "images/icon_settings.png" }
     ]
   },
