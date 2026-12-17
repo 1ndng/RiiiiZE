@@ -825,6 +825,7 @@
     play: play, fill: fill, playerName: playerName, playerNick: playerNick,
     // 現在正在播的劇情 id（沒有 = null；背景音樂用）；clueBusy = 找到線索後的強制聊天／留言進行中
     scene: function () { return cur ? cur.id : null; },
+    step: function () { return cur ? cur.i : null; },   // 現在播到第幾句（試玩回報用）
     music: function () { return cur ? cur.music || null : null; },
     clueBusy: function () { return Object.keys(clueRunning).some(function (k) { return clueRunning[k]; }); },
     // 設定：改名字、改稱呼（稱呼寫空的 = 跟名字一樣）

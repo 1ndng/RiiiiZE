@@ -1735,6 +1735,24 @@ const TESTS = [
     if (await p.evaluate(() => SOSHO.hasFlag('rd_done'))) throw new Error('延遲規則：條件不成立了還是做了');
     return p;
   }],
+  ['試玩回報：#tester 打開 → 右上角「回報」→ 寫問題 → 回報碼裡有寫的話、第幾天、畫面、記號；重新開始也還在', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    if (await p.$('#rz-rep-btn')) throw new Error('沒有 #tester 不該有回報按鈕');
+    await p.evaluate(() => { location.hash = '#tester'; location.reload(); }); await sleep(2500);
+    if (!await p.$('#rz-rep-btn')) throw new Error('#tester 之後要有回報按鈕');
+    if (/tester/.test(await p.evaluate(() => location.href))) throw new Error('網址裡的 #tester 要拿掉');
+    await p.evaluate(() => { location.hash = '#/sms'; }); await sleep(500);
+    await p.click('#rz-rep-btn'); await sleep(300);
+    await p.fill('#rz-rep [data-r=t]', '這裡的字打錯了'); await p.fill('#rz-rep [data-r=n]', '小明');
+    await p.click('#rz-rep [data-r=go]'); await sleep(300);
+    const code = await p.inputValue('#rz-rep .code');
+    const o = await p.evaluate(c => JSON.parse(decodeURIComponent(escape(atob(c.slice(5))))), code);
+    if (!/^RZR1:/.test(code) || o.t !== '這裡的字打錯了' || o.who !== '小明' || o.day !== 21 || o.ph !== 'night' || o.h !== '#/sms' || o.f.indexOf('alarm_done') < 0) throw new Error('回報碼：' + JSON.stringify(o));
+    // 重新開始（清掉 riiiize-*）之後還是試玩模式
+    await p.evaluate(() => { Object.keys(localStorage).forEach(k => { if (k.indexOf('riiiize-') === 0) localStorage.removeItem(k); }); location.reload(); }); await sleep(2500);
+    if (!await p.$('#rz-rep-btn')) throw new Error('重新開始後回報按鈕要還在');
+    return p;
+  }],
   ['文字變數：{玩家名字}、{自訂數值}、{好感度:成員}、{道具數}、{倒數}；手機 App 的文字也會換；認不得的原樣留著', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
