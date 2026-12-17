@@ -195,6 +195,8 @@
       if (!k) return;
       setTimeout(function () { if (window.STORY && window.STORY.foundBy) window.STORY.foundBy(k); else window.GAME.findClue(k); }, 0);
     });
+    // 手機動作（傳訊息、來電、App 出現、通知、換桌布、播劇情…）：js/rules.js
+    if (window.RULES) window.RULES.act(fx);
   }
   /* 機率條件（chance）：用「這一輪的種子 + 條件內容 + 第幾天」算，同一天怎麼重新整理結果都一樣；成立過就記住 */
   function chanceKey(c) { var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k]; }); return JSON.stringify(o); }

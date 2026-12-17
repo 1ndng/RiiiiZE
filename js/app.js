@@ -77,13 +77,15 @@
   function wallpaperOf(kind) {
     var mine = myWallpapers()[kind];
     if (mine) return mine;
+    var byRule = window.RULES && window.RULES.wall(kind);   // 效果 wallpaper 換的（玩家自己換了就用玩家的）
+    if (byRule) return byRule;
     return kind === 'lock' ? ((D.lock || {}).wallpaper || (D.home || {}).wallpaper) : (D.home || {}).wallpaper;
   }
   // 上方加一層淡淡的暗色漸層：亮色的背景圖上，白色的時間、狀態列也看得清楚
   function wallBg(kind) { return 'linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,0) 30%), url("' + wallpaperOf(kind) + '")'; }
   function setWallpaper(kind, url) {
     var w = myWallpapers();
-    if (url) w[kind] = url; else delete w[kind];
+    if (url) w[kind] = url; else { delete w[kind]; if (window.RULES) window.RULES.clearWall(kind); }
     try { localStorage.setItem(WKEY, JSON.stringify(w)); } catch (e) { return false; }   // 圖片太大存不下
     if (kind === 'home') $('#home').style.backgroundImage = wallBg('home');
     if (kind === 'lock' && $('#lock')) $('#lock').style.backgroundImage = wallBg('lock');
@@ -161,7 +163,11 @@
 
   // 主畫面的 App 圖示：hidden: true 不顯示；from（"10-01" 那天起）、if（條件）符合才出現（GAME.unlocked）
   function homeIcons() {
-    return ((D.home || {}).icons || []).filter(function (a) { return !a.hidden && (!window.GAME || window.GAME.unlocked(a)); });
+    return ((D.home || {}).icons || []).filter(function (a) {
+      var r = window.RULES ? window.RULES.appVis(a.id) : null;   // 事件規則、效果的 showApp／hideApp 蓋過 data.js
+      if (r === true || r === false) return r;
+      return !a.hidden && (!window.GAME || window.GAME.unlocked(a));
+    });
   }
   var homeKey = '';
   function iconsKey() { return homeIcons().map(function (a) { return a.id; }).join(','); }
@@ -316,6 +322,7 @@
     if (!name || flags[name]) return;
     flags[name] = (window.GAME && window.GAME.day) || 1;   // 記下是第幾天（條件 since：那件事之後過了幾天）
     try { localStorage.setItem(FLAG_KEY, JSON.stringify(flags)); } catch (e) {}
+    if (window.RULES) window.RULES.onFlag(name);   // 事件規則（js/rules.js）：「有了這個旗標」就做
   }
   function hasFlag(name) { return !name || !!flags[name]; }
 
@@ -2102,6 +2109,7 @@
     if (window.SOSHO_KAKAO && window.SOSHO_KAKAO.unreadList) window.SOSHO_KAKAO.unreadList().forEach(function (n) {
       out.push({ key: 'k|' + n.id + '|' + n.time + '|' + n.text, icon: appIcon('kakao') || 'images/icon_kakao.png', href: '#/kakao/chat/' + encodeURIComponent(n.id), title: n.title, text: n.text, time: n.time });
     });
+    if (window.RULES) window.RULES.notes().forEach(function (n) { out.push(n); });   // 效果 notify 跳的通知
     var gone = goneList();
     return out.filter(function (n) { return gone.indexOf(n.key) < 0; });
   }
@@ -2209,6 +2217,7 @@
     var parts = location.hash.replace(/^#\/?/, '').split('/');
     stopStory();
     if (lockedApp(parts[0])) return;   // 主畫面 App 有謎題鎖：先解開
+    if (window.RULES && parts[0] && parts[0] !== 'home') window.RULES.onApp(parts[0]);   // 事件規則：打開某個 App
     if (NEW_APPS.indexOf(parts[0]) >= 0) markSeen(parts[0]);   // 點進 App：紅點消失
     if (APPS[parts[0]]) {
       openApp(parts[0]);
@@ -2329,6 +2338,7 @@
     wallpaper: function (kind) { return wallpaperOf(kind); },               // 'home' / 'lock'
     isCustomWallpaper: function (kind) { return !!myWallpapers()[kind]; },
     setWallpaper: function (kind, url) { return setWallpaper(kind, url); },  // url = null → 回到預設   // opt.time = 鎖定畫面固定顯示的時間（鬧鐘之後用）
+    refreshWallpaper: function () { if ($('#home')) $('#home').style.backgroundImage = wallBg('home'); if ($('#lock')) $('#lock').style.backgroundImage = wallBg('lock'); },   // 效果 wallpaper 換了之後
     load: function (key, def) {
       try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; } catch (e) { return def; }
     },

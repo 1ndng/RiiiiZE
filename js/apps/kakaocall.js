@@ -305,5 +305,11 @@
     if (e.target.closest('.kc-cap') && call.node && !(call.node.choices && call.line >= (call.node.lines || []).length)) nextLine();
   });
 
-  window.SOSHO_KAKAO_CALL = { start: start, story: storyCall, drop: drop, busy: function () { return !!call; } };
+  // 事件規則（js/rules.js 的手機動作 call）：kakao.incoming 裡的某一通現在打來（不看 when）；打不了（通話中、找不到）回傳 false
+  function ringNow(id) {
+    var c = (K().incoming || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!c || call || !KK().friend(c.room)) return false;
+    ring(c); return true;
+  }
+  window.SOSHO_KAKAO_CALL = { start: start, story: storyCall, drop: drop, ring: ringNow, busy: function () { return !!call; } };
 })();

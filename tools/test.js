@@ -1179,6 +1179,70 @@ const TESTS = [
     if (!/二/.test(await text(p, '#vn-text') || '')) throw new Error('解過的謎題要直接往下：' + await text(p, '#vn-text'));
     return p;
   }],
+  ['事件規則＋手機動作：有了旗標 → 傳訊息、App 出現、通知、簡訊、通話紀錄、桌布；停留幾秒；等幾秒；打開 App；條件成立；劇情排隊', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    await sleep(500);
+    await p.evaluate(() => {
+      SITE_DATA.sms = { threads: [{ id: 't1', name: '媽媽', number: '0912', msgs: [] }] };
+      SITE_DATA.scenes.__rl = [{ text: '規則播的劇情' }, { end: true }];
+      SITE_DATA.rules = [
+        { id: 'r1', when: { flag: 'rl_go' }, do: { kakao: [{ room: 'f2', text: '規則傳來的訊息' }], showApp: ['sms'], hideApp: ['notes'], notify: [{ title: '通知標題', text: '通知內容', go: '#/sms' }], sms: [{ thread: 't1', text: '回家吃飯' }], recent: [{ who: '0912' }], wallpaper: 'images/placeholder.jpg' } },
+        { id: 'r2', when: { stay: '#/photos', sec: 2 }, do: { flag: 'rl_stayed' } },
+        { id: 'r3', when: { flag: 'rl_delay' }, delay: 2, do: { flag: 'rl_delayed' } },
+        { id: 'r4', when: { app: 'x' }, do: { flag: 'rl_x' } },
+        { id: 'r5', when: { cond: true }, if: { flag: 'rl_c' }, do: { flag: 'rl_cond', scene: '__rl' } },
+        { id: 'r6', when: { flag: 'rl_go' }, if: { flag: 'nope' }, do: { flag: 'rl_bad' } },
+        { id: 'r7', when: { flag: 'rl_go' }, off: true, do: { flag: 'rl_bad' } }
+      ];
+      SOSHO.setFlag('rl_go');
+    });
+    await sleep(600);
+    const r = await p.evaluate(() => {
+      const kk = JSON.parse(localStorage.getItem('riiiize-kakao') || '{}'), sm = JSON.parse(localStorage.getItem('riiiize-sms') || '{}'), ph = JSON.parse(localStorage.getItem('riiiize-phone') || '{}');
+      return {
+        kakao: ((kk.msgs || {}).f2 || []).some(m => m.text === '規則傳來的訊息'), unread: (kk.unread || {}).f2 > 0,
+        sms: (sm.log || {}).t1 && sm.log.t1.some(m => m.text === '回家吃飯'), forced: !!(sm.forced || {}).t1,
+        recent: (ph.log || []).some(r => r.who === '0912' && r.type === 'missed'),
+        icons: [...document.querySelectorAll('#home .app-icon')].map(a => a.getAttribute('href')).join(),
+        wall: SOSHO.wallpaper('home'), note: RULES.notes().some(n => n.title === '通知標題'), flag: SOSHO.hasFlag('rule_r1'),
+        bad: SOSHO.hasFlag('rl_bad'), banner: !!document.getElementById('rl-banner') || !!document.querySelector('.kk-banner')
+      };
+    });
+    if (!r.kakao || !r.unread) throw new Error('沒有傳來 KakaoTalk 訊息：' + JSON.stringify(r));
+    if (!r.sms || !r.forced) throw new Error('沒有收到簡訊：' + JSON.stringify(r));
+    if (!r.recent) throw new Error('通話紀錄沒有多一筆：' + JSON.stringify(r));
+    if (r.icons.indexOf('#/sms') < 0 || r.icons.indexOf('#/notes') >= 0) throw new Error('App 出現／藏起來不對：' + r.icons);
+    if (r.wall !== 'images/placeholder.jpg') throw new Error('桌布沒有換：' + r.wall);
+    if (!r.note || !r.flag || !r.banner) throw new Error('通知、旗標、橫幅：' + JSON.stringify(r));
+    if (r.bad) throw new Error('條件不符、關掉的規則不該做');
+    // 玩家自己換回預設：規則換的桌布也不用了
+    if (await p.evaluate(() => { SOSHO.setWallpaper('home', null); return SOSHO.wallpaper('home'); }) === 'images/placeholder.jpg') throw new Error('玩家換回預設後還是規則的桌布');
+    // 只做一次
+    await p.evaluate(() => { SOSHO.setFlag('rl_go'); });
+    await sleep(300);
+    if (await p.evaluate(() => ((JSON.parse(localStorage.getItem('riiiize-kakao')).msgs.f2) || []).filter(m => m.text === '規則傳來的訊息').length) !== 1) throw new Error('沒寫 repeat 只能做一次');
+    // 打開通知要去的畫面 → 通知收起來
+    await p.evaluate(() => location.hash = '#/sms'); await sleep(800);
+    if (await p.evaluate(() => RULES.notes().some(n => n.title === '通知標題'))) throw new Error('打開了通知的畫面，通知要收起來');
+    if (!(await p.$('.pk-sms, [class*="sms"]'))) throw new Error('簡訊 App 打不開');
+    // 停留幾秒
+    await p.evaluate(() => location.hash = '#/photos'); await sleep(3500);
+    if (!(await p.evaluate(() => SOSHO.hasFlag('rl_stayed')))) throw new Error('停留 2 秒沒有觸發');
+    // 等幾秒
+    await p.evaluate(() => SOSHO.setFlag('rl_delay')); await sleep(800);
+    if (await p.evaluate(() => SOSHO.hasFlag('rl_delayed'))) throw new Error('delay 2 秒不該馬上做');
+    await sleep(2500);
+    if (!(await p.evaluate(() => SOSHO.hasFlag('rl_delayed')))) throw new Error('delay 2 秒之後沒有做');
+    // 打開 App
+    await p.evaluate(() => location.hash = '#/x'); await sleep(800);
+    if (!(await p.evaluate(() => SOSHO.hasFlag('rl_x') && SOSHO.hasFlag('app_x')))) throw new Error('打開 App 沒有觸發');
+    // 條件成立 → 播劇情
+    await p.evaluate(() => { location.hash = '#/home'; SOSHO.setFlag('rl_c'); }); await sleep(2500);
+    if (!(await p.evaluate(() => SOSHO.hasFlag('rl_cond')))) throw new Error('條件成立沒有觸發');
+    if (!(await p.evaluate(() => STORY.playing()))) throw new Error('scene 沒有播劇情');
+    return p;
+  }],
   ['出場動畫：開口第一句之後播影片，3 秒出現介紹台詞，播完停格，點一下才一起消失、接下一句', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));   // 星期日晚上：不會自己往下一天跑
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });

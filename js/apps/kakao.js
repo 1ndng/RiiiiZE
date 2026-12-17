@@ -701,8 +701,23 @@
     if (changed) S().save(KEY, st);
   }
   setInterval(liveTick, 1000);
+  // 事件規則（js/rules.js 的手機動作 kakao）：對方現在傳一則訊息來（和即時訊息一樣：未讀、震動、橫幅）
+  function pushMsg(room, ev) {
+    var f = friend(room); if (!f || !ev) return false;
+    var st = state(), msg = { from: ev.from || 'them', time: ev.time || nowTime(), day: gameDay() };
+    ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });
+    (st.msgs[room] = st.msgs[room] || []).push(msg);
+    var viewing = openChatId === room && location.hash.indexOf('#/kakao/chat/') === 0;
+    if (!viewing) st.unread[room] = (st.unread[room] != null ? st.unread[room] : (f.unread || 0)) + 1;
+    S().save(KEY, st);
+    if (S().buzzMessage) S().buzzMessage();
+    if (viewing) { paintChat(); paintChoices(); }
+    else { if (location.hash.indexOf('#/kakao') === 0 && !openChatId) route(current); banner(f, ev); }
+    return true;
+  }
   // 給通話（kakaocall.js）用
   window.SOSHO_KAKAO = {
+    push: pushMsg,
     // 相簿分享（js/engine-host.js）：可以傳的聊天室（群組在前；不是成員的好友不列）
     shareTargets: function () {
       return groups().filter(function (g) { return g.members.length; }).concat((K().friends || []).filter(function (f) { return f.cast; }))
