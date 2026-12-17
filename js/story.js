@@ -22,6 +22,8 @@
  *     next: "auto" = 影片播完（圖片 3 秒後）自動接下一句；不寫 = 停在畫面上，點一下才繼續；sound: true = 播影片本身的聲音
  *   { puzzle: { type, q, answer, … }, fail: "標記" }   謎題（格式寫在 js/engine/kit.js 最上面）：解開才往下；
  *     限時謎題（limit 秒）時間到 → 跳到 fail 那個 label；沒寫 fail = 時間到再試一次；解開記錄旗標 puzzle_謎題id
+ *     謎題下面有「放棄」（按兩下確認）：算失敗（旗標 puzzle_謎題id_fail、failEffects），有 fail 跳過去、沒有就接著往下；
+ *     noGiveUp: true = 不能放棄
  *   { label: "名稱" }                         標記，給 goto 用
  *   { goto: "名稱" }                          跳過去（常和 if 一起用：條件成立才跳）
  *   { effects: { … } } / { flag: "旗標" }     套用效果、記錄旗標（不會顯示）
@@ -366,7 +368,7 @@
     if (!PK || !PK.puzzle || !H || PK.puzzle.solved(H, s.puzzle)) return false;
     var mine = cur, box = cur.el.querySelector('#vn-box');
     cur.waiting = true; cur.el.classList.add('vn-hold'); if (box) box.classList.add('hide');
-    PK.puzzle.open(H, s.puzzle, { cancel: false, root: cur.el, failGo: !!s.fail }).then(function (ok) {
+    PK.puzzle.open(H, s.puzzle, { cancel: false, root: cur.el, failGo: !!s.fail, giveUp: !s.noGiveUp }).then(function (ok) {
       if (cur !== mine) return;
       cur.waiting = false; cur.el.classList.remove('vn-hold'); if (box) box.classList.remove('hide');
       if (!ok && s.fail) { var k = findLabel(s.fail); if (k >= 0) cur.i = k; }

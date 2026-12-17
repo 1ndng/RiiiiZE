@@ -1134,7 +1134,7 @@ const TESTS = [
     if (!/影片之後/.test(await text(p, '#vn-text') || '')) throw new Error('影片之後的台詞：' + await text(p, '#vn-text'));
     return p;
   }],
-  ['劇情謎題：搜尋關鍵字答錯有提示、答對才往下；限時謎題時間到跳到 fail；解過的謎題不再出現', async (b, base) => {
+  ['劇情謎題：搜尋關鍵字答錯有提示、答對才往下；限時謎題時間到跳到 fail；放棄（按兩下）跳到 fail、noGiveUp 沒有放棄；解過的謎題不再出現', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
     await sleep(500);
@@ -1155,6 +1155,22 @@ const TESTS = [
     await sleep(4500);
     if (!/時間到了/.test(await text(p, '#vn-text') || '')) throw new Error('時間到要跳到 fail：' + await text(p, '#vn-text'));
     if (!(await p.evaluate(() => SOSHO.hasFlag('puzzle_tT_fail')))) throw new Error('時間到要記 puzzle_tT_fail');
+    // 放棄：按一下變「確定放棄？」，再按一下 = 失敗，跳到 fail
+    await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(1500);
+    await p.evaluate(() => { SITE_DATA.scenes.__pz3 = [{ text: '一' }, { puzzle: { id: 'tG', type: 'code', answer: '99', failEffects: { flag: 'gave_up' } }, fail: 'gb' }, { text: '沒放棄' }, { end: true }, { label: 'gb' }, { text: '放棄了' }]; STORY.play('__pz3'); });
+    await sleep(2600); await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(900);
+    if (!(await p.$('.pk-pz [data-pz-give]'))) throw new Error('劇情謎題要有放棄');
+    await p.evaluate(() => document.querySelector('[data-pz-give]').click()); await sleep(300);
+    if (!(await p.$('.pk-pz')) || !/確定放棄/.test(await text(p, '[data-pz-give]'))) throw new Error('按一下要先問確定放棄');
+    await p.evaluate(() => document.querySelector('[data-pz-give]').click()); await sleep(1200);
+    if (await p.$('.pk-pz')) throw new Error('放棄後謎題要關掉');
+    if (!/放棄了/.test(await text(p, '#vn-text') || '')) throw new Error('放棄要跳到 fail：' + await text(p, '#vn-text'));
+    if (!(await p.evaluate(() => SOSHO.hasFlag('puzzle_tG_fail') && SOSHO.hasFlag('gave_up') && !SOSHO.hasFlag('puzzle_tG')))) throw new Error('放棄要記 puzzle_tG_fail、套用 failEffects');
+    await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(1500);
+    await p.evaluate(() => { SITE_DATA.scenes.__pz4 = [{ text: '一' }, { puzzle: { id: 'tN', type: 'code', answer: '1' }, noGiveUp: true }, { text: '二' }]; STORY.play('__pz4'); });
+    await sleep(2600); await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(900);
+    if (!(await p.$('.pk-pz')) || await p.$('[data-pz-give]')) throw new Error('noGiveUp 不該有放棄');
+    await p.evaluate(() => { [...document.querySelectorAll('.pk-code-keys button')].find(b => b.textContent === '1').click(); }); await sleep(1600);
     // 解過的謎題：再播一次直接跳過
     await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(1500);
     await p.evaluate(() => { SITE_DATA.scenes.__pz2 = [{ text: '一' }, { puzzle: { id: 'tS', type: 'search', answer: ['riize'] } }, { text: '二' }]; STORY.play('__pz2'); });
