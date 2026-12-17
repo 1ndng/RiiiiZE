@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="css/photos.css?v=6">
   <link rel="stylesheet" href="css/x.css?v=7">
   <link rel="stylesheet" href="css/notes.css?v=5">
-  <link rel="stylesheet" href="css/settings.css?v=16">
-  <link rel="stylesheet" href="css/story.css?v=14">
+  <link rel="stylesheet" href="css/settings.css?v=17">
+  <link rel="stylesheet" href="css/story.css?v=15">
   <link rel="stylesheet" href="css/schedule.css?v=6">
   <!-- 劇情字體的備用字（Kaisei Decol 沒有的繁體字）-->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,6 +67,12 @@
         <div class="app-overlay" id="notes-overlay"></div>
       </section>
 
+      <!-- 校園匿名論壇（手機引擎 js/engine/forum.js） -->
+      <section class="app forum-app" id="app-forum" data-app="forum">
+        <div class="app-scroll" id="forum-scroll"></div>
+        <div class="app-overlay" id="forum-overlay"></div>
+      </section>
+
       <!-- 設定 -->
       <section class="app settings-app" id="app-settings" data-app="settings">
         <div class="app-scroll" id="settings-scroll"></div>
@@ -101,19 +107,20 @@
   <script src="js/bgm.js?v=9"></script>
   <script src="js/story.js?v=46"></script>
   <script src="js/intro.js?v=32"></script>
-  <script src="js/plan.js?v=58"></script>
-  <script src="js/ending.js?v=20"></script>
+  <script src="js/plan.js?v=59"></script>
+  <script src="js/ending.js?v=21"></script>
   <script src="js/react.js?v=1"></script>
   <script src="js/apps/kakao.js?v=46"></script>
   <script src="js/apps/kakaocall.js?v=15"></script>
-  <!-- 手機引擎 PhoneKit（相簿、備忘錄）：正本在 SORT 的 engine/，這裡是複本 -->
+  <!-- 手機引擎 PhoneKit（相簿、備忘錄、論壇）：正本在 SORT 的 engine/，這裡是複本 -->
   <script src="js/engine/photos.js?v=1"></script>
   <script src="js/apps/x.js?v=27"></script>
   <script src="js/engine/notes.js?v=1"></script>
-  <script src="js/engine-host.js?v=2"></script>
-  <script src="js/apps/settings.js?v=42"></script>
+  <script src="js/engine/forum.js?v=1"></script>
+  <script src="js/engine-host.js?v=3"></script>
+  <script src="js/apps/settings.js?v=43"></script>
   <script src="js/title.js?v=11"></script>
-  <script src="js/app.js?v=49"></script>
+  <script src="js/app.js?v=50"></script>
   <script src="js/desktop.js?v=1"></script>
   <script src="js/photo-save.js?v=2"></script>
 </body>

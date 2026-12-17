@@ -67,6 +67,16 @@
 .end-eps i { font-style: normal; font-size: 12px; letter-spacing: 2px; opacity: .55; margin-bottom: 2px; }
 .end-eps span { font-size: 15px; color: #d9ccff; }
 .end-card { cursor: pointer; }
+.end-share { margin-top: 34px; padding: 9px 22px; border: 1px solid rgba(255,255,255,.4); border-radius: 99px; background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: 14px; letter-spacing: 1px; cursor: pointer; }
+/* 結局卡的預覽 */
+.end-sharev { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(5,4,10,.92); cursor: default; animation: vnIn .2s; }
+.end-sharev-in { width: 78%; display: flex; flex-direction: column; align-items: center; }
+.end-sharev-img { width: 100%; aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.5); }
+.end-sharev-img img { width: 100%; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.6); -webkit-touch-callout: default; }
+.end-sharev-hint { margin-top: 10px; font-size: 12px; color: rgba(255,255,255,.5); }
+.end-sharev-btns { display: flex; gap: 10px; margin-top: 16px; }
+.end-sharev-btns > * { padding: 9px 18px; border-radius: 99px; border: 0; background: #fff; color: #111; font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; }
+.end-sharev-btns [data-es=close] { background: rgba(255,255,255,.15); color: #fff; }
 .end-tap { margin-top: 40px; font-size: 13px; letter-spacing: 1px; opacity: .45; animation: vnBlink 2s infinite; }
 
 /* 劇情中存檔 */

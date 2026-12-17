@@ -33,7 +33,7 @@
   Object.defineProperty(host, 'data', { get: function () { return S().data; } });
 
   var apps = window.SOSHO_APPS = window.SOSHO_APPS || {};
-  ['notes', 'photos'].forEach(function (name) {
+  ['notes', 'photos', 'forum'].forEach(function (name) {
     if (window.PhoneKit && window.PhoneKit.apps[name]) apps[name] = window.PhoneKit.apps[name](host).route;
   });
 })();

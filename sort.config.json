@@ -8,7 +8,8 @@
     "x",
     "photos",
     "notes",
-    "kakao"
+    "kakao",
+    "forum"
   ],
   "css": [
     "css/style.css",
@@ -30,7 +31,8 @@
     "dir": "js/engine/",
     "apps": [
       "notes",
-      "photos"
+      "photos",
+      "forum"
     ]
   },
   "story": {

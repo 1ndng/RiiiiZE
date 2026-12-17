@@ -1440,6 +1440,65 @@ const TESTS = [
     const after = await p.evaluate(() => [].map.call(document.querySelectorAll('#ig-cmt-list .ig-cmt-sub .ig-cmt-text'), e => e.textContent));
     if (after.join() !== '同意,+1') throw new Error('展開後的回覆不對：' + after.join());
     return p;
+  }],
+  ['論壇：列表、按讚、選一句留言、過幾秒有人回、猜匿名是誰（猜對找到線索）、後來的文章有紅點', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked');
+      SITE_DATA.forum.posts.push({ id: 't1', title: '學生會的人是不是在交往', text: '如題', author: 'B4F2', who: 'm2', whoClue: 'm2_3', likes: 5, from: '09-20',
+        comments: [{ by: 'C77A', text: '你想太多', who: 'm1' }, { by: 'Z0', text: '明天才看得到', from: '09-22' }],
+        choices: [{ text: '我也覺得！', flag: 'fm_t1', effects: { aff: { m3: 2 } }, replies: [{ by: 'B4F2', text: '對吧', wait: 1 }] }, { text: '看不到的', if: { flag: 'nope' } }] });
+      SITE_DATA.forum.posts.push({ id: 't2', title: '未來的文章', text: '', from: '10-01' });
+    });
+    await p.evaluate(() => location.hash = '#/x'); await sleep(400);
+    await p.evaluate(() => location.hash = '#/home'); await sleep(500);
+    const dot = await p.evaluate(() => { const a = document.querySelector('.home-grid .app-icon[href="#/forum"]'); return a && !!a.querySelector('.app-dot'); });
+    if (!dot) throw new Error('主畫面論壇圖示應該有紅點');
+    await p.evaluate(() => location.hash = '#/forum'); await sleep(700);
+    const list = await p.$$eval('#forum-scroll .fm-card b', a => a.map(x => x.textContent));
+    if (list.join('|') !== '【版規】發文前請先看|學生會的人是不是在交往') throw new Error('列表不對：' + list.join('|'));
+    await p.evaluate(() => location.hash = '#/forum/p/t1'); await sleep(600);
+    if (!(await p.evaluate(() => SOSHO.hasFlag('forum_t1')))) throw new Error('打開文章要記旗標');
+    const cm = await p.$$eval('#forum-scroll .fm-c .fm-ct', a => a.map(x => x.textContent));
+    if (cm.join('|') !== '你想太多') throw new Error('留言不對（明天的不該出現）：' + cm.join('|'));
+    await p.click('[data-flike]'); await sleep(200);
+    if ((await p.textContent('[data-flike]')).trim() !== '6') throw new Error('按讚後應該是 6');
+    await p.click('[data-fwrite]'); await sleep(300);
+    const opts = await p.$$eval('.fm-sheet [data-fpick]', a => a.map(x => x.textContent));
+    if (opts.join('|') !== '我也覺得！|取消') throw new Error('留言選項不對：' + opts.join('|'));
+    const a0 = await p.evaluate(() => GAME.stat('aff', 'm3'));
+    await p.click('.fm-sheet [data-fpick="0"]'); await sleep(300);
+    const mid = await p.evaluate(() => ({ t: [].map.call(document.querySelectorAll('#forum-scroll .fm-c .fm-ct'), x => x.textContent).join('|'), f: SOSHO.hasFlag('fm_t1') && SOSHO.hasFlag('forumc_t1'), a: GAME.stat('aff', 'm3') }));
+    if (mid.t !== '你想太多|我也覺得！' || !mid.f || mid.a !== a0 + 2) throw new Error('留言後：' + JSON.stringify(mid));
+    await sleep(1800);
+    const rep = await p.$$eval('#forum-scroll .fm-c .fm-ct', a => a.map(x => x.textContent).join('|'));
+    if (rep !== '你想太多|我也覺得！|@你 對吧') throw new Error('回覆沒出現：' + rep);
+    // 猜錯（留言的 C77A 是將太郎，猜成燦）→ 鎖住；猜對文章作者 → 線索
+    await p.click('.fm-c [data-fguess="C77A"]'); await sleep(300);
+    await p.locator('.fm-sheet [data-fpick]', { hasText: '成燦' }).click(); await sleep(300);
+    await p.click('.fm-post [data-fguess="B4F2"]'); await sleep(300);
+    const aw = await p.evaluate(() => GAME.stat('awake', 'm2'));
+    await p.locator('.fm-sheet [data-fpick]', { hasText: '恩奭' }).click(); await sleep(1500);
+    const r = await p.evaluate(() => ({ clue: SOSHO.hasFlag('clue_m2_3'), who: SOSHO.hasFlag('forumwho_t1_B4F2'), aw: GAME.stat('awake', 'm2'), tags: [].map.call(document.querySelectorAll('.fm-who'), x => x.textContent).join('|') }));
+    if (!r.clue || !r.who || r.aw !== aw + 1 || !/恩奭？/.test(r.tags) || !/猜錯了/.test(r.tags)) throw new Error('猜身分：' + JSON.stringify(r));
+    await p.click('.fm-c [data-fguess="C77A"]'); await sleep(300);
+    if (await p.$('.fm-sheet')) throw new Error('猜過的不能再猜');
+    await p.evaluate(() => location.hash = '#/home'); await sleep(400);
+    const dot2 = await p.evaluate(() => !!document.querySelector('.home-grid .app-icon[href="#/forum"] .app-dot'));
+    if (dot2) throw new Error('看過之後紅點要消失');
+    return p;
+  }],
+  ['結局卡：畫出一張圖（結局名稱、最親近的人），可以存；結局圖鑑看過的結局也能做', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-stats': { aff: { m3: 20 }, pair: {}, awake: { m3: 3 }, visits: {} }, riiiizeGallery: { endings: { true: 1 }, epilogues: {} } }));
+    await p.evaluate(() => ENDING.shareCard('true', []));
+    await p.waitForSelector('.end-sharev img', { timeout: 10000 });
+    const r = await p.evaluate(() => { const i = document.querySelector('.end-sharev img'); return { w: i.naturalWidth, h: i.naturalHeight, save: (document.querySelector('[data-es=save]').getAttribute('href') || '').slice(0, 22) }; });
+    if (r.w !== 1080 || r.h !== 1440 || r.save !== 'data:image/png;base64,') throw new Error(JSON.stringify(r));
+    await p.$eval('[data-es=close]', e => e.click());
+    if (await p.$('.end-sharev')) throw new Error('關閉沒有用');
+    await p.evaluate(() => location.hash = '#/settings/gallery'); await sleep(600);
+    const chips = await p.$$eval('[data-endcard]', a => a.map(x => x.textContent));
+    if (chips.join() !== 'TRUE END') throw new Error('圖鑑的結局卡按鈕：' + chips.join());
+    return p;
   }]
 ];
 async function ending(b, base, allAwake, pick, title) {

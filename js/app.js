@@ -122,8 +122,8 @@
 
   /* ---- App 圖示的紅點：IG、X、相簿、備忘錄出現「後來才有的內容」（寫了 from 或 if、現在看得到），
    *      而且玩家還沒點進那個 App 看過 → 圖示右上角有紅點；點進去就消失。記在 riiiize-newseen（重新開始、時間循環會清掉） */
-  // App 圖示右上角的紅點：KakaoTalk（有未讀訊息）、IG、X（有還沒看過的新內容）；相簿、備忘錄、設定不顯示
-  var NEW_APPS = ['kakao', 'ig', 'x'], NEW_KEY = 'riiiize-newseen';
+  // App 圖示右上角的紅點：KakaoTalk（有未讀訊息）、IG、X、論壇（有還沒看過的新內容）；相簿、備忘錄、設定不顯示
+  var NEW_APPS = ['kakao', 'ig', 'x', 'forum'], NEW_KEY = 'riiiize-newseen';
   function newSeen() { try { return JSON.parse(localStorage.getItem(NEW_KEY)) || {}; } catch (e) { return {}; } }
   function dynamicKeys(app) {
     var out = [], dyn = function (x) { return x && typeof x === 'object' && (x.from != null || x.until != null || x.if != null) && unlocked(x); };
@@ -141,6 +141,12 @@
     });
     if (app === 'photos') ((D.photos || {}).photos || []).forEach(function (p, i) { if (dyn(p)) out.push('ph/' + i); });
     if (app === 'notes') ((D.notes || {}).notes || []).forEach(function (n) { if (dyn(n)) out.push('nt/' + n.id); });
+    // 論壇：後來才出現的文章、留言
+    if (app === 'forum') ((D.forum || {}).posts || []).forEach(function (p) {
+      if (!p || !unlocked(p)) return;
+      if (dyn(p)) out.push('fm/' + p.id);
+      (p.comments || []).forEach(function (c, i) { if (dyn(c)) out.push('fm/' + p.id + '/c' + i); });
+    });
     return out;
   }
   function hasNew(app) {

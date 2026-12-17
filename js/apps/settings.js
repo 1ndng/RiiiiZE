@@ -51,7 +51,7 @@
     replay: '劇情回想', replayNote: '看過的劇情都可以重看（不會改變好感和進度）。「重新開始」不會被清掉。', replayCount: '{n} / {all}',
     cg: 'CG 圖鑑', cgNote: '看過的 CG 會收在這裡，點一下可以重看。「重新開始」不會被清掉。', cgIntro: '{name}登場', cgBox: '對話框', cgBoxOn: '開', cgBoxOff: '關',
     gallery: '結局圖鑑', galleryCount: '已收集 {n} / {all}', locked: '？？？', epilogue: '後日談', mainEndings: '主線結局', dev: '開發者資訊', devName: '開發者', devVer: '版本', devPrev: '前作', devPrevTitle: 'sosho 撿手機解謎', devPrevGo: '前往遊玩',
-    galleryNote: '看過的結局和後日談會記在這裡，「重新開始」不會被清掉。',
+    galleryNote: '看過的結局和後日談會記在這裡，「重新開始」不會被清掉。', endCard: '製作結局卡',
     visits: '去過幾次（日程）', planNow: '打開這個月的月曆安排',
     scenes: '劇情（播放測試）', playerName: '玩家名字', rename: '改名字', renameTitle: '輸入新的名字',
     myName: '名字', nickName: '稱呼', block: '配對選擇', blockNote: '可以不選，也可以多選。', blockNone: '沒有', nickTitle: '成員要怎麼叫你？\n（六位成員都一樣；留空 = 跟名字一樣）', sameAsName: '跟名字一樣',
@@ -576,7 +576,11 @@
       }).join('');
       if (list) eps += '<div class="st-sec">' + esc(t.epilogue) + '・' + esc(has ? en.title || id : t.locked) + '</div><div class="st-group">' + list + '</div>';
     });
-    var body = '<div class="st-sec">' + esc(t.mainEndings) + '</div><div class="st-group">' + mains + '</div>' + eps;
+    // 看過的結局：可以再做一張結局卡（用現在的進度）
+    var seen = Object.keys(all).filter(function (id) { return (g.endings || {})[id]; });
+    var cards = seen.length && window.ENDING.shareCard ? '<div class="st-endcards"><span>' + esc(t.endCard) + '</span>' + seen.map(function (id) {
+      return '<button type="button" data-endcard="' + esc(id) + '">' + esc(all[id].title || id) + '</button>'; }).join('') + '</div>' : '';
+    var body = '<div class="st-sec">' + esc(t.mainEndings) + '</div><div class="st-group">' + mains + '</div>' + cards + eps;
     S().$('#settings-overlay').innerHTML = '';
     S().$('#settings-scroll').innerHTML =
       '<div class="st-nav"><a href="#/settings" data-st-back>' + ICON.back + '<span>' + esc(t.back) + '</span></a></div>' +
@@ -696,6 +700,11 @@
       renderCG(); return;
     }
     if ((el = e.target.closest('[data-cg]'))) { viewCG(cgList()[+el.dataset.cg]); return; }   // CG 圖鑑：重看
+    if ((el = e.target.closest('[data-endcard]'))) {
+      var eid = el.dataset.endcard, gg = window.ENDING.gallery(), en0 = window.ENDING.list()[eid] || {};
+      window.ENDING.shareCard(eid, (en0.epilogues || []).filter(function (x) { return (gg.epilogues || {})[eid + '/' + x.id]; }));
+      return;
+    }
     if ((el = e.target.closest('[data-replay]'))) { window.STORY.replay(el.dataset.replay); return; }   // 結局圖鑑：回想模式
     if ((el = e.target.closest('[data-rp]'))) { window.STORY.replay(el.dataset.rp, null, el.dataset.rpbg || ''); return; }   // 劇情回想
     if ((el = e.target.closest('[data-st-scene]'))) { window.STORY.play(el.dataset.stScene, renderStats); return; }

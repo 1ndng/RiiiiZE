@@ -80,7 +80,8 @@
   }
   function normMD(s) { var m = /(\d+)\D+(\d+)/.exec(String(s)); return m ? ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2) : ''; }
   // 送禮日：每月 14 日，但有節日劇情的 14 日（2/14、3/14）不算
-  function isGiftDay(day) { return dateOf(day).getDate() === 14 && !holidaysOn(day).length; }
+  // 每月 14 日送禮（data.js 的 plan.gift: false = 這個遊戲沒有送禮，例如短篇）
+  function isGiftDay(day) { return C().gift !== false && dateOf(day).getDate() === 14 && !holidaysOn(day).length; }
   function plannedOn(day) { var a = forcedOn(day) ? null : plans().days[G().md(day)] || null; return a && acts().some(function (x) { return x.id === a; }) ? a : null; }   // 已經刪掉的日程（例如閒晃）= 沒安排
   // 今天這個日程會觸發的特殊劇情（specials：{ activity, if, scene, date }；看過就不再觸發，repeat: true 可以重複）
   function specialFor(day, act) {

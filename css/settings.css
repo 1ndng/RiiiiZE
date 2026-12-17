@@ -146,3 +146,7 @@
 .pf-story b { display: block; font-size: 15px; font-weight: 600; }
 .pf-story p { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: #3a3a3c; }
 .pf-story.locked b { color: #8a8a8e; font-weight: 500; }
+
+/* 結局圖鑑：製作結局卡 */
+.st-endcards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 16px 0; font-size: 13px; color: #8e8e93; }
+.st-endcards button { padding: 5px 12px; border-radius: 99px; border: 1px solid #d1d1d6; background: #fff; color: #007aff; font: inherit; font-size: 13px; }
