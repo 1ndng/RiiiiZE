@@ -1649,6 +1649,36 @@ const TESTS = [
     if (await p.$('[data-pz-use]') || !(await p.$('.pk-pz-need'))) throw new Error('沒有道具不能用');
     return p;
   }],
+  ['自訂 App：主畫面出現作者取名的 App；清單 → 一筆；打開記旗標、效果只算一次；謎題鎖；卡片、一路滑下去的樣式', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
+      d.customApps = [{ id: 'ca1', name: '日記', sub: '他的', list: [{ id: 'e1', title: '9月1日', sub: '晴', text: '今天很開心\n第二行 [看地圖](#/notes)', effects: { vars: { diary: 1 } } },
+        { id: 'e2', title: '鎖住的一天', text: '秘密', puzzle: { id: 'dpz', type: 'code', answer: '12' } }, { id: 'e3', title: '還沒到', text: 'x', from: '12-01' }] },
+        { id: 'ca2', name: '新聞', style: 'feed', list: [{ id: 'n1', title: '頭條', text: '內容' }] }];
+      d.home.icons.push({ id: 'ca1', label: '日記', icon: 'images/icon_items.png' }, { id: 'ca2', label: '新聞', icon: 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%2F%3E' });
+      d.vars = (d.vars || []).concat([{ id: 'diary', name: '看日記', start: 0 }]);
+      v = d; } }); });
+    await p.reload(); await sleep(1200);
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    if (!(await p.$('.home-grid .app-icon[href="#/ca1"]')) || !(await p.$('.home-grid .app-icon[href="#/ca2"] img[src^="data:image/svg"]'))) throw new Error('主畫面要有兩個自訂 App');
+    await p.evaluate(() => location.hash = '#/ca1'); await sleep(700);
+    const rows = await p.$$eval('#app-ca1 .ca-row b', a => a.map(x => x.textContent).join(','));
+    if (rows !== '9月1日,鎖住的一天') throw new Error('清單：' + rows);
+    await p.click('#app-ca1 .ca-row[href="#/ca1/i/e1"]'); await sleep(600);
+    if (!/今天很開心/.test(await text(p, '#app-ca1 .ca-page')) || !(await p.$('#app-ca1 .ca-page .pk-link'))) throw new Error('一筆的內容、連結');
+    await p.evaluate(() => { location.hash = '#/ca1'; }); await sleep(400);
+    await p.evaluate(() => { location.hash = '#/ca1/i/e1'; }); await sleep(400);
+    const r = await p.evaluate(() => ({ f: SOSHO.hasFlag('view_ca1_e1'), v: GAME.check({ vars: { diary: 1 } }) && !GAME.check({ vars: { diary: 2 } }) }));
+    if (!r.f || !r.v) throw new Error('旗標、效果只算一次：' + JSON.stringify(r));
+    await p.evaluate(() => { location.hash = '#/ca1/i/e2'; }); await sleep(700);
+    if (!(await p.$('.pk-code-keys'))) throw new Error('鎖住的要先解謎');
+    for (const k of '12') await p.click('.pk-code-keys [data-k="' + k + '"]');
+    await sleep(1500);
+    if (!/秘密/.test(await text(p, '#app-ca1 .ca-page'))) throw new Error('解開後打開');
+    await p.evaluate(() => { location.hash = '#/ca2'; }); await sleep(600);
+    if (!/內容/.test(await text(p, '#app-ca2 .ca-feed')) || !(await p.evaluate(() => SOSHO.hasFlag('view_ca2_n1')))) throw new Error('一路滑下去的樣式');
+    return p;
+  }],
   ['主畫面 App：hidden 藏起來；from 那天之前、if 條件不成立不顯示，條件成立後自己出現', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {

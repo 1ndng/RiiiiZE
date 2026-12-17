@@ -38,4 +38,7 @@
   ['notes', 'photos', 'forum', 'phone', 'sms', 'map', 'music', 'browser', 'shop', 'items'].forEach(function (name) {
     if (window.PhoneKit && window.PhoneKit.apps[name]) apps[name] = window.PhoneKit.apps[name](host).route;
   });
+  // 自訂 App（data.js 的 customApps）：每一個都是一個 App，代碼就是網址（#/ca1）
+  var PKc = window.PhoneKit;
+  if (PKc && PKc.apps.custom && PKc.customIds) PKc.customIds(window.SITE_DATA).forEach(function (id) { if (!apps[id]) apps[id] = PKc.apps.custom(host, id).route; });
 })();
