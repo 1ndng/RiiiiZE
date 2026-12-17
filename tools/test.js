@@ -1441,6 +1441,19 @@ const TESTS = [
     if (after.join() !== '同意,+1') throw new Error('展開後的回覆不對：' + after.join());
     return p;
   }],
+  ['主畫面 App：hidden 藏起來；from 那天之前、if 條件不成立不顯示，條件成立後自己出現', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
+      (d.home.icons || []).forEach(a => { if (a.id === 'forum') { delete a.hidden; a.from = '09-25'; } if (a.id === 'x') a.if = { flag: 'test_x' }; if (a.id === 'notes') a.hidden = true; }); v = d; } }); });
+    await p.reload(); await sleep(1200);
+    const ids = () => p.$$eval('.home-grid .app-icon', a => a.map(x => x.getAttribute('href')).join(','));
+    const a = await ids();
+    if (/forum|#\/x|notes/.test(a)) throw new Error('不該出現的 App 出現了：' + a);
+    await p.evaluate(() => SOSHO.setFlag('test_x')); await sleep(1800);
+    const c = await ids();
+    if (!/#\/x/.test(c) || /forum|notes/.test(c)) throw new Error('條件成立後 X 要出現（其他還是不顯示）：' + c);
+    return p;
+  }],
   ['論壇（RCARD，主畫面先隱藏）：列表、按讚、選一句留言、過幾秒有人回、猜匿名是誰（猜對找到線索）、後來的文章有紅點', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     // RCARD 在主畫面先藏起來了（hidden: true）：確認看不到，再打開圖示重新載入來測

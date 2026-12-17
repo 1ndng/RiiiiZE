@@ -591,7 +591,8 @@ window.SITE_DATA = {
         { date: "2026-06-27", title: "🦕 live house 20:00", from: "06-01", clue: "m6_3" }
       ]
     },
-    // 行事曆下面的 App 圖示（有名稱；一排 4 個，照這裡的順序上到下、左到右排；hidden: true = 先藏起來）
+    // 行事曆下面的 App 圖示（有名稱；一排 4 個，照這裡的順序上到下、左到右排）
+    //   hidden: true = 藏起來；from: "10-01" = 那天起才出現；if: { …條件… } = 條件符合才出現（在 SORT 的手機模擬主畫面「主畫面 App」設定）
     icons: [
       { id: "photos", label: "相簿",      icon: "images/icon_photos.png" },
       { id: "notes",  label: "備忘錄",    icon: "images/icon_notes.png" },

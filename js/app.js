@@ -159,7 +159,14 @@
     if (changed) try { localStorage.setItem(NEW_KEY, JSON.stringify(seen)); } catch (e) {}
   }
 
+  // 主畫面的 App 圖示：hidden: true 不顯示；from（"10-01" 那天起）、if（條件）符合才出現（GAME.unlocked）
+  function homeIcons() {
+    return ((D.home || {}).icons || []).filter(function (a) { return !a.hidden && (!window.GAME || window.GAME.unlocked(a)); });
+  }
+  var homeKey = '';
+  function iconsKey() { return homeIcons().map(function (a) { return a.id; }).join(','); }
   function renderHome() {
+    homeKey = iconsKey();
     var h = D.home;
     var home = $('#home');
     home.style.backgroundImage = wallBg('home');
@@ -167,7 +174,7 @@
       // 上方的行事曆小工具（中型）：日期跟著現實走，每天的行程寫在 data.js 的 home.calendar.events
       (h.calendar ? '<div class="cal-widget" id="cal-widget"></div>' : '') +
       // 行事曆下面的 App 圖示（有名稱，一排 4 個，上到下、左到右照 data.js 的 home.icons 排）
-      ((h.icons || []).length ? '<div class="home-grid">' + h.icons.filter(function (a) { return !a.hidden; }).map(function (a) {
+      ((h.icons || []).length ? '<div class="home-grid">' + homeIcons().map(function (a) {
         return '<a class="app-icon" href="#/' + esc(a.id === 'ig' ? 'ig/home' : a.id) + '" aria-label="' + esc(a.label) + '">' +   // IG 打開是首頁
           '<img src="' + esc(a.icon) + '" alt="">' + (NEW_APPS.indexOf(a.id) >= 0 && hasNew(a.id) ? '<i class="app-dot"></i>' : '') + '<span>' + esc(a.label) + '</span></a>';
       }).join('') + '</div>' : '') +
@@ -1698,6 +1705,7 @@
 
   // 回到主畫面：重新判斷每個 App 的紅點
   function paintDots() {
+    if ($('#home') && iconsKey() !== homeKey) { renderHome(); return; }   // 有 App 到了出現的日子、條件成立 → 重畫主畫面
     document.querySelectorAll('.home-grid .app-icon').forEach(function (a) {
       var id = (a.getAttribute('href') || '').replace('#/', '').split('/')[0], dot = a.querySelector('.app-dot');
       var on = NEW_APPS.indexOf(id) >= 0 && hasNew(id);
