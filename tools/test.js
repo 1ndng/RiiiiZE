@@ -1604,6 +1604,20 @@ const TESTS = [
     if (await p.$('.end-card')) throw new Error('結局只出現一次');
     return p;
   }],
+  ['單一 App 作品：沒有鎖定畫面，開始就在那個 App；回主畫面也回到那個 App', async (b, base) => {
+    const p = await open(b, base, {});
+    await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
+      d.game.features = { player: false, alarm: false, story: false, days: false, plan: false, stats: false, lock: false };
+      d.game.singleApp = 'browser';
+      d.browser = { pages: [{ id: 'w1', title: '首頁', text: '歡迎' }] };
+      (d.home.icons || []).forEach(a => { if (a.id === 'browser') delete a.hidden; }); v = d; } }); });
+    await p.reload(); await sleep(1800);
+    const st = await p.evaluate(() => ({ h: location.hash, lock: !!document.querySelector('#lock'), locked: document.getElementById('phone').classList.contains('locked'), un: SOSHO.hasFlag('phone_unlocked'), cls: document.getElementById('phone').classList.contains('single-app') }));
+    if (st.h.indexOf('#/browser') !== 0 || st.lock || st.locked || !st.un || !st.cls) throw new Error('要直接在瀏覽器：' + JSON.stringify(st));
+    await p.evaluate(() => location.hash = '#/home'); await sleep(600);
+    if ((await p.evaluate(() => location.hash)).indexOf('#/browser') !== 0) throw new Error('回主畫面要回到那個 App');
+    return p;
+  }],
   ['主畫面 App：hidden 藏起來；from 那天之前、if 條件不成立不顯示，條件成立後自己出現', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {

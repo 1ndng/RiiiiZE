@@ -2219,8 +2219,13 @@
     }
     return true;
   }
+  // 單一 App 作品（data.js 的 game.singleApp: "browser"）：整個遊戲只有這個 App，主畫面 = 這個 App
+  function singleApp() { return (D.game || {}).singleApp || ''; }
   function doRoute() {
     var parts = location.hash.replace(/^#\/?/, '').split('/');
+    var one = singleApp();
+    $('#phone').classList.toggle('single-app', !!one);
+    if (one && (!parts[0] || parts[0] === 'home')) { replaceHash('#/' + (one === 'ig' ? 'ig/home' : one)); return; }
     stopStory();
     if (lockedApp(parts[0])) return;   // 主畫面 App 有謎題鎖：先解開
     if (window.RULES && parts[0] && parts[0] !== 'home') window.RULES.onApp(parts[0]);   // 事件規則：打開某個 App
@@ -2359,7 +2364,15 @@
     var L = D.lock || {}, code = String(L.passcode || ''), typed = '';
     // passcode: "birthday" = 玩家生日（月月日日，例如 10/14 → 1014）
     if (code === 'birthday') code = (window.INTRO && window.INTRO.passcode()) || '0000';
-    if (!code) { if (window.GAME) window.GAME.start(); return; }   // 沒設密碼就不鎖，直接開始這一天
+    // 沒設密碼、或遊戲類型關掉鎖定畫面（game.features.lock: false）：不鎖，直接開始（有開場就先播開場）
+    if (!code || (((D.game || {}).features || {}).lock === false)) {
+      var lk0 = $('#lock'); if (lk0) lk0.remove();
+      $('#phone').classList.remove('locked');
+      setFlag('phone_unlocked');
+      if (opt.onUnlock) opt.onUnlock(function () { if (window.GAME) window.GAME.start(); });
+      else if (window.GAME) window.GAME.start();
+      return;
+    }
     var keys = [['1', ''], ['2', 'A B C'], ['3', 'D E F'], ['4', 'G H I'], ['5', 'J K L'], ['6', 'M N O'],
                 ['7', 'P Q R S'], ['8', 'T U V'], ['9', 'W X Y Z'], ['', ''], ['0', ''], ['del', '']];
     var lock = $('#lock');

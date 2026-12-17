@@ -667,3 +667,5 @@ div.ig-frow-main { cursor: default; }
 /* 跨 App 連結：[文字](#/map/p/p1)（js/app.js multiline、手機引擎 kit.rich） */
 .pk-link { color: #007aff; text-decoration: underline; text-underline-offset: 2px; }
 .kk-bubble .pk-link { color: inherit; font-weight: 600; }
+/* 單一 App 作品（game.singleApp）：沒有主畫面，回主畫面的按鈕藏起來 */
+#phone.single-app a[href="#/home"] { visibility: hidden; pointer-events: none; }
