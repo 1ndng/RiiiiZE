@@ -33,7 +33,9 @@
   };
   Object.defineProperty(host, 'data', { get: function () { return S().data; } });
 
-  window.PK_HOST = host;   // 劇情（js/story.js 的謎題步驟）、主畫面（App 的謎題鎖）也用這個 host
+  window.PK_HOST = host;
+  // 文字變數：手機 App 裡的文字也換 {玩家名字}、{自訂數值}…（js/story.js 的 fill）
+  if (window.PhoneKit) window.PhoneKit.fill = function (t) { return window.STORY && window.STORY.fill ? window.STORY.fill(t) : t; };   // 劇情（js/story.js 的謎題步驟）、主畫面（App 的謎題鎖）也用這個 host
   var apps = window.SOSHO_APPS = window.SOSHO_APPS || {};
   ['notes', 'photos', 'forum', 'phone', 'sms', 'map', 'music', 'browser', 'shop', 'items'].forEach(function (name) {
     if (window.PhoneKit && window.PhoneKit.apps[name]) apps[name] = window.PhoneKit.apps[name](host).route;

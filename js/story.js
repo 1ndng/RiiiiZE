@@ -68,7 +68,28 @@
    *   who = 誰在說（劇情的 who、聊天訊息的 from），不寫 = 當作不是成員 */
   function fill(s, who) {
     var n = playerName() || T().defaultName, k = playerNick() || n;
-    return String(s == null ? '' : s).replace(/\{name\}/g, isMember(who) ? k : n).replace(/\{nick\}/g, k).replace(/\{myname\}/g, n);
+    s = String(s == null ? '' : s);
+    if (s.indexOf('{') < 0) return s;
+    return fillVars(s.replace(/\{name\}/g, isMember(who) ? k : n).replace(/\{nick\}/g, k).replace(/\{myname\}/g, n), n);
+  }
+  /* 文字變數：{玩家名字}、{自訂數值的名字或代碼}、{好感度:成員}、{覺醒值:成員}、{道具數}、{倒數}、{第幾天}
+   *   認不得的 {…} 原樣留著 */
+  function fillVars(s, n) {
+    var D0 = window.SITE_DATA || {}, G = window.GAME;
+    var who = function (x) { x = String(x || '').trim(); var c = (D0.cast || []).filter(function (m) { return m.id === x || m.name === x || m.short === x; })[0]; return c ? c.id : x; };
+    return s.replace(/\{([^{}\n:]{1,20})(?::([^{}\n]{1,20}))?\}/g, function (m, a, b) {
+      a = a.trim();
+      if (a === '玩家名字' || a === '名字') return n;
+      if (!G || !G.stat) return m;
+      if (b != null && (a === '好感度' || a === 'aff')) return String(G.stat('aff', who(b)) || 0);
+      if (b != null && (a === '覺醒值' || a === 'awake')) return String(G.stat('awake', who(b)) || 0);
+      if (b != null) return m;
+      if (a === '道具數') return String(window.PhoneKit && window.PhoneKit.items && window.PK_HOST ? window.PhoneKit.items.list(window.PK_HOST).length : 0);
+      if (a === '倒數') { var t = window.RULES && window.RULES.timeLeft ? window.RULES.timeLeft() : null; return t == null ? '' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+      if (a === '第幾天') return String(G.day || '');
+      var v = (D0.vars || []).filter(function (x) { return x && (x.id === a || x.name === a); })[0];
+      return v ? String(G.stat('vars', v.id)) : m;
+    });
   }
   /* 第一次玩：輸入名字。back（可不給）= 「上一步」按鈕要做的事；backLabel = 按鈕文字
    *   填過的名字會先帶入（從生日那頁按上一步回來時） */

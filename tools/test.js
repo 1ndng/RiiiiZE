@@ -1704,6 +1704,26 @@ const TESTS = [
     if (await p.$('#rz-timer')) throw new Error('auto 的倒數停止後不會再自己開始');
     return p;
   }],
+  ['文字變數：{玩家名字}、{自訂數值}、{好感度:成員}、{道具數}、{倒數}；手機 App 的文字也會換；認不得的原樣留著', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
+      d.vars = (d.vars || []).concat([{ id: 'v9', name: '拒接次數', start: 0 }]);
+      d.items = { list: [{ id: 'k', name: '鑰匙' }] };
+      d.customApps = [{ id: 'ca1', name: '日記', list: [{ id: 'e1', title: 't', text: '{玩家名字}拒接了 {拒接次數} 次，拿著 {道具數} 樣東西' }] }];
+      d.home.icons.push({ id: 'ca1', label: '日記', icon: 'images/icon_items.png' });
+      v = d; } }); });
+    await p.reload(); await sleep(1200);
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    const r = await p.evaluate(() => { GAME.apply({ vars: { v9: 3 }, give: ['k'], aff: { [SITE_DATA.cast[0].id]: 5 }, timer: 125 });
+      const c = SITE_DATA.cast[0];
+      return [STORY.fill('{玩家名字}/{拒接次數}/{v9}/{道具數}/{好感度:' + (c.short || c.name) + '}/{倒數}/{不認得}/{n}'), GAME.stat('aff', c.id)]; });
+    const parts = r[0].split('/');
+    if (parts[0] !== '測試' || parts[1] !== '3' || parts[2] !== '3' || parts[3] !== '1' || parts[4] !== String(r[1]) || !/^2:0[45]$/.test(parts[5]) || parts[6] !== '{不認得}' || parts[7] !== '{n}') throw new Error('STORY.fill：' + r[0]);
+    await p.evaluate(() => location.hash = '#/ca1/i/e1'); await sleep(700);
+    const t = await text(p, '#app-ca1 .ca-page .tx');
+    if (t !== '測試拒接了 3 次，拿著 1 樣東西') throw new Error('手機 App 的文字：' + t);
+    return p;
+  }],
   ['主畫面 App：hidden 藏起來；from 那天之前、if 條件不成立不顯示，條件成立後自己出現', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {

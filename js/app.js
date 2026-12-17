@@ -15,6 +15,7 @@
   // 換行 → <br>；[文字](#/map/p/p1) → 連到另一個 App 的那一筆（跨 App 連結，和手機引擎的 kit.rich 一樣）
   function multiline(s) {
     s = String(s == null ? '' : s);
+    if (s.indexOf('{') >= 0 && window.STORY && window.STORY.fill) s = window.STORY.fill(s);   // 文字變數
     var out = '', re = /\[([^\]\n]+)\]\((#\/[^)\s]+)\)/g, last = 0, x;
     while ((x = re.exec(s))) { out += esc(s.slice(last, x.index)) + '<a class="pk-link" href="' + esc(x[2]) + '">' + esc(x[1]) + '</a>'; last = re.lastIndex; }
     return (out + esc(s.slice(last))).replace(/\n/g, '<br>');
