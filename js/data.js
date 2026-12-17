@@ -600,6 +600,12 @@ window.SITE_DATA = {
       { id: "ig",     label: "Instagram", icon: "images/icon_insta.png" },
       { id: "x",      label: "X",         icon: "images/icon_x.png" },
       { id: "forum",  label: "RCARD",     icon: "images/icon_forum.png", hidden: true },   // hidden: true = 先不在主畫面顯示
+      { id: "phone",  label: "電話",      icon: "images/icon_phone.png", hidden: true },
+      { id: "sms",    label: "訊息",      icon: "images/icon_sms.png", hidden: true },
+      { id: "map",    label: "地圖",      icon: "images/icon_map.png", hidden: true },
+      { id: "music",  label: "音樂",      icon: "images/icon_music.png", hidden: true },
+      { id: "browser", label: "瀏覽器",   icon: "images/icon_browser.png", hidden: true },
+      { id: "shop",   label: "購物",      icon: "images/icon_shop.png", hidden: true },
       { id: "settings", label: "設定",     icon: "images/icon_settings.png" }
     ]
   },

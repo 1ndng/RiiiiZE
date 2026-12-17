@@ -61,6 +61,7 @@
   // 現在該放哪一首（null = 安靜）
   function want() {
     if (!soundOn() || document.hidden) return null;
+    if (document.documentElement.classList.contains('pk-music-playing')) return null;   // 手機裡的「音樂」App 正在放歌（js/engine/music.js）
     if (document.querySelector('.title-scr, .vn-name')) return 'title';
     var al = document.querySelector('.alarm');
     if (al) return al.classList.contains('sleeping') ? null : 'alarm';

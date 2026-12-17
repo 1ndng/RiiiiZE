@@ -9,7 +9,13 @@
     "photos",
     "notes",
     "kakao",
-    "forum"
+    "forum",
+    "phone",
+    "sms",
+    "map",
+    "music",
+    "browser",
+    "shop"
   ],
   "css": [
     "css/style.css",
@@ -30,9 +36,16 @@
   "engine": {
     "dir": "js/engine/",
     "apps": [
+      "kit",
       "notes",
       "photos",
-      "forum"
+      "forum",
+      "phone",
+      "sms",
+      "map",
+      "music",
+      "browser",
+      "shop"
     ]
   },
   "story": {

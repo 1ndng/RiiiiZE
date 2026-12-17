@@ -12,6 +12,7 @@
     load: function (k, d) { return S().load(k, d); },
     save: function (k, v) { return S().save(k, v); },
     setFlag: function (f) { return S().setFlag(f); },
+    hasFlag: function (f) { return S().hasFlag(f); },
     replaceHash: function (h) { return S().replaceHash(h); },
     goBack: function (h) { return S().goBack(h); },
     setDarkStatus: function (on) { return S().setDarkStatus(on); },
@@ -32,8 +33,9 @@
   };
   Object.defineProperty(host, 'data', { get: function () { return S().data; } });
 
+  window.PK_HOST = host;   // 劇情（js/story.js 的謎題步驟）、主畫面（App 的謎題鎖）也用這個 host
   var apps = window.SOSHO_APPS = window.SOSHO_APPS || {};
-  ['notes', 'photos', 'forum'].forEach(function (name) {
+  ['notes', 'photos', 'forum', 'phone', 'sms', 'map', 'music', 'browser', 'shop'].forEach(function (name) {
     if (window.PhoneKit && window.PhoneKit.apps[name]) apps[name] = window.PhoneKit.apps[name](host).route;
   });
 })();

@@ -20,6 +20,8 @@
  *   { bg: "black" }                           全黑
  *   { media: "images/cg/xx.jpg" 或 ".mp4" }   插入圖片／影片（CG）：蓋住整個畫面，對話框先收起來
  *     next: "auto" = 影片播完（圖片 3 秒後）自動接下一句；不寫 = 停在畫面上，點一下才繼續；sound: true = 播影片本身的聲音
+ *   { puzzle: { type, q, answer, … }, fail: "標記" }   謎題（格式寫在 js/engine/kit.js 最上面）：解開才往下；
+ *     限時謎題（limit 秒）時間到 → 跳到 fail 那個 label；沒寫 fail = 時間到再試一次；解開記錄旗標 puzzle_謎題id
  *   { label: "名稱" }                         標記，給 goto 用
  *   { goto: "名稱" }                          跳過去（常和 if 一起用：條件成立才跳）
  *   { effects: { … } } / { flag: "旗標" }     套用效果、記錄旗標（不會顯示）
@@ -257,6 +259,7 @@
       if (s.endCall) { if (window.SOSHO_KAKAO_CALL && window.SOSHO_KAKAO_CALL.drop) window.SOSHO_KAKAO_CALL.drop(); continue; }
       if (s.intro) { if (introVideo(s.intro)) return; continue; }
       if (s.media) { if (showMedia(s)) return; continue; }
+      if (s.puzzle && !cur.replay) { if (showPuzzle(s)) return; continue; }
       // 玩家生日許願：選單蓋在劇情上，選完接著往下；{wish} = 許願的對象（例如「元彬」「將太郎和恩奭」）
       if (s.wish && window.PLAN && window.PLAN.wish) {
         var mine = cur; cur.waiting = true; cur.el.classList.add('vn-hold');
@@ -354,6 +357,21 @@
       if (auto) setTimeout(function () { if (!done) end(); }, 3000); else w.classList.add('over');
     }
     void w.offsetWidth; w.classList.add('show');
+    return true;
+  }
+  /* 謎題（{ puzzle: { … }, fail: "標記" }）：對話框收起來，謎題蓋在畫面上（手機引擎 js/engine/kit.js 的謎題元件）
+   *   解開才往下；限時謎題時間到 → 跳到 fail 那個 label（沒寫 fail = 時間到可以再試一次）；解過的謎題直接跳過 */
+  function showPuzzle(s) {
+    var PK = window.PhoneKit, H = window.PK_HOST;
+    if (!PK || !PK.puzzle || !H || PK.puzzle.solved(H, s.puzzle)) return false;
+    var mine = cur, box = cur.el.querySelector('#vn-box');
+    cur.waiting = true; cur.el.classList.add('vn-hold'); if (box) box.classList.add('hide');
+    PK.puzzle.open(H, s.puzzle, { cancel: false, root: cur.el, failGo: !!s.fail }).then(function (ok) {
+      if (cur !== mine) return;
+      cur.waiting = false; cur.el.classList.remove('vn-hold'); if (box) box.classList.remove('hide');
+      if (!ok && s.fail) { var k = findLabel(s.fail); if (k >= 0) cur.i = k; }
+      step();
+    });
     return true;
   }
   /* CG 圖鑑（設定 → CG 圖鑑）：看過的 CG 記在 riiiizeCG，「重新開始」、時間循環都不會清掉 */

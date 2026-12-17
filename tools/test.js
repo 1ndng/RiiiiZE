@@ -1134,6 +1134,35 @@ const TESTS = [
     if (!/影片之後/.test(await text(p, '#vn-text') || '')) throw new Error('影片之後的台詞：' + await text(p, '#vn-text'));
     return p;
   }],
+  ['劇情謎題：搜尋關鍵字答錯有提示、答對才往下；限時謎題時間到跳到 fail；解過的謎題不再出現', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    await sleep(500);
+    await p.evaluate(() => { SITE_DATA.storySpeed = 1; SITE_DATA.scenes.__pz = [{ text: '之前' }, { puzzle: { id: 'tS', type: 'search', q: '找帳號', answer: ['riize'], effects: { flag: 'pz_s_ok' } } }, { text: '搜到了' },
+      { puzzle: { id: 'tT', type: 'code', answer: '12', limit: 3 }, fail: 'bad' }, { text: '解開限時' }, { end: true }, { label: 'bad' }, { text: '時間到了' }]; STORY.play('__pz'); });
+    await sleep(2600); await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(900);
+    if (!(await p.$('.pk-pz .pk-srch'))) throw new Error('沒有出現搜尋謎題');
+    if (await p.$('.pk-pz-x')) throw new Error('劇情裡的謎題不能取消');
+    const enter = v => p.evaluate(v => { const i = document.querySelector('.pk-srch input'); i.value = v; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, v);
+    await enter('abc'); await sleep(400);
+    if (!/找不到/.test(await text(p, '.pk-pz-msg'))) throw new Error('答錯要說找不到：' + await text(p, '.pk-pz-msg'));
+    await enter('ＲＩＩＺＥ 官方帳號'); await sleep(1600);
+    if (await p.$('.pk-pz')) throw new Error('答對後謎題沒有關掉');
+    if (!(await p.evaluate(() => SOSHO.hasFlag('puzzle_tS') && SOSHO.hasFlag('pz_s_ok')))) throw new Error('答對要記旗標、套用效果');
+    if (!/搜到了/.test(await text(p, '#vn-text') || '')) throw new Error('答對後的台詞：' + await text(p, '#vn-text'));
+    await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(900);
+    if (!(await p.$('.pk-pz .pk-pz-timer'))) throw new Error('沒有出現限時謎題');
+    await sleep(4500);
+    if (!/時間到了/.test(await text(p, '#vn-text') || '')) throw new Error('時間到要跳到 fail：' + await text(p, '#vn-text'));
+    if (!(await p.evaluate(() => SOSHO.hasFlag('puzzle_tT_fail')))) throw new Error('時間到要記 puzzle_tT_fail');
+    // 解過的謎題：再播一次直接跳過
+    await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(1500);
+    await p.evaluate(() => { SITE_DATA.scenes.__pz2 = [{ text: '一' }, { puzzle: { id: 'tS', type: 'search', answer: ['riize'] } }, { text: '二' }]; STORY.play('__pz2'); });
+    await sleep(2600); await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(900);
+    if (await p.$('.pk-pz')) throw new Error('解過的謎題不該再出現');
+    if (!/二/.test(await text(p, '#vn-text') || '')) throw new Error('解過的謎題要直接往下：' + await text(p, '#vn-text'));
+    return p;
+  }],
   ['出場動畫：開口第一句之後播影片，3 秒出現介紹台詞，播完停格，點一下才一起消失、接下一句', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));   // 星期日晚上：不會自己往下一天跑
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
@@ -1493,6 +1522,80 @@ const TESTS = [
     await p.evaluate(() => SOSHO.setFlag('test_x')); await sleep(1800);
     const c = await ids();
     if (!/#\/x/.test(c) || /forum|notes/.test(c)) throw new Error('條件成立後 X 要出現（其他還是不顯示）：' + c);
+    return p;
+  }],
+  ['新 App（電話、訊息、地圖、音樂、瀏覽器、購物）：先隱藏；通話、回簡訊、圖釘、播歌、搜尋、購買；謎題鎖 App 和內容', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    const NEW = ['phone', 'sms', 'map', 'music', 'browser', 'shop'];
+    for (const id of NEW) if (await p.$('.home-grid .app-icon[href="#/' + id + '"]')) throw new Error(id + ' 一開始應該藏起來');
+    await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
+      (d.home.icons || []).forEach(a => { if (['phone', 'sms', 'map', 'music', 'browser', 'shop'].indexOf(a.id) >= 0) delete a.hidden; if (a.id === 'shop') a.puzzle = { id: 'lockshop', type: 'pattern', answer: [1, 2, 3, 6, 9] }; });
+      d.phone = { contacts: [{ id: 'c1', name: '媽媽', number: '0912-345-678', call: { start: 's', nodes: { s: { lines: [{ who: 'them', text: '喂？' }], choices: [{ label: '沒事', next: 'b', effects: { flag: 'momcall' } }] }, b: { lines: [{ who: 'them', text: '早點睡' }] } } } },
+        { id: 'c2', name: '學長', number: '0987', puzzle: { id: 'pzc', type: 'code', answer: '0412' } }], recents: [{ who: 'c1', type: 'missed', time: '昨天' }] };
+      d.sms = { threads: [{ id: 's1', name: '媽媽', contact: 'c1', messages: [{ who: 'them', text: '幾點回家？' }], choices: [{ text: '不回家了', flag: 'smsno', replies: [{ text: '什麼？！', wait: 1 }] }, { text: '馬上回去' }, { text: '之後才有', if: { flag: 'smsno' } }] }] };
+      d.map = { image: 'images/wallpaper.jpg', pins: [{ id: 'cafe', x: 30, y: 40, name: '咖啡廳', text: '常去' }, { id: 'roof', x: 60, y: 20, name: '頂樓', puzzle: { id: 'pzo', type: 'order', items: ['A', 'B', 'C'] } }] };
+      d.music = { tracks: [{ id: 't1', title: 'Another Life', src: 'audio/anotherlife.mp3' }, { id: 't2', title: '秘密', src: 'audio/aff.mp3', puzzle: { id: 'pzw', type: 'who', options: ['m1', 'm2'], answer: 'm2' } }] };
+      d.browser = { pages: [{ id: 'w1', url: 'news.com/a', title: '頂樓的聲音', keywords: ['頂樓'], bookmark: true }, { id: 'w2', url: 'secret.net', title: '秘密網站', secret: true, keywords: ['0412'] }] };
+      d.shop = { items: [{ id: 'i1', name: '手環', price: 590, buy: { flag: 'bought1' } }], orders: [{ id: 'o1', date: '2025/09/18', items: [{ name: '玫瑰', price: 300, qty: 2 }] }] };
+      v = d; } }); });
+    await p.reload(); await sleep(1200);
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    for (const id of NEW) if (!(await p.$('.home-grid .app-icon[href="#/' + id + '"]'))) throw new Error(id + ' 拿掉 hidden 後應該出現');
+    const go = async (h, ms) => { await p.evaluate(h => location.hash = h, h); await sleep(ms || 600); };
+    const tap = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) throw new Error('找不到 ' + sel); e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }, sel);
+    // 電話：聯絡人 → 撥打 → 選項 → 效果；通話紀錄多一筆
+    await go('#/phone/c/c1'); await tap('.ph-ct-btns [data-callc]'); await sleep(5200);
+    await tap('.ph-choice'); await sleep(4500);
+    if (!(await p.evaluate(() => SOSHO.hasFlag('momcall') && SOSHO.hasFlag('tel_c1')))) throw new Error('通話選項的效果、tel_ 旗標沒有記');
+    await go('#/phone/recents');
+    if ((await p.$$('.ph-rc')).length !== 2) throw new Error('通話紀錄應該有 2 筆');
+    // 內容鎖：數字密碼
+    await go('#/phone/c/c2');
+    if (!(await p.$('.pk-pz .pk-code-keys'))) throw new Error('鎖住的聯絡人要先出密碼');
+    for (const k of '0412') await tap('.pk-code-keys [data-k="' + k + '"]');
+    await sleep(1300);
+    if (!(await p.$('.ph-ct')) || !(await p.evaluate(() => SOSHO.hasFlag('puzzle_pzc')))) throw new Error('解開後要打開聯絡人');
+    // 訊息：選一句 → 對方回 → 其他句不見、條件成立的新句出現
+    await go('#/sms/t/s1'); await tap('[data-sms-reply]'); await sleep(200);
+    if ((await p.$$eval('[data-sms-pick]', a => a.map(x => x.textContent))).join('|') !== '不回家了|馬上回去') throw new Error('簡訊選項不對');
+    await tap('[data-sms-pick="0"]'); await sleep(1600);
+    if (!/什麼？！/.test(await text(p, '#sms-msgs'))) throw new Error('對方沒有回');
+    await tap('[data-sms-reply]'); await sleep(200);
+    if ((await p.$$eval('[data-sms-pick]', a => a.map(x => x.textContent))).join('|') !== '之後才有') throw new Error('選過之後的選項不對');
+    // 地圖：圖釘、順序謎題
+    await go('#/map'); await tap('[data-pin="cafe"]'); await sleep(500);
+    if (await text(p, '.map-card h3') !== '咖啡廳' || !(await p.evaluate(() => SOSHO.hasFlag('map_cafe')))) throw new Error('圖釘沒有打開');
+    await go('#/map/p/roof');
+    for (const t of ['A', 'B', 'C']) await p.evaluate(t => [...document.querySelectorAll('.pk-ord-pool button')].find(b => b.textContent === t).click(), t);
+    await sleep(1300);
+    if (!(await p.evaluate(() => SOSHO.hasFlag('puzzle_pzo'))) || await text(p, '.map-card h3') !== '頂樓') throw new Error('排序謎題');
+    // 音樂：播放時背景音樂讓開；離開 App 就停；指認謎題
+    await go('#/music/p/t1', 1000);
+    if (!(await p.evaluate(() => document.documentElement.classList.contains('pk-music-playing') && SOSHO.hasFlag('music_t1')))) throw new Error('沒有開始放歌');
+    if (await p.evaluate(() => SOSHO_BGM.want()) !== null) throw new Error('放歌時背景音樂要停');
+    await go('#/music/p/t2'); await tap('[data-who="m1"]'); await sleep(300); await tap('[data-who="m2"]'); await sleep(1300);
+    if (!(await p.evaluate(() => SOSHO.hasFlag('puzzle_pzw')))) throw new Error('指認謎題');
+    await go('#/home');
+    if (await p.evaluate(() => document.documentElement.classList.contains('pk-music-playing'))) throw new Error('離開音樂 App 要停');
+    // 瀏覽器：關鍵字搜尋、secret 只能用關鍵字或網址找到
+    await go('#/browser/s/頂樓'); if ((await p.$$eval('.br-res b', a => a.map(x => x.textContent))).join('|') !== '頂樓的聲音') throw new Error('搜尋結果');
+    await go('#/browser/s/秘密'); if ((await p.$$('.br-res')).length) throw new Error('secret 不能用標題搜到');
+    await go('#/browser/s/0412'); if ((await p.$$('.br-res')).length !== 1) throw new Error('secret 可以用關鍵字找到');
+    await go('#/browser');
+    await p.evaluate(() => { const i = document.querySelector('#browser-scroll input'); i.value = 'secret.net'; i.form.requestSubmit(); }); await sleep(500);
+    if (await p.evaluate(() => location.hash) !== '#/browser/p/w2' || !(await p.evaluate(() => SOSHO.hasFlag('web_w2')))) throw new Error('打完整網址要直接打開');
+    // 購物：App 鎖（圖形解鎖）→ 購買 → 訂單
+    await go('#/shop', 800);
+    if (!(await p.$('.pk-pat')) || await p.evaluate(() => document.getElementById('app-shop').classList.contains('open'))) throw new Error('購物 App 要先解圖形鎖');
+    await p.evaluate(() => { const pad = document.querySelector('.pk-pat'), r = pad.getBoundingClientRect(); const pt = n => [r.left + (40 + ((n - 1) % 3) * 80) * r.width / 240, r.top + (40 + Math.floor((n - 1) / 3) * 80) * r.height / 240];
+      const ev = (t, n) => { const [x, y] = pt(n); pad.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, bubbles: true, pointerId: 1 })); }; ev('pointerdown', 1); [2, 3, 6, 9].forEach(n => ev('pointermove', n)); ev('pointerup', 9); });
+    await sleep(1400);
+    if (!(await p.evaluate(() => document.getElementById('app-shop').classList.contains('open')))) throw new Error('解開後要打開購物');
+    await go('#/shop/i/i1'); await tap('[data-sh-buy]'); await sleep(200); await tap('[data-sh-yes]'); await sleep(400);
+    if (!(await p.evaluate(() => SOSHO.hasFlag('bought1') && SOSHO.hasFlag('buy_i1')))) throw new Error('購買的旗標');
+    await go('#/shop/orders'); if ((await p.$$('.sh-ord')).length !== 2) throw new Error('訂單應該有 2 筆（買的＋原本的）');
+    await go('#/home'); await go('#/shop', 700);
+    if (await p.$('.pk-pz')) throw new Error('解過的 App 鎖不該再問');
     return p;
   }],
   ['論壇（RCARD，主畫面先隱藏）：列表、按讚、選一句留言、過幾秒有人回、猜匿名是誰（猜對找到線索）、後來的文章有紅點', async (b, base) => {

@@ -2188,9 +2188,27 @@
     document.addEventListener('pointerup', function (e) { if (sy != null && sy - e.clientY > 40) closeNC(); sy = null; }, true);
   })();
 
+  /* App 的謎題鎖：data.js 的 home.icons 寫 puzzle: { … }（格式見 js/engine/kit.js）→ 打開前要先解開；取消 = 回主畫面
+   *   解開過（旗標 puzzle_謎題id）就不再問 */
+  var lockBusy = false;
+  function lockedApp(id) {
+    var ic = ((D.home || {}).icons || []).filter(function (a) { return a.id === id; })[0], PK = window.PhoneKit, H = window.PK_HOST;
+    if (!ic || !ic.puzzle || !PK || !PK.puzzle || !H || PK.puzzle.solved(H, ic.puzzle)) return false;
+    if (!lockBusy) {
+      lockBusy = true;
+      var want = location.hash;
+      if (currentApp) showHome();
+      PK.puzzle.open(H, Object.assign({ title: ic.label }, ic.puzzle)).then(function (ok) {
+        lockBusy = false;
+        if (ok && location.hash === want) route(); else replaceHash('#/home');
+      });
+    }
+    return true;
+  }
   function doRoute() {
     var parts = location.hash.replace(/^#\/?/, '').split('/');
     stopStory();
+    if (lockedApp(parts[0])) return;   // 主畫面 App 有謎題鎖：先解開
     if (NEW_APPS.indexOf(parts[0]) >= 0) markSeen(parts[0]);   // 點進 App：紅點消失
     if (APPS[parts[0]]) {
       openApp(parts[0]);
