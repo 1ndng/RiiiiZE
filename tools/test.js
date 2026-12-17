@@ -1243,6 +1243,19 @@ const TESTS = [
     if (!(await p.evaluate(() => STORY.playing()))) throw new Error('scene 沒有播劇情');
     return p;
   }],
+  ['跨 App 連結：簡訊、KakaoTalk 文字裡的 [文字](#/…) 點了打開另一個 App', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    await sleep(500);
+    await p.evaluate(() => { SITE_DATA.sms = { threads: [{ id: 't1', name: '媽媽', messages: [{ who: 'them', text: '去看[備忘錄](#/notes)吧' }] }] }; location.hash = '#/sms/t/t1'; });
+    await sleep(1200);
+    if (!(await p.$('.sms-m .pk-link'))) throw new Error('簡訊裡沒有連結：' + await p.evaluate(() => (document.querySelector('.sms-m') || {}).innerHTML));
+    await p.click('.sms-m .pk-link'); await sleep(800);
+    if (await p.evaluate(() => location.hash) !== '#/notes') throw new Error('點了沒有打開備忘錄：' + await p.evaluate(() => location.hash));
+    const h = await p.evaluate(() => SOSHO.multiline('a<b>[看<這>](#/map/p/p1)\n[不是連結](http://x)'));
+    if (h !== 'a&lt;b&gt;<a class="pk-link" href="#/map/p/p1">看&lt;這&gt;</a><br>[不是連結](http://x)') throw new Error('multiline：' + h);
+    return p;
+  }],
   ['出場動畫：開口第一句之後播影片，3 秒出現介紹台詞，播完停格，點一下才一起消失、接下一句', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));   // 星期日晚上：不會自己往下一天跑
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });

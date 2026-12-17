@@ -664,3 +664,6 @@ div.ig-frow-main { cursor: default; }
 #phone.clue-lock .pt-strip { overflow: hidden; touch-action: none; }
 #phone.clue-lock .pt-sheet-wrap .pt-act-cancel { display: none; }
 #phone.clue-lock .pt-sheet-wrap .pt-sheet-bg { pointer-events: none; }
+/* 跨 App 連結：[文字](#/map/p/p1)（js/app.js multiline、手機引擎 kit.rich） */
+.pk-link { color: #007aff; text-decoration: underline; text-underline-offset: 2px; }
+.kk-bubble .pk-link { color: inherit; font-weight: 600; }
