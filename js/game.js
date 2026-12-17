@@ -124,6 +124,8 @@
   function snapshot() {
     var data = {};
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREFIX) === 0) data[k] = localStorage.getItem(k); }); } catch (e) {}
+    // 全域倒數存「還剩幾秒」：讀檔時從讀檔那一刻接著倒，不會因為存檔放久了一讀就時間到
+    try { var r = JSON.parse(data['riiiize-rules'] || 'null'); if (r && r.timer && r.timer.end) { r.timer.left = Math.max(0, r.timer.end - Date.now()); delete r.timer.end; data['riiiize-rules'] = JSON.stringify(r); } } catch (e) {}
     return data;
   }
   function saves() { var s = load(SAVES, null) || {}; s.slots = s.slots || {}; return s; }
@@ -136,7 +138,11 @@
   function restore(data) {
     try {
       Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREFIX) === 0) localStorage.removeItem(k); });
-      Object.keys(data || {}).forEach(function (k) { localStorage.setItem(k, data[k]); });
+      Object.keys(data || {}).forEach(function (k) {
+        var v = data[k];
+        if (k === 'riiiize-rules') { try { var r = JSON.parse(v); if (r && r.timer && r.timer.left != null) { r.timer.end = Date.now() + r.timer.left; delete r.timer.left; v = JSON.stringify(r); } } catch (e) {} }
+        localStorage.setItem(k, v);
+      });
     } catch (e) {}
   }
 

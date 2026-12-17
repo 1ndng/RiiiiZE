@@ -50,8 +50,9 @@
   // 標題畫面、開場動畫時先不做
   function ready() { return !!S() && !document.querySelector('.title-scr'); }
   // 要「空下來」才做的（播劇情、來電、換頁）：手機解鎖、沒有劇情、沒有通話
+  function ending() { return !!(window.ENDING && window.ENDING.running && window.ENDING.running()); }
   function free() {
-    if (document.getElementById('lock')) return false;
+    if (document.getElementById('lock') || ending()) return false;
     if (window.STORY && window.STORY.playing()) return false;
     if (window.SOSHO_KAKAO_CALL && window.SOSHO_KAKAO_CALL.busy()) return false;
     return true;
@@ -92,7 +93,8 @@
     var s = st(), now = Date.now();
     // 等 delay 的
     var due = s.pend.filter(function (p) { return p.at <= now; });
-    if (due.length) { s.pend = s.pend.filter(function (p) { return p.at > now; }); save(s); due.forEach(function (p) { var r = rules().filter(function (x) { return x.id === p.id; })[0]; if (r) run(r); }); s = st(); }
+    // 等的時候條件變了（例如已經拿到道具、倒數停了）就不做；結局播放中先等
+    if (due.length && !ending()) { s.pend = s.pend.filter(function (p) { return p.at > now; }); save(s); due.forEach(function (p) { var r = rules().filter(function (x) { return x.id === p.id; })[0]; if (r && ok(r.if)) run(r); }); s = st(); }
     // 排隊等空下來的手機動作
     if (s.q.length && free()) { var a = s.q.shift(); save(s); doNow(a); }
     timerTick(s, now);
@@ -104,9 +106,12 @@
       if (w.flag) { if (S().hasFlag(w.flag) && !st().fired[r.id] && ok(r.if)) fire(r); return; }
       // 條件：由不成立變成立的那一刻（第一次看到就成立也算）
       if (w.cond) {
-        var on = ok(r.if);
-        if (on && !lastOk[r.id] && (r.repeat || !st().fired[r.id])) fire(r);
-        lastOk[r.id] = on; return;
+        // 上一次看到的成立／不成立存在存檔：重新整理網頁不會因為「第一次看到就成立」又做一次
+        var on = ok(r.if), s2 = st(), was = r.id in lastOk ? lastOk[r.id] : !!(s2.last || {})[r.id];
+        if (on && !was && (r.repeat || !s2.fired[r.id])) fire(r);
+        lastOk[r.id] = on;
+        if (!!(s2.last || {})[r.id] !== on) { s2 = st(); s2.last = s2.last || {}; if (on) s2.last[r.id] = 1; else delete s2.last[r.id]; save(s2); }
+        return;
       }
       if (w.stay) {
         if (h.indexOf(w.stay) !== 0 || stayAt[r.id] === -1) return;

@@ -1704,6 +1704,37 @@ const TESTS = [
     if (await p.$('#rz-timer')) throw new Error('auto 的倒數停止後不會再自己開始');
     return p;
   }],
+  ['規則和倒數不打架：存檔放久了讀檔不會一讀就時間到；重新整理不會再做一次「條件成立」的重複規則；延遲規則等完再看一次條件', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    // 存檔裡是「還剩幾秒」
+    const sv = await p.evaluate(() => { SITE_DATA.countdown = {}; GAME.apply({ timer: 600 }); GAME.save(3); const r = JSON.parse(GAME.saves().slots[3].data['riiiize-rules']); return r.timer; });
+    if (sv.end || !(sv.left > 590000)) throw new Error('存檔的倒數：' + JSON.stringify(sv));
+    // 假裝存檔放了 20 分鐘（存的是剩下的時間，跟現在幾點無關）→ 讀檔還剩 ~10 分鐘
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('riiiizeSaves')); localStorage.setItem('riiiizeSaves', JSON.stringify(s)); GAME.apply({ timer: 'stop' }); GAME.load(3); });
+    await sleep(2500);
+    const after = await p.evaluate(() => ({ tl: RULES.timeLeft(), up: SOSHO.hasFlag('timer_up') }));
+    if (!(after.tl > 580 && after.tl <= 600) || after.up) throw new Error('讀檔後的倒數：' + JSON.stringify(after));
+    await p.evaluate(() => GAME.apply({ timer: 'stop' }));
+    // 「條件成立」的重複規則：重新整理不會再做
+    await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
+      d.vars = (d.vars || []).concat([{ id: 'v8', name: '計數', start: 0 }]);
+      d.rules = [{ id: 'rc', when: { cond: true }, 'if': { flag: 'go_rc' }, repeat: true, 'do': { vars: { v8: '+1' } } },
+        { id: 'rd', when: { flag: 'go_rd' }, 'if': { notFlag: 'cancel_rd' }, delay: 2, 'do': { flag: 'rd_done' } }];
+      v = d; } }); });
+    await p.reload(); await sleep(1500);
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); SOSHO.setFlag('go_rc'); });
+    await sleep(1600);
+    const n1 = await p.evaluate(() => GAME.stat('vars', 'v8'));
+    await p.reload(); await sleep(2500);
+    const n2 = await p.evaluate(() => GAME.stat('vars', 'v8'));
+    if (n1 !== 1 || n2 !== 1) throw new Error('重複規則：做了 ' + n1 + ' → 重新整理後 ' + n2);
+    // 延遲規則：等的時候條件不成立了就不做
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); SOSHO.setFlag('go_rd'); }); await sleep(1300);
+    await p.evaluate(() => SOSHO.setFlag('cancel_rd')); await sleep(2500);
+    if (await p.evaluate(() => SOSHO.hasFlag('rd_done'))) throw new Error('延遲規則：條件不成立了還是做了');
+    return p;
+  }],
   ['文字變數：{玩家名字}、{自訂數值}、{好感度:成員}、{道具數}、{倒數}；手機 App 的文字也會換；認不得的原樣留著', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 21, phase: 'night' }, 'riiiize-flags': { alarm_done: 1, intro_done: 1, 'daychat_09-21': 1 } }));
     await p.addInitScript(() => { sessionStorage.setItem('riiiizeSkipTitle', '1'); let v; Object.defineProperty(window, 'SITE_DATA', { configurable: true, get: () => v, set: d => {
