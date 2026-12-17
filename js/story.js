@@ -18,6 +18,8 @@
  *   { call: { room, from, forced, start, nodes } }   KakaoTalk 來電（格式同 kakao.incoming；forced = 一定要接），講完才往下
  *     keep: true = 講完不掛斷，通話畫面留在後面（配 { bg: "phone" }），之後 { endCall: true } 默認掛斷
  *   { bg: "black" }                           全黑
+ *   { media: "images/cg/xx.jpg" 或 ".mp4" }   插入圖片／影片（CG）：蓋住整個畫面，對話框先收起來
+ *     next: "auto" = 影片播完（圖片 3 秒後）自動接下一句；不寫 = 停在畫面上，點一下才繼續；sound: true = 播影片本身的聲音
  *   { label: "名稱" }                         標記，給 goto 用
  *   { goto: "名稱" }                          跳過去（常和 if 一起用：條件成立才跳）
  *   { effects: { … } } / { flag: "旗標" }     套用效果、記錄旗標（不會顯示）
@@ -254,6 +256,7 @@
       }
       if (s.endCall) { if (window.SOSHO_KAKAO_CALL && window.SOSHO_KAKAO_CALL.drop) window.SOSHO_KAKAO_CALL.drop(); continue; }
       if (s.intro) { if (introVideo(s.intro)) return; continue; }
+      if (s.media) { if (showMedia(s)) return; continue; }
       // 玩家生日許願：選單蓋在劇情上，選完接著往下；{wish} = 許願的對象（例如「元彬」「將太郎和恩奭」）
       if (s.wish && window.PLAN && window.PLAN.wish) {
         var mine = cur; cur.waiting = true; cur.el.classList.add('vn-hold');
@@ -311,6 +314,46 @@
     // 靜音影片可以自動播；還是不行就跳過
     if (p && p.catch) p.catch(end);
     setTimeout(function () { if (!done && vid.currentTime === 0) end(); }, 15000);   // 影片載不出來：不要卡住
+    return true;
+  }
+  /* 插入圖片／影片（{ media }）：對話框收起來，圖片或影片蓋住整個畫面
+   *   影片：播完停在最後一格；圖片：馬上可以點。點一下（或 next: "auto" 自動）淡出，接下一句。快轉中直接跳過 */
+  function showMedia(s) {
+    if (mode === 'skip') return false;
+    var src = s.media, isV = /\.(mp4|mov|webm|m4v)$/i.test(src), auto = s.next === 'auto';
+    markCG('media:' + src);
+    var mine = cur, box = cur.el.querySelector('#vn-box'), done = false, ready = !isV;
+    cur.waiting = true; if (box) box.classList.add('hide');
+    var w = document.createElement('div');
+    w.className = 'vn-media';
+    w.innerHTML = isV ? '<video playsinline webkit-playsinline preload="auto"></video><i class="vn-intro-tap"></i>' : '<img alt=""><i class="vn-intro-tap"></i>';
+    cur.el.appendChild(w);
+    var m = w.firstChild;
+    function end() {
+      if (done) return; done = true;
+      w.classList.remove('show');
+      setTimeout(function () {
+        w.remove();
+        if (cur !== mine) return;
+        cur.waiting = false; if (box) box.classList.remove('hide');
+        step();
+      }, 400);
+    }
+    function over() { ready = true; w.classList.add('over'); if (auto) setTimeout(end, isV ? 200 : 0); }
+    w.addEventListener('click', function (e) { e.stopPropagation(); if (ready) end(); });
+    if (isV) {
+      m.muted = !s.sound;
+      m.addEventListener('ended', over);
+      m.addEventListener('error', end);
+      m.src = src;
+      var pl = m.play(); if (pl && pl.catch) pl.catch(function () { m.muted = true; var p2 = m.play(); if (p2 && p2.catch) p2.catch(end); });
+      setTimeout(function () { if (!done && m.currentTime === 0) end(); }, 15000);   // 載不出來：不要卡住
+    } else {
+      m.onerror = end;
+      m.src = src;
+      if (auto) setTimeout(function () { if (!done) end(); }, 3000); else w.classList.add('over');
+    }
+    void w.offsetWidth; w.classList.add('show');
     return true;
   }
   /* CG 圖鑑（設定 → CG 圖鑑）：看過的 CG 記在 riiiizeCG，「重新開始」、時間循環都不會清掉 */

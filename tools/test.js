@@ -1114,6 +1114,26 @@ const TESTS = [
     if (await p.$('[data-kback]')) throw new Error('不該有返回鍵');
     return p;
   }],
+  ['劇情插入圖片／影片：圖片停住點一下才繼續；影片 next: auto 播完自動接下一句', async (b, base) => {
+    const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));
+    await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
+    await sleep(500);
+    await p.evaluate(() => { SITE_DATA.storySpeed = 1; SITE_DATA.scenes.__m = [{ text: '之前' }, { media: 'images/placeholder.jpg' }, { text: '圖片之後' }, { media: 'images/sort/igstory_seokkkk_mx9dgd6r1.mp4', next: 'auto' }, { text: '影片之後' }]; STORY.play('__m'); });
+    await sleep(2600); await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(900);
+    if (!(await p.$('.vn-media.show img'))) throw new Error('沒有出現圖片');
+    await sleep(1500);
+    if (!(await p.$('.vn-media'))) throw new Error('圖片沒點就自己消失了');
+    await p.evaluate(() => document.querySelector('.vn-media').click()); await sleep(900);
+    if (!/圖片之後/.test(await text(p, '#vn-text') || '')) throw new Error('圖片之後的台詞：' + await text(p, '#vn-text'));
+    await p.evaluate(() => document.getElementById('vn-box').click()); await sleep(900);
+    if (!(await p.$('.vn-media video'))) throw new Error('沒有出現影片');
+    const t0 = Date.now();
+    while (Date.now() - t0 < 30000 && await p.$('.vn-media')) await sleep(300);
+    if (await p.$('.vn-media')) throw new Error('影片播完沒有自動接下一句');
+    await sleep(500);
+    if (!/影片之後/.test(await text(p, '#vn-text') || '')) throw new Error('影片之後的台詞：' + await text(p, '#vn-text'));
+    return p;
+  }],
   ['出場動畫：開口第一句之後播影片，3 秒出現介紹台詞，播完停格，點一下才一起消失、接下一句', async (b, base) => {
     const p = await open(b, base, played({ 'riiiize-game': { day: 7, phase: 'night' }, 'riiiize-flags': NIGHT7_FLAGS }));   // 星期日晚上：不會自己往下一天跑
     await p.evaluate(() => { const l = document.getElementById('lock'); if (l) l.parentNode.removeChild(l); document.getElementById('phone').classList.remove('locked'); });
