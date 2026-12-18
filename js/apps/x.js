@@ -189,6 +189,7 @@
     var a = acc(t.by) || { handle: t.by, name: t.by };
     if (hidden(a)) { S().replaceHash('#/x/u/' + encodeURIComponent(a.handle)); return; }
     if (t.clue) if (window.STORY && window.STORY.clue) window.STORY.clue(t.clue);   // 覺醒線索（clue）
+    if (S().touch) S().touch('xpost_' + t.id);
     (t.replies || []).forEach(function (r) { if (r.clue && (!window.GAME || window.GAME.unlocked(r)) && window.STORY) window.STORY.clue(r.clue); });
     var c = counts(t), st = state();
     var reps = (t.replies || []).concat((st.replies[t.id] || []).map(function (r) {

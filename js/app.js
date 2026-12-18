@@ -326,12 +326,35 @@
   var flags = {};
   try { flags = JSON.parse(localStorage.getItem(FLAG_KEY)) || {}; } catch (e) {}
   function setFlag(name) {
+    if (name && VIEW_RE.test(name)) touch(name);
     if (!name || flags[name]) return;
     flags[name] = (window.GAME && window.GAME.day) || 1;   // 記下是第幾天（條件 since：那件事之後過了幾天）
     try { localStorage.setItem(FLAG_KEY, JSON.stringify(flags)); } catch (e) {}
     if (window.RULES) window.RULES.onFlag(name);   // 事件規則（js/rules.js）：「有了這個旗標」就做
   }
   function hasFlag(name) { return !name || !!flags[name]; }
+  /* ---- 看了幾次、停了多久（條件 viewed / stayed）：打開網頁、備忘錄、照片、貼文……每次都記一次，離開時加上停留秒數 ----
+   *   名字跟旗標一樣：web_id、note_id、sms_id、forum_id、photo_照片key、xpost_推文id、igpost_帳號_第幾篇… 存在 riiiize-touch */
+  var TOUCH_KEY = 'riiiize-touch', VIEW_RE = /^(web|map|music|shopitem|order|sms|contact|note|forum|itemview|photo|xpost|igpost)_/, touching = null;
+  function touchData() { var t; try { t = JSON.parse(localStorage.getItem(TOUCH_KEY)) || {}; } catch (e) { t = {}; } t.n = t.n || {}; t.s = t.s || {}; return t; }
+  function touchEnd() {
+    if (!touching) return;
+    var sec = Math.round((Date.now() - touching.t) / 1000), t = touchData();
+    if (sec > 0) { t.s[touching.name] = (t.s[touching.name] || 0) + Math.min(sec, 3600); try { localStorage.setItem(TOUCH_KEY, JSON.stringify(t)); } catch (e) {} }
+    touching = null;
+  }
+  function touch(name) {
+    if (!name) return;
+    if (touching && touching.name === name) return;   // 同一個畫面重畫：不多算
+    touchEnd();
+    var t = touchData(); t.n[name] = (t.n[name] || 0) + 1;
+    try { localStorage.setItem(TOUCH_KEY, JSON.stringify(t)); } catch (e) {}
+    touching = { name: name, t: Date.now(), hash: location.hash };
+  }
+  function viewed(name) { return touchData().n[name] || 0; }
+  function stayed(name) { return (touchData().s[name] || 0) + (touching && touching.name === name ? Math.round((Date.now() - touching.t) / 1000) : 0); }
+  window.addEventListener('hashchange', function () { if (touching && location.hash !== touching.hash && !/^#\/photos\/view\//.test(location.hash)) touchEnd(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) touchEnd(); });
 
   /* ---------------- Instagram ---------------- */
   var ICON = {
@@ -997,6 +1020,7 @@
     var raw = src === 'archive' ? ((g.archive || {}).posts || [])[idx] : (g.posts || [])[idx];
     if (raw == null) { replaceHash(base); return; }
     if (raw && raw.clue) if (window.STORY && window.STORY.clue) window.STORY.clue(raw.clue);   // 覺醒線索（clue）
+    if (src !== 'archive') touch('igpost_' + (raw.id || String(postObj(raw).images[0] || g.username + '_' + idx).split('/').pop().replace(/\.\w+$/, '')));
     var p = postObj(raw), n = p.images.length;
     curPost = { owner: g, idx: idx, p: p, key: src === 'archive' ? g.username + '/archive' + idx : postKey(g, idx),
       archived: src === 'archive' || isArchived(g, idx) };   // 典藏的貼文不顯示「xxx 說讚」
@@ -2344,7 +2368,7 @@
   /* ---------------- 啟動 ---------------- */
   // 給 js/apps/*.js 用的共用工具
   window.SOSHO = {
-    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, setFlag: setFlag, hasFlag: hasFlag, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
+    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, setFlag: setFlag, hasFlag: hasFlag, touch: touch, viewed: viewed, stayed: stayed, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
     setDarkStatus: function (on) { $('#phone').classList.toggle('dark-status', !!on); },
     lock: function (opt) { renderLock(opt); },
     wallpaper: function (kind) { return wallpaperOf(kind); },               // 'home' / 'lock'

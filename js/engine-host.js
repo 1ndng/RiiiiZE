@@ -12,6 +12,7 @@
     load: function (k, d) { return S().load(k, d); },
     save: function (k, v) { return S().save(k, v); },
     setFlag: function (f) { return S().setFlag(f); },
+    touch: function (n) { return S().touch && S().touch(n); },   // 條件「看了幾次、停多久」（js/app.js）
     hasFlag: function (f) { return S().hasFlag(f); },
     replaceHash: function (h) { return S().replaceHash(h); },
     goBack: function (h) { return S().goBack(h); },

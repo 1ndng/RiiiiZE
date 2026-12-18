@@ -236,7 +236,7 @@
    *     aff: { m1: ">=10" }, pair: { "m1-m2": ">=5" }, awake: { m3: ">=3" },
    *     pairTop: ["m1-m4", "m1-m5", "m4-m5"]（第一組關係比後面每一組都高）,
    *     lover: "m1"（是戀人）, notLover: "m1", couple: "m1-m2"（兩位是一對）, notCouple: "m1-m2",
-   *     loop: ">=2"（第幾輪，時間循環）,
+   *     loop: ">=2"（第幾輪，時間循環）, before: "旗標"（以前某一輪有過）, notBefore: "旗標"（以前的輪都沒有）,
    *     allAwake: true（六位都覺醒）／false, awakened: "m1"（這位已覺醒）, notAwakened: "m1", awakeCount: ">=3",
    *     missed: { f2: ">=2" } 或 { all: ">=3" }（漏接電話幾次）, noReply: { f2: ">=2" }（那個聊天室已讀不回幾天）,
    *     vars: { v1: ">=3" }（自訂數值）, item: "key"（有這個道具）, noItem: "key"（沒有）, since: { 旗標: 3 }（那件事發生後過了至少 3 天；延遲事件）,
@@ -293,6 +293,8 @@
   function awakeCount() { return cast().filter(function (c) { return isAwake(c.id); }).length; }
   // 第幾輪（時間循環）：第一次玩 = 1；DREAM END 之後回到 9/1 就 +1（「重新開始」會回到 1）
   function loopNo() { return load('riiiize-loop', 1) || 1; }
+  // 以前的輪做過的事（時間循環）：每次 newLoop 把這一輪的旗標（看過的劇情、選擇、線索、謎題…）併進來；條件 before / notBefore 用
+  function memory() { return load('riiiize-memory', {}) || {}; }
   // App 裡的內容（貼文、限動、照片、備忘錄…）什麼時候出現：from: "09-15" = 那天起；until: "03-01" = 那天起消失；if = 條件；都沒寫 = 一開始就有
   function unlocked(item) {
     if (!item || typeof item !== 'object') return true;
@@ -378,7 +380,11 @@
     if (c.awakened && ![].concat(c.awakened).every(isAwake)) return false;      // awakened: "m1" = 這位已經覺醒
     if (c.notAwakened && [].concat(c.notAwakened).some(isAwake)) return false;
     if (c.awakeCount != null && !cmp(awakeCount(), c.awakeCount)) return false;
-    if (c.loop != null && !cmp(loopNo(), c.loop)) return false;                     // loop: ">=2" = 第二輪以後   // awakeCount: ">=3" = 已經覺醒幾位
+    if (c.loop != null && !cmp(loopNo(), c.loop)) return false;
+    if (c.viewed) for (var vk in c.viewed) if (!cmp(window.SOSHO && window.SOSHO.viewed ? window.SOSHO.viewed(vk) : 0, c.viewed[vk])) return false;   // viewed: { web_w1: ">=3" } 看了幾次
+    if (c.stayed) for (var sk in c.stayed) if (!cmp(window.SOSHO && window.SOSHO.stayed ? window.SOSHO.stayed(sk) : 0, c.stayed[sk])) return false;   // stayed: { photo_p3: ">=10" } 總共停了幾秒
+    if (c.before != null && ![].concat(c.before).every(function (f) { return !!memory()[f]; })) return false;      // before: "旗標" = 以前某一輪有過
+    if (c.notBefore != null && [].concat(c.notBefore).some(function (f) { return !!memory()[f]; })) return false;                     // loop: ">=2" = 第二輪以後   // awakeCount: ">=3" = 已經覺醒幾位
     if (c.any && !c.any.some(check)) return false;
     if (c.not && check(c.not)) return false;
     if (c.chance != null && !chanceOk(c)) return false;   // 機率放最後：其他條件都成立才抽
@@ -486,8 +492,10 @@
       var m = meta(); m.loop = n;
       s.loop = { meta: m, data: snapshot() }; store(SAVES, s);
       var player = localStorage.getItem('riiiize-player');
+      var mem = memory(); Object.keys(load('riiiize-flags', {}) || {}).forEach(function (f) { mem[f] = mem[f] || n; });   // 記下是第幾輪做的
       try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREFIX) === 0) localStorage.removeItem(k); }); } catch (e) {}
       if (player) localStorage.setItem('riiiize-player', player);
+      store('riiiize-memory', mem);
       store('riiiize-loop', n + 1);
       try { sessionStorage.setItem('riiiizeSkipTitle', '1'); } catch (e) {}   // 重新整理後不再顯示標題畫面
       location.href = location.pathname;
