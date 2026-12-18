@@ -110,7 +110,7 @@
 .st-cg-opt { margin-bottom: 14px; }
 .cg-view.cg-nobox .vn-intro-cap, .cg-view.cg-nobox .vn-intro-tap { display: none; }
 /* 縮圖、重看畫面的介紹台詞：用劇情的字體（不是手機的系統字體），縮圖上一開始就顯示 */
-.st-cg .vn-intro-cap, .cg-view .vn-intro-cap { font-family: "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", serif; }
+.st-cg .vn-intro-cap, .cg-view .vn-intro-cap { font-family: var(--pk-font, "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", serif); }
 .st-cg .vn-intro-cap { pointer-events: none; text-align: left; }
 /* 設定 → 不想配對：白底版本 */
 .blk-st { padding: 6px 14px 14px; }

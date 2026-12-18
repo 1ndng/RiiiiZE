@@ -26,7 +26,7 @@
   font-display: swap;
 }
 .vn, .vn-name, .sch, .pl, .pl-ghost, .end-card, .day-stage, .day-fade {
-  font-family: "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-family: var(--pk-font, "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", "Songti TC", "PMingLiU", serif);
 }
 .vn button, .vn input, .vn select, .vn-name button, .vn-name input, .vn-name select, .sch button, .pl button { font-family: inherit; }
 
@@ -36,6 +36,12 @@
   --pk-plate: #ffd6ef;       /* 名字牌、按鈕 */
   --pk-plate-line: #c98bb3;
   --pk-light: #fde4f2;
+  --pk-name: #7a3d66;        /* 名字、標題的字 */
+  --pk-accent: #a3487f;      /* 選中、強調 */
+  --pk-panel: rgba(226, 160, 202, .95);   /* 選人、存檔、標題選單的面板 */
+  --pk-soft: rgba(255, 240, 248, .85);    /* 面板裡的淺色格子 */
+  --pk-page: #e7aed0;        /* 每月安排的底色 */
+  /* 外觀（data.js 的 theme，SORT「設定 → 外觀」）會蓋掉上面這些和 --pk-font */
   /* 格紋：粉紅底＋白色半透明的直條、橫條交錯 */
   --pk-gingham:
     repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 22px, transparent 22px 44px),
@@ -70,7 +76,7 @@
   position: absolute; z-index: 2; left: 6.4%; width: 24.6%; top: 5.7%; height: 12.5%;
   display: flex; align-items: center; justify-content: center; padding: 0; min-width: 0;
   background: none; border: 0; box-shadow: none; border-radius: 0;
-  color: #7a3d66; font-size: 15px; font-weight: 700; letter-spacing: .5px; white-space: nowrap;
+  color: var(--pk-name); font-size: 15px; font-weight: 700; letter-spacing: .5px; white-space: nowrap;
 }
 .vn-who::before, .vn-who::after { content: none; }
 .vn-who[hidden] { display: none; }
@@ -78,7 +84,7 @@
 /* ---------- 共用：粉紅名字牌風格的按鈕 ---------- */
 .vn-choices button, .vn-name button, .sch-col button, .sch-cast button, .sch-actions button,
 .pl-blk, .pl-actions button {
-  background: var(--pk-plate) !important; color: #7a3d66 !important;
+  background: var(--pk-plate) !important; color: var(--pk-name) !important;
   border: 2px solid var(--pk-plate-line) !important;
   box-shadow: 0 4px 10px rgba(185, 114, 159, .3), inset 0 -5px 8px rgba(201, 139, 179, .16) !important;
   font-weight: 700;
@@ -90,65 +96,65 @@
 .vn-choices button { border-radius: 18px; padding: 15px 18px; font-size: 16px; }
 
 /* 右上角的紀錄、存檔 */
-.vn-tools button { background: rgba(255, 214, 239, .92); color: #7a3d66; border: 1.5px solid var(--pk-plate-line); font-weight: 700; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.vn-tools button { background: rgba(255, 214, 239, .92); color: var(--pk-name); border: 1.5px solid var(--pk-plate-line); font-weight: 700; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* ---------- 紀錄、存檔面板：格紋底 ---------- */
 .vn-log, .vn-save { background: var(--pk-gingham), rgba(236, 184, 216, .97); color: var(--pk-text); }
 .vn-log-head, .vn-save-head { border-bottom: 2px solid rgba(255,255,255,.55); }
-.vn-log-head b, .vn-save-head b { color: #7a3d66; }
-.vn-log-head button, .vn-save-head button { color: #7a3d66; font-weight: 700; }
+.vn-log-head b, .vn-save-head b { color: var(--pk-name); }
+.vn-log-head button, .vn-save-head button { color: var(--pk-name); font-weight: 700; }
 .vn-log-line { background: rgba(255, 236, 247, .8); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; }
 .vn-log-line b { color: var(--pk-deep); }
-.vn-log-choice { color: #a3487f; font-weight: 700; margin: 0 0 12px 6px; }
+.vn-log-choice { color: var(--pk-accent); font-weight: 700; margin: 0 0 12px 6px; }
 .vn-save-note { opacity: .75; }
 .vn-save-list button { background: rgba(255, 236, 247, .85); color: var(--pk-text); border: 1.5px solid rgba(201, 139, 179, .5); }
 .vn-save-list button:active { background: #fff; }
 
 /* ---------- 輸入名字、生日 ---------- */
 .vn-name { background: rgba(120, 50, 95, .35); }
-.vn-name form { padding: 30px 22px 26px; border-radius: 22px; background: var(--pk-gingham), rgba(226, 160, 202, .95); border: 2px solid rgba(255, 220, 240, .9); box-shadow: 0 10px 26px rgba(120, 50, 95, .3); color: var(--pk-text); }
-.vn-name b { color: #7a3d66; }
+.vn-name form { padding: 30px 22px 26px; border-radius: 22px; background: var(--pk-gingham), var(--pk-panel); border: 2px solid rgba(255, 220, 240, .9); box-shadow: 0 10px 26px rgba(120, 50, 95, .3); color: var(--pk-text); }
+.vn-name b { color: var(--pk-name); }
 .vn-name p { color: var(--pk-text); opacity: .8; }
 .vn-name input, .vn-bday select { border: 2px solid var(--pk-plate-line); background: #fff7fb; color: var(--pk-text); }
 .vn-name button:disabled { opacity: .5; }
 
 /* ---------- 選人、送禮 ---------- */
 .sch { background: rgba(120, 50, 95, .28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.sch-in { padding: 26px 18px 22px; border-radius: 22px; background: var(--pk-gingham), rgba(226, 160, 202, .95); border: 2px solid rgba(255, 220, 240, .9); box-shadow: 0 10px 26px rgba(120, 50, 95, .3); color: var(--pk-text); }
+.sch-in { padding: 26px 18px 22px; border-radius: 22px; background: var(--pk-gingham), var(--pk-panel); border: 2px solid rgba(255, 220, 240, .9); box-shadow: 0 10px 26px rgba(120, 50, 95, .3); color: var(--pk-text); }
 .sch-in small { color: var(--pk-text); opacity: .75; }
-.sch-in > b { color: #7a3d66; }
+.sch-in > b { color: var(--pk-name); }
 .sch-in > p { color: var(--pk-text); }
-.sch-cast button.on { background: #fff !important; border-color: #a3487f !important; }
-.sch-cast button i { color: #a3487f; }
+.sch-cast button.on { background: #fff !important; border-color: var(--pk-accent) !important; }
+.sch-cast button i { color: var(--pk-accent); }
 .sch-col button:last-child, .sch-home { background: rgba(255, 240, 248, .75) !important; }
 .sch-col.same button:last-child { background: var(--pk-plate) !important; }   /* 許願：兩個按鈕一樣的顏色 */
 .sch-go:disabled { opacity: .45; }
 
 /* ---------- 每月安排 ---------- */
-.pl { background: var(--pk-gingham), #e7aed0; color: var(--pk-text); }
-.pl-title { color: #7a3d66; }
+.pl { background: var(--pk-gingham), var(--pk-page); color: var(--pk-text); }
+.pl-title { color: var(--pk-name); }
 .pl-in > p { color: var(--pk-text); opacity: .8; }
 .pl-head span { color: var(--pk-text); opacity: .75; }
-.pl-day { background: rgba(255, 240, 248, .85); color: var(--pk-text); }
+.pl-day { background: var(--pk-soft); color: var(--pk-text); }
 .pl-day.we, .pl-day.past, .pl-day.forced { background: rgba(255, 240, 248, .35); }
-.pl-day.forced i { color: #a3487f; }
-.pl-day .blk { background: var(--pk-plate); color: #7a3d66; border: 1.5px solid var(--pk-plate-line); }
-.pl-day.over { outline-color: #a3487f; }
-.pl-blk.on { outline: 3px solid #a3487f; }
+.pl-day.forced i { color: var(--pk-accent); }
+.pl-day .blk { background: var(--pk-plate); color: var(--pk-name); border: 1.5px solid var(--pk-plate-line); }
+.pl-day.over { outline-color: var(--pk-accent); }
+.pl-blk.on { outline: 3px solid var(--pk-accent); }
 .pl-clear { background: rgba(255, 240, 248, .75) !important; }
-.pl-ghost { background: var(--pk-plate); color: #7a3d66; border: 2px solid var(--pk-plate-line); }
+.pl-ghost { background: var(--pk-plate); color: var(--pk-name); border: 2px solid var(--pk-plate-line); }
 
 /* ---------- 第一次遊玩：上傳照片、是否開始 ---------- */
 .ob-photo { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
 .ob-photo img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 3px solid var(--pk-plate-line); background: #fff; box-shadow: 0 6px 16px rgba(120, 50, 95, .25); }
-.ob-photo span { padding: 7px 16px; border-radius: 14px; background: rgba(255, 240, 248, .85); color: #7a3d66; font-size: 14px; font-weight: 700; border: 1.5px solid var(--pk-plate-line); }
+.ob-photo span { padding: 7px 16px; border-radius: 14px; background: var(--pk-soft); color: var(--pk-name); font-size: 14px; font-weight: 700; border: 1.5px solid var(--pk-plate-line); }
 .ob-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
 .ob-btns button { margin-top: 0 !important; }
 .ob-btns button:first-child { background: rgba(255, 240, 248, .75) !important; }
 .ob-sum { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 18px 0 6px; }
 .ob-sum img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pk-plate-line); background: #fff; }
 .ob-sum span { text-align: left; }
-.ob-sum strong { display: block; font-size: 20px; color: #7a3d66; }
+.ob-sum strong { display: block; font-size: 20px; color: var(--pk-name); }
 .ob-sum small { display: block; font-size: 14px; color: var(--pk-text); margin-top: 2px; }
 .ob-photo input[type=file] { display: none !important; }
 
@@ -162,36 +168,36 @@
 .pl-day .blk, .pl-day i { box-sizing: border-box; max-width: 100%; }
 .pl-day .blk { padding: 2px 1px; line-height: 1.15; border-radius: 6px; }
 /* 上傳照片：「移除」是小小的文字按鈕（不是大按鈕） */
-.vn-name .ob-remove { display: block; width: auto !important; margin: 8px auto 0 !important; padding: 4px 10px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: #a3487f !important; font-size: 13px; font-weight: 700; text-decoration: underline; }
+.vn-name .ob-remove { display: block; width: auto !important; margin: 8px auto 0 !important; padding: 4px 10px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--pk-accent) !important; font-size: 13px; font-weight: 700; text-decoration: underline; }
 .vn-name .ob-remove[hidden] { display: none; }
 /* 劇情右上角：自動、快轉開著的時候 */
-.vn-tools button.on { background: #a3487f !important; color: #fff !important; border-color: #a3487f !important; }
+.vn-tools button.on { background: var(--pk-accent) !important; color: #fff !important; border-color: var(--pk-accent) !important; }
 .vn-tools { gap: 6px; }
 .vn-tools button { padding: 6px 11px; }
 
 /* ---------- 這週的放學後（每週回顧） ---------- */
-.wk { position: absolute; inset: 0; z-index: 48; display: flex; align-items: center; justify-content: center; padding: 0 20px; background: rgba(120, 50, 95, .28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .25s; font-family: "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", serif; }
+.wk { position: absolute; inset: 0; z-index: 48; display: flex; align-items: center; justify-content: center; padding: 0 20px; background: rgba(120, 50, 95, .28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .25s; font-family: var(--pk-font, "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", serif); }
 .wk.show { opacity: 1; }
-.wk-in { width: 100%; padding: 22px 16px 18px; border-radius: 22px; background: var(--pk-gingham), rgba(226, 160, 202, .95); border: 2px solid rgba(255, 220, 240, .9); box-shadow: 0 10px 26px rgba(120, 50, 95, .3); color: var(--pk-text); text-align: center; }
+.wk-in { width: 100%; padding: 22px 16px 18px; border-radius: 22px; background: var(--pk-gingham), var(--pk-panel); border: 2px solid rgba(255, 220, 240, .9); box-shadow: 0 10px 26px rgba(120, 50, 95, .3); color: var(--pk-text); text-align: center; }
 .wk-in small { display: block; font-size: 13px; opacity: .75; }
-.wk-in > b { display: block; margin-top: 4px; font-size: 21px; color: #7a3d66; }
+.wk-in > b { display: block; margin-top: 4px; font-size: 21px; color: var(--pk-name); }
 .wk-in ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
-.wk-in li { display: grid; grid-template-columns: 74px 64px 1fr; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 12px; background: rgba(255, 240, 248, .85); font-size: 14px; }
+.wk-in li { display: grid; grid-template-columns: 74px 64px 1fr; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 12px; background: var(--pk-soft); font-size: 14px; }
 .wk-d { color: var(--pk-text); opacity: .8; font-size: 13px; }
-.wk-a { font-weight: 700; color: #7a3d66; white-space: nowrap; }
+.wk-a { font-weight: 700; color: var(--pk-name); white-space: nowrap; }
 .wk-m { display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; }
 .wk-m i img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid #fff; display: block; }
 .wk-m em { font-style: normal; font-size: 12px; opacity: .6; }
 /* 這週加了多少好感、關係（js/plan.js 的 gainsHTML）：標題一行，下面固定一排三個（六個人 = 上三個、下三個） */
 .wk-gain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; font-size: 12.5px; }
-.wk-gain i { grid-column: 1 / -1; font-style: normal; font-weight: 700; color: #7a3d66; text-align: center; }
-.wk-gain span { padding: 2px 4px; border-radius: 9px; background: rgba(255, 240, 248, .85); white-space: nowrap; text-align: center; }
+.wk-gain i { grid-column: 1 / -1; font-style: normal; font-weight: 700; color: var(--pk-name); text-align: center; }
+.wk-gain span { padding: 2px 4px; border-radius: 9px; background: var(--pk-soft); white-space: nowrap; text-align: center; }
 .wk-gain b { color: #c2407f; }
 .wk-in p { margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; }
-.wk-in button { margin-top: 14px; width: 100%; padding: 12px; border-radius: 14px; font: inherit; font-size: 16px; background: var(--pk-plate) !important; color: #7a3d66 !important; border: 2px solid var(--pk-plate-line) !important; font-weight: 700; box-shadow: 0 4px 10px rgba(185, 114, 159, .3); }
+.wk-in button { margin-top: 14px; width: 100%; padding: 12px; border-radius: 14px; font: inherit; font-size: 16px; background: var(--pk-plate) !important; color: var(--pk-name) !important; border: 2px solid var(--pk-plate-line) !important; font-weight: 700; box-shadow: 0 4px 10px rgba(185, 114, 159, .3); }
 
 /* ---------- 標題畫面 ---------- */
-.title-scr { position: absolute; inset: 0; z-index: 99; overflow: hidden; background: #e9d6e3; opacity: 0; transition: opacity .45s; font-family: "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", serif; container-type: size; }
+.title-scr { position: absolute; inset: 0; z-index: 99; overflow: hidden; background: #e9d6e3; opacity: 0; transition: opacity .45s; font-family: var(--pk-font, "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", serif); container-type: size; }
 /* 標題圖：9:16 完整顯示在中間；旁邊用同一張圖放大模糊填滿 */
 .title-blur { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(18px) brightness(.95); }
 .title-art { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100cqw, 100cqh * 9 / 16); aspect-ratio: 9 / 16; background: center / 100% 100% no-repeat; }
@@ -216,11 +222,11 @@
 .title-logo b { display: block; font-size: 58px; font-weight: 700; letter-spacing: 2px; line-height: 1.1; }
 .title-logo span { display: block; margin-top: 10px; font-size: 17px; letter-spacing: 8px; }
 .title-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 260px; }
-.title-scr button { padding: 13px 16px; border-radius: 16px; font: inherit; font-size: 17px; font-weight: 700; background: var(--pk-plate); color: #7a3d66; border: 2px solid var(--pk-plate-line); box-shadow: 0 4px 12px rgba(120, 50, 95, .25); cursor: pointer; }
+.title-scr button { padding: 13px 16px; border-radius: 16px; font: inherit; font-size: 17px; font-weight: 700; background: var(--pk-plate); color: var(--pk-name); border: 2px solid var(--pk-plate-line); box-shadow: 0 4px 12px rgba(120, 50, 95, .25); cursor: pointer; }
 .title-scr button.quiet { background: rgba(255, 240, 248, .7); font-size: 15px; }
 .title-scr button:active { transform: scale(.98); }
-.title-panel { width: 100%; max-width: 300px; padding: 22px 16px 18px; border-radius: 22px; background: var(--pk-gingham), rgba(226, 160, 202, .95); border: 2px solid rgba(255, 220, 240, .9); color: var(--pk-text); text-align: center; box-shadow: 0 10px 26px rgba(120, 50, 95, .3); }
-.title-panel > b { display: block; font-size: 20px; color: #7a3d66; margin-bottom: 12px; }
+.title-panel { width: 100%; max-width: 300px; padding: 22px 16px 18px; border-radius: 22px; background: var(--pk-gingham), var(--pk-panel); border: 2px solid rgba(255, 220, 240, .9); color: var(--pk-text); text-align: center; box-shadow: 0 10px 26px rgba(120, 50, 95, .3); }
+.title-panel > b { display: block; font-size: 20px; color: var(--pk-name); margin-bottom: 12px; }
 .title-panel p { font-size: 14px; line-height: 1.6; margin: 0 0 14px; }
 .title-panel .title-btns { max-width: none; }
 .title-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; margin-bottom: 12px; }
@@ -308,8 +314,8 @@
 .vn-name-wide .ob-btns { margin-bottom: 8px; }   /* 配對禁止：按鈕離下邊框遠一點 */
 .blk-me .blk-chip span { white-space: nowrap; font-size: 11px; letter-spacing: -.02em; }
 .blk-pair { font-size: 17px !important; letter-spacing: .08em; }
-.pl-wd { background: rgba(255, 240, 248, .85); color: var(--pk-text); border: 1.5px solid transparent; }
-.pl-wd.on { background: #c75a96; color: #fff; border-color: #a3487f; box-shadow: 0 3px 8px rgba(185, 114, 159, .35); }
+.pl-wd { background: var(--pk-soft); color: var(--pk-text); border: 1.5px solid transparent; }
+.pl-wd.on { background: #c75a96; color: #fff; border-color: var(--pk-accent); box-shadow: 0 3px 8px rgba(185, 114, 159, .35); }
 .pl-wk-head { color: var(--pk-text); }
 
 /* 標題畫面的讀取進度條（放在按鈕的位置，跑完才出現按鈕） */
@@ -318,5 +324,5 @@
 .title-load.done { opacity: 0; }
 .title-load-track { width: 100%; height: 18px; padding: 3px; border-radius: 999px; background: var(--pk-plate); border: 2px solid var(--pk-plate-line); box-shadow: 0 4px 12px rgba(120, 50, 95, .25); box-sizing: border-box; overflow: hidden; }
 .title-load-track i { display: block; width: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f3a6d4, #d872b2); transition: width .2s ease-out; }
-.title-load span { font-size: 15px; font-weight: 700; color: #7a3d66; letter-spacing: 2px; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.title-load span { font-size: 15px; font-weight: 700; color: var(--pk-name); letter-spacing: 2px; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
 .title-load b { font-weight: 700; letter-spacing: 0; }
