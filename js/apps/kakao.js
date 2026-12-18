@@ -306,6 +306,7 @@
         '<div class="kk-msgs" id="kk-msgs"></div>' +
         '<div class="kk-choices" id="kk-choices"></div>' +
         '<form class="kk-input" id="kk-form" autocomplete="off">' +
+          (K().chatPhotos && canSharePhoto(f) ? '<button type="button" class="kk-attach" data-kattach aria-label="photo">' + ICON.photo + '</button>' : '') +   // SORT 打開「聊天室可以傳照片」才有
           '<label class="kk-field"><input name="m" placeholder="' + esc(TX().inputPlaceholder) + '" autocomplete="off"></label>' +
           '<button type="submit" class="kk-send" disabled>' + ICON.send + '</button>' +
         '</form>' +
@@ -386,6 +387,26 @@
     document.querySelectorAll('#kk-choices .kk-chip').forEach(function (b) { b.classList.toggle('on', !!choice && +b.dataset.kchoice === choice.i); });
   }
 
+  // 聊天室的「傳照片」：能傳的聊天室（和相簿分享一樣：成員、有成員的群組）
+  function canSharePhoto(f) { return !f.self && window.SOSHO_KAKAO && window.SOSHO_KAKAO.shareTargets().some(function (x) { return String(x.id) === String(f.id); }); }
+  function photoPicker() {
+    var api = (window.SOSHO_API || {}).photos, list = api && api.library ? api.library().slice().reverse() : [];
+    if (dc || dcAfter) return;
+    var w = document.createElement('div'); w.className = 'kk-pick';
+    w.innerHTML = '<div class="kk-pick-bar"><b>' + esc(TX().pickPhoto || '選擇照片') + '</b><button type="button" data-kpick-x>' + esc(TX().cancel || '取消') + '</button></div>' +
+      (list.length ? '<div class="kk-pick-grid">' + list.map(function (p, i) {
+        var vid = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.image || '');
+        return '<button type="button" data-kpick="' + i + '">' + (vid ? '<video src="' + esc(p.image) + '" muted playsinline preload="metadata"></video>' : '<img src="' + esc(p.image) + '" alt="" loading="lazy">') + '</button>';
+      }).join('') + '</div>' : '<p class="kk-pick-none">' + esc(TX().noPhotos || '相簿裡沒有照片') + '</p>');
+    S().$('#kakao-overlay').appendChild(w);
+    w.addEventListener('click', function (e) {
+      if (e.target.closest('[data-kpick-x]')) { w.remove(); return; }
+      var b = e.target.closest('[data-kpick]'); if (!b) return;
+      var p = list[+b.dataset.kpick]; w.remove();
+      if (p && window.PK_HOST) window.PK_HOST.shareTo(openChatId, p);
+      paintChat();
+    });
+  }
   function push(id, msg) {
     var st = state();
     msg.day = msg.day || gameDay();
@@ -769,12 +790,18 @@
     // 把相簿的照片／影片傳到聊天室；people = 照片裡有誰（成員 id）→ 照 kakao.shareReplies 回覆
     //   單人：照片裡有他 → 他的那句；沒有 → other（？）
     //   群組：照片裡有的成員各回自己那句；一個都沒有 → 第一位成員回 other
-    shareMedia: function (id, src, people) {
+    //   照片自己寫了 shareReplies（SORT：相簿那張照片的「傳給成員時的回覆」）→ 先用那張的
+    //   傳過 → 記「看過」sendphoto_<照片 id 或檔名>（條件「看了某個東西幾次」→ 傳給成員的照片）＋旗標 sendphoto_<…>_<聊天室>
+    shareMedia: function (id, src, people, p) {
       var f = friend(id); if (!f || !src) return false;
+      people = people || [];
       var msg = { from: 'me', time: nowTime() };
       if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(src)) msg.video = src; else msg.image = src;
       push(f.id, msg);
-      var R = K().shareReplies || {}, other = R.other != null ? R.other : '？', has = function (c) { return c && people.indexOf(c) >= 0; }, lines;
+      var pk = (p && p.id) || String(src).split('/').pop().replace(/\.\w+$/, '');
+      if (S().mark) S().mark('sendphoto_' + pk);
+      S().setFlag('sendphoto_' + pk + '_' + f.id);
+      var R = Object.assign({}, K().shareReplies || {}, (K().photoReplies || {})[pk] || {}, (p && p.shareReplies) || {}), other = R.other != null ? R.other : '？', has = function (c) { return c && people.indexOf(c) >= 0; }, lines;
       if (f.group) {
         lines = f.members.filter(function (m) { return has(m.cast); }).map(function (m) { return { from: m.id, text: R[m.cast] || other }; });
         if (!lines.length) lines = [{ from: (f.members[0] || {}).id, text: other }];
@@ -993,6 +1020,7 @@
       if (S().prevHash && S().prevHash() === '#/kakao') history.back(); else S().replaceHash('#/kakao');
       return;
     }
+    if (e.target.closest('[data-kattach]')) { photoPicker(); return; }
     var vt = e.target.closest('[data-vtext]');
     if (vt) { var tb = vt.nextElementSibling; tb.hidden = !tb.hidden; return; }
     var vc = e.target.closest('[data-voice]');

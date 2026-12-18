@@ -29,7 +29,7 @@
       var K = window.SOSHO_KAKAO; if (!K || !K.shareMedia || !p) return false;
       var ph = S().data.photos || {}, a = (ph.albums || []).filter(function (x) { return p.album && String(x.id) === String(p.album); })[0];
       var people = a && Array.isArray(a.cast) ? a.cast : (p.people || []);
-      return K.shareMedia(id, p.image, people);
+      return K.shareMedia(id, p.image, people, p);
     }
   };
   Object.defineProperty(host, 'data', { get: function () { return S().data; } });
@@ -39,7 +39,7 @@
   if (window.PhoneKit) window.PhoneKit.fill = function (t) { return window.STORY && window.STORY.fill ? window.STORY.fill(t) : t; };   // 劇情（js/story.js 的謎題步驟）、主畫面（App 的謎題鎖）也用這個 host
   var apps = window.SOSHO_APPS = window.SOSHO_APPS || {};
   ['notes', 'photos', 'forum', 'phone', 'sms', 'map', 'music', 'browser', 'shop', 'items'].forEach(function (name) {
-    if (window.PhoneKit && window.PhoneKit.apps[name]) apps[name] = window.PhoneKit.apps[name](host).route;
+    if (window.PhoneKit && window.PhoneKit.apps[name]) { var inst = window.PhoneKit.apps[name](host); apps[name] = inst.route; if (inst.api) (window.SOSHO_API = window.SOSHO_API || {})[name] = inst.api; }
   });
   // 自訂 App（data.js 的 customApps）：每一個都是一個 App，代碼就是網址（#/ca1）
   var PKc = window.PhoneKit;
