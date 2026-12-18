@@ -1,6 +1,90 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxsq8yrjqddz",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e1.jpg"
+  ],
+  "dateISO": "2026-12-18",
+  "timeHM": "16:02",
+  "created": 1797582568447,
+  "updated": 1797582568447
+ },
+ {
+  "id": "mxsq8yrjpd8k",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e2.jpg"
+  ],
+  "dateISO": "2026-12-18",
+  "timeHM": "16:02",
+  "created": 1797582568447,
+  "updated": 1797582568447
+ },
+ {
+  "id": "mxsq8yrjmguq",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e3.jpg"
+  ],
+  "dateISO": "2026-12-18",
+  "timeHM": "16:02",
+  "created": 1797582568447,
+  "updated": 1797582568447
+ },
+ {
+  "id": "mxsq8yri388q",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e4.jpg"
+  ],
+  "dateISO": "2026-12-18",
+  "timeHM": "13:53",
+  "created": 1797582568446,
+  "updated": 1797582568447
+ },
+ {
+  "id": "mxsq8yrilxpj",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e5.jpg"
+  ],
+  "dateISO": "2026-12-18",
+  "timeHM": "13:36",
+  "created": 1797582568446,
+  "updated": 1797582568446
+ },
+ {
+  "id": "mxsq8yrivg0d",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e6.jpg"
+  ],
+  "dateISO": "2026-12-18",
+  "timeHM": "13:00",
+  "created": 1797582568446,
+  "updated": 1797582568446
+ },
+ {
+  "id": "mxsq8yriii5s",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e7.jpg"
+  ],
+  "dateISO": "2026-12-18",
+  "timeHM": "12:50",
+  "created": 1797582568446,
+  "updated": 1797582568446
+ },
+ {
   "id": "mxsq8yrhhm86",
   "app": "lib",
   "status": "draft",
