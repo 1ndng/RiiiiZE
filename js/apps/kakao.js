@@ -159,10 +159,10 @@
       '<div class="kk-head"><h1>' + esc(TX().chatsTitle) + '</h1>' +
         '</div>' +
       list.map(function (f) {
-        var msgs = messagesOf(f).filter(function (m) { return m.text || m.image || m.video || m.expired || m.call || m.link || m.recalled; }), last = msgs[msgs.length - 1] || {}, n = unreadOf(f);
+        var msgs = messagesOf(f).filter(function (m) { return m.text || m.image || m.video || m.voice || m.expired || m.call || m.link || m.recalled; }), last = msgs[msgs.length - 1] || {}, n = unreadOf(f);
         return '<a class="kk-chatrow" href="#/kakao/chat/' + encodeURIComponent(f.id) + '">' +
           roomAvatar(f, 'kk-chatrow-av') +
-          '<span class="kk-chatrow-mid"><b>' + esc(f.name) + heartHTML(f) + (f.group ? '<em class="kk-count">' + (f.members.length + 1) + '</em>' : '') + (f.self ? '<i class="kk-me-tag">' + esc(TX().meTag || '我') + '</i>' : '') + '</b><small>' + esc(F(last.text, last.from) || (last.recalled ? TX().recalledText || '已收回訊息' : '') || (last.link ? linkInfo(last).title : '') || ((last.video || last.expired === 'video') ? TX().videoLabel || '影片' : (last.image || last.expired) ? TX().photoLabel || '照片' : last.call ? TX().voiceCall || '語音通話' : '')) + '</small></span>' +
+          '<span class="kk-chatrow-mid"><b>' + esc(f.name) + heartHTML(f) + (f.group ? '<em class="kk-count">' + (f.members.length + 1) + '</em>' : '') + (f.self ? '<i class="kk-me-tag">' + esc(TX().meTag || '我') + '</i>' : '') + '</b><small>' + esc(F(last.text, last.from) || (last.recalled ? TX().recalledText || '已收回訊息' : '') || (last.link ? linkInfo(last).title : '') || (last.voice ? TX().voiceLabel || '語音訊息' : '') || ((last.video || last.expired === 'video') ? TX().videoLabel || '影片' : (last.image || last.expired) ? TX().photoLabel || '照片' : last.call ? TX().voiceCall || '語音通話' : '')) + '</small></span>' +
           '<span class="kk-chatrow-r"><small>' + esc(listTime(f, last)) + '</small>' + (n ? '<i class="kk-badge">' + n + '</i>' : '') + '</span>' +
         '</a>';
       }).join('');
@@ -207,6 +207,13 @@
       return '<button class="kk-photo kk-video" data-video="' + esc(m.video) + '">' +
         '<video src="' + esc(m.video) + '"' + (hasP ? ' poster="' + esc(vp) + '"' : '') + ' muted playsinline preload="metadata"></video>' +
         '<i class="kk-play"></i></button>';
+    }
+    // 語音訊息：{ from, voice: "audio/xxx.mp3", voiceLen: "0:12"（選填，沒寫 = 自動讀檔案長度）, voiceText: "轉成文字的內容"（選填） }
+    //   點一下播放／暫停；聽過 → 條件「看了某個東西幾次」的 voice_<檔名>
+    if (m.voice) {
+      return '<div class="kk-voicebox"><button type="button" class="kk-bubble kk-voice' + (first ? ' tail' : '') + '" data-voice="' + esc(m.voice) + '">' +
+        '<i class="kk-vplay"></i><span class="kk-vwave">' + new Array(15).join('<b></b>') + '</span><small class="kk-vlen">' + esc(m.voiceLen || '') + '</small></button>' +
+        (m.voiceText ? '<button type="button" class="kk-vtext" data-vtext>' + esc(TX().voiceToText || '轉成文字') + '</button><div class="kk-vtextbox" hidden>' + S().multiline(F(m.voiceText, m.from)) + '</div>' : '') + '</div>';
     }
     if (m.image) return '<button class="kk-photo" data-photo="' + esc(m.image) + '"><img src="' + esc(m.image) + '" alt=""></button>';
     return '<div class="kk-bubble' + (first ? ' tail' : '') + '">' + S().multiline(F(m.text, m.from)) + '</div>';
@@ -262,6 +269,11 @@
     if (!f || !box) return;
     box.innerHTML = olderHiddenHTML(f) + bubblesHTML(f);
     markSeen(f);
+    box.querySelectorAll('.kk-voice').forEach(function (b) {
+      var len = b.querySelector('.kk-vlen'); if (len.textContent) return;
+      var au = new Audio(); au.preload = 'metadata'; au.src = b.dataset.voice;
+      au.onloadedmetadata = function () { if (isFinite(au.duration)) len.textContent = Math.floor(au.duration / 60) + ':' + String(Math.round(au.duration % 60)).padStart(2, '0'); };
+    });
     box.scrollTop = box.scrollHeight;
     // 覺醒線索：聊天室裡有寫 clue 的訊息（data.js 的 messages、即時訊息、每日聊天）
     if (window.STORY && window.STORY.clue) messagesOf(f).forEach(function (m) { if (m.clue) window.STORY.clue(m.clue); });
@@ -461,7 +473,7 @@
         // 回覆可以寫字串，或 { from: "好友id", text: "..." }（群組用來指定誰回）
         var from = line && line.from === 'me' ? 'me' : f.group ? ((line && line.from) || (f.members[0] || {}).id) : 'them';   // from: "me" = 玩家自己再說一句
         var msg = { from: from, time: (line && typeof line === 'object' && line.time) || nowTime() };
-        if (line && typeof line === 'object') { if (line.image) msg.image = line.image; if (line.video) msg.video = line.video; if (line.clue) msg.clue = line.clue; msg.text = line.text; } else msg.text = line;
+        if (line && typeof line === 'object') { if (line.image) msg.image = line.image; if (line.video) msg.video = line.video; if (line.voice) { msg.voice = line.voice; msg.voiceLen = line.voiceLen; msg.voiceText = line.voiceText; } if (line.clue) msg.clue = line.clue; msg.text = line.text; } else msg.text = line;
         push(f.id, msg);
         if (line && typeof line === 'object' && line.flag) S().setFlag(line.flag);   // 這句回覆傳來時記錄旗標
         if (openChatId === f.id && location.hash.indexOf('#/kakao/chat/') === 0) { paintChat(); paintChoices(); }
@@ -505,7 +517,7 @@
       var f0 = friend(def.room);
       st.msgs[def.room] = st.msgs[def.room] || [];
       def.before.forEach(function (m) {
-        st.msgs[def.room].push({ from: f0 && f0.group ? (m.from || (f0.members[0] || {}).id) : 'them', text: m.text, image: m.image, video: m.video, time: m.time || nowTime(), day: gameDay() });
+        st.msgs[def.room].push({ from: f0 && f0.group ? (m.from || (f0.members[0] || {}).id) : 'them', text: m.text, image: m.image, video: m.video, voice: m.voice, voiceLen: m.voiceLen, voiceText: m.voiceText, time: m.time || nowTime(), day: gameDay() });
       });
       st.dayBefore = st.dayBefore || {}; st.dayBefore[dcId(def)] = 1;
       S().save(KEY, st);
@@ -539,7 +551,7 @@
       if (s.choices) { dc.ask = s; dayChatPaint(); return; }   // 等玩家選、按送出
       if (s.effects) fx(s.effects);
       if (s.flag) [].concat(s.flag).forEach(function (fl) { S().setFlag(fl); });
-      if (s.text == null && !s.image && !s.video) { dc.i++; dayChatSave(); if (s.wait) { dc.last = Date.now() + s.wait; setTimeout(dayChatNext, s.wait); return; } continue; }
+      if (s.text == null && !s.image && !s.video && !s.voice) { dc.i++; dayChatSave(); if (s.wait) { dc.last = Date.now() + s.wait; setTimeout(dayChatNext, s.wait); return; } continue; }
       dayChatIncoming(s, function () { dc.i++; dayChatSave(); setTimeout(dayChatNext, 500); });
       return;
     }
@@ -560,6 +572,7 @@
         if (s.text != null) mm.text = s.text;
         if (s.image) mm.image = s.image;
         if (s.video) mm.video = s.video;
+        if (s.voice) { mm.voice = s.voice; if (s.voiceLen) mm.voiceLen = s.voiceLen; if (s.voiceText) mm.voiceText = s.voiceText; }
         push(dc.room, mm);
         dc.last = Date.now();
         dayChatPaint();
@@ -577,6 +590,7 @@
       if (s.text != null) msg.text = s.text;
       if (s.image) msg.image = s.image;
       if (s.video) msg.video = s.video;   // 影片訊息
+      if (s.voice) { msg.voice = s.voice; if (s.voiceLen) msg.voiceLen = s.voiceLen; if (s.voiceText) msg.voiceText = s.voiceText; }   // 語音訊息
       if (s.clue) msg.clue = s.clue;
       push(dc.room, msg);
       dc.last = Date.now();
@@ -643,6 +657,8 @@
      { id, when: "旗標", delay: 毫秒, room: "聊天室 id", from: "誰傳", text: "…", unlessReplied: true }
      unlessReplied = 玩家在那個聊天室回過話就不傳
      after: "即時訊息 id", noReplyDays: 2 = 追問：那則傳來之後，玩家過了 2 天（遊戲裡）都沒在這個聊天室回話才傳；回了就不傳 */
+  var voiceAu = null, voiceBtn = null;   // 正在播的語音訊息
+  window.addEventListener('hashchange', function () { if (voiceAu && location.hash.indexOf('#/kakao/chat/') !== 0) voiceAu.pause(); });
   var liveTyping = {};   // 即時訊息：正在顯示「輸入中」的（id → 開始的時間）
   // 會收回的訊息（即時訊息寫 unsend: 秒數）：傳來後過幾秒變成「已收回訊息」
   //   收回前在聊天室裡看到 → 記「看過」kkmsg_<即時訊息 id>（條件「看了某個東西幾次」）＋旗標 kkseen_<id>
@@ -651,7 +667,7 @@
     Object.keys(st.msgs).forEach(function (room) {
       (st.msgs[room] || []).forEach(function (m) {
         if (!m.unsend || m.recalled || now - (m.at || 0) < m.unsend * 1000) return;
-        m.recalled = true; ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video'].forEach(function (k) { delete m[k]; });
+        m.recalled = true; ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video', 'voice', 'voiceLen', 'voiceText'].forEach(function (k) { delete m[k]; });
         hit = room;
       });
     });
@@ -709,7 +725,7 @@
       st.sent[ev.id] = 1;
       if (ev.flag) S().setFlag(ev.flag);   // 傳來時記錄旗標（例如讓下一組選項出現）
       var msg = { from: ev.from || 'them', time: ev.time || nowTime() };
-      ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video', 'clue', 'recalled'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });   // recalled: true = 收回的訊息
+      ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video', 'voice', 'voiceLen', 'voiceText', 'clue', 'recalled'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });   // recalled: true = 收回的訊息
       if (ev.unsend > 0 && !msg.recalled) { msg.unsend = +ev.unsend; msg.uid = ev.id; msg.at = Date.now(); }   // unsend: 幾秒後自動收回
       msg.day = gameDay();
       (st.msgs[ev.room] = st.msgs[ev.room] || []).push(msg);
@@ -732,7 +748,7 @@
   function pushMsg(room, ev) {
     var f = friend(room); if (!f || !ev) return false;
     var st = state(), msg = { from: ev.from || 'them', time: ev.time || nowTime(), day: gameDay() };
-    ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });
+    ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video', 'voice', 'voiceLen', 'voiceText'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });
     (st.msgs[room] = st.msgs[room] || []).push(msg);
     var viewing = openChatId === room && location.hash.indexOf('#/kakao/chat/') === 0;
     if (!viewing) st.unread[room] = (st.unread[room] != null ? st.unread[room] : (f.unread || 0)) + 1;
@@ -773,7 +789,7 @@
       if (!f) return;
       st.msgs[room] = st.msgs[room] || [];
       (msgs || []).forEach(function (m) {
-        st.msgs[room].push({ from: f.group ? (m.from || (f.members[0] || {}).id) : 'them', text: m.text, image: m.image, video: m.video, time: m.time || nowTime(), day: gameDay() });
+        st.msgs[room].push({ from: f.group ? (m.from || (f.members[0] || {}).id) : 'them', text: m.text, image: m.image, video: m.video, voice: m.voice, voiceLen: m.voiceLen, voiceText: m.voiceText, time: m.time || nowTime(), day: gameDay() });
       });
       st.unread[room] = unreadOf(f) + (msgs || []).length;
       S().save(KEY, st);
@@ -793,11 +809,11 @@
     unreadList: function () {
       var rooms = groups().concat(K().friends || []), t = TX(), out = [];
       rooms.filter(function (f) { return unreadOf(f) > 0; }).sort(function (a, b) { return lastTime(b) - lastTime(a); }).forEach(function (f) {
-        var msgs = messagesOf(f).filter(function (m) { return m.from !== 'me' && !m.date && (m.text || m.image || m.video || m.call || m.link || m.expired || m.recalled); });
+        var msgs = messagesOf(f).filter(function (m) { return m.from !== 'me' && !m.date && (m.text || m.image || m.video || m.voice || m.call || m.link || m.expired || m.recalled); });
         msgs.slice(-unreadOf(f)).reverse().forEach(function (m) {   // 這個聊天室的未讀訊息（新的在前）
           var who = f.group ? (findFriend(m.from) || {}).name : '';
           var text = F(m.text, m.from) || (m.link ? linkInfo(m).title : m.call ? (m.duration ? t.voiceCall || '語音通話' : t.missedCall || '未接來電')
-            : (m.video || m.expired === 'video') ? t.videoLabel || '影片' : (m.image || m.expired) ? t.photoLabel || '照片' : m.recalled ? t.recalledText || '已收回訊息' : '');
+            : (m.video || m.expired === 'video') ? t.videoLabel || '影片' : (m.image || m.expired) ? t.photoLabel || '照片' : m.recalled ? t.recalledText || '已收回訊息' : m.voice ? t.voiceLabel || '語音訊息' : '');
           out.push({ id: f.id, title: f.group ? (who ? who + ' · ' : '') + f.name : f.name, text: text, time: m.time || '' });
         });
       });
@@ -839,7 +855,7 @@
     el.href = '#/kakao/chat/' + encodeURIComponent(f.id);
     el.innerHTML = roomAvatar(f, 'kk-banner-av') +
       '<small class="kk-banner-now">' + esc(TX().now || '現在') + '</small>' +
-      '<span class="kk-banner-txt"><b>' + esc(who) + '</b><span>' + esc(ev.text || (ev.link ? TX().linkNotice || '傳送了一條連結' : ev.video ? TX().videoLabel || '影片' : ev.image ? TX().photoLabel || '照片' : '')) + '</span></span>';
+      '<span class="kk-banner-txt"><b>' + esc(who) + '</b><span>' + esc(ev.text || (ev.link ? TX().linkNotice || '傳送了一條連結' : ev.voice ? TX().voiceLabel || '語音訊息' : ev.video ? TX().videoLabel || '影片' : ev.image ? TX().photoLabel || '照片' : '')) + '</span></span>';
     phone.appendChild(el);
     void el.offsetWidth; el.classList.add('show');
     function hide() {
@@ -975,6 +991,19 @@
       // 聊天室的返回：一律回到 KakaoTalk 主頁（聊天列表），不會回到前一個聊天室
       e.preventDefault();
       if (S().prevHash && S().prevHash() === '#/kakao') history.back(); else S().replaceHash('#/kakao');
+      return;
+    }
+    var vt = e.target.closest('[data-vtext]');
+    if (vt) { var tb = vt.nextElementSibling; tb.hidden = !tb.hidden; return; }
+    var vc = e.target.closest('[data-voice]');
+    if (vc) {
+      // 語音訊息：點一下播放，再點暫停；同時只播一則
+      if (voiceAu && voiceBtn === vc) { if (voiceAu.paused) voiceAu.play(); else voiceAu.pause(); return; }
+      if (voiceAu) { voiceAu.pause(); if (voiceBtn) voiceBtn.classList.remove('on'); }
+      voiceAu = new Audio(vc.dataset.voice); voiceBtn = vc;
+      voiceAu.onplay = function () { vc.classList.add('on'); }; voiceAu.onpause = voiceAu.onended = function () { vc.classList.remove('on'); };
+      voiceAu.play().catch(function () {});
+      if (S().mark) S().mark('voice_' + String(vc.dataset.voice).split('/').pop().replace(/\.\w+$/, ''));
       return;
     }
     var vd = e.target.closest('[data-video]');

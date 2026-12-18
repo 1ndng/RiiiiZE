@@ -120,6 +120,21 @@
 /* Kakao 收回的訊息 */
 .kk-msg .kk-bubble.kk-recalled { display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,.55); color: #6b7682; font-size: 13.5px; }
 .kk-recalled svg { width: 16px; height: 16px; flex: none; }
+/* 語音訊息 */
+.kk-voicebox { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.kk-msg.me .kk-voicebox { align-items: flex-end; }
+.kk-msg .kk-bubble.kk-voice { display: flex; align-items: center; gap: 8px; border: 0; font: inherit; color: inherit; cursor: pointer; min-width: 150px; }
+.kk-vplay { width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; flex: none; }
+.kk-voice.on .kk-vplay { width: 10px; height: 12px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: border-box; }
+.kk-vwave { display: flex; align-items: center; gap: 2px; flex: 1; height: 18px; }
+.kk-vwave b { width: 2px; border-radius: 1px; background: currentColor; opacity: .55; height: 40%; }
+.kk-vwave b:nth-child(3n) { height: 80%; } .kk-vwave b:nth-child(4n+1) { height: 60%; } .kk-vwave b:nth-child(5n) { height: 100%; }
+.kk-voice.on .kk-vwave b { animation: kkWave .8s ease-in-out infinite alternate; }
+.kk-voice.on .kk-vwave b:nth-child(2n) { animation-delay: .3s; }
+@keyframes kkWave { to { transform: scaleY(.4); } }
+.kk-vlen { font-size: 12px; opacity: .7; flex: none; }
+.kk-vtext { border: 0; background: none; color: #6b7682; font: inherit; font-size: 12px; padding: 0 4px; cursor: pointer; text-decoration: underline; }
+.kk-vtextbox { font-size: 13px; color: #4a5560; background: rgba(255,255,255,.6); border-radius: 10px; padding: 6px 10px; max-width: 220px; }
 .kk-expired { width: 150px; height: 110px; border-radius: 10px; background: #dfe3e8; color: #8a949e; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; }
 .kk-expired svg { width: 30px; height: 30px; }
 
