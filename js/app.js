@@ -351,6 +351,8 @@
     try { localStorage.setItem(TOUCH_KEY, JSON.stringify(t)); } catch (e) {}
     touching = { name: name, t: Date.now(), hash: location.hash };
   }
+  // 只記「看到過」（不算停留時間）：例如收回前看到的 KakaoTalk 訊息 kkmsg_<即時訊息 id>
+  function mark(name) { if (!name) return; var t = touchData(); t.n[name] = (t.n[name] || 0) + 1; try { localStorage.setItem(TOUCH_KEY, JSON.stringify(t)); } catch (e) {} }
   function viewed(name) { return touchData().n[name] || 0; }
   function stayed(name) { return (touchData().s[name] || 0) + (touching && touching.name === name ? Math.round((Date.now() - touching.t) / 1000) : 0); }
   window.addEventListener('hashchange', function () { if (touching && location.hash !== touching.hash && !/^#\/photos\/view\//.test(location.hash)) touchEnd(); });
@@ -2368,7 +2370,7 @@
   /* ---------------- 啟動 ---------------- */
   // 給 js/apps/*.js 用的共用工具
   window.SOSHO = {
-    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, setFlag: setFlag, hasFlag: hasFlag, touch: touch, viewed: viewed, stayed: stayed, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
+    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, setFlag: setFlag, hasFlag: hasFlag, touch: touch, mark: mark, viewed: viewed, stayed: stayed, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
     setDarkStatus: function (on) { $('#phone').classList.toggle('dark-status', !!on); },
     lock: function (opt) { renderLock(opt); },
     wallpaper: function (kind) { return wallpaperOf(kind); },               // 'home' / 'lock'

@@ -261,6 +261,7 @@
     var f = friend(openChatId), box = document.getElementById('kk-msgs');
     if (!f || !box) return;
     box.innerHTML = olderHiddenHTML(f) + bubblesHTML(f);
+    markSeen(f);
     box.scrollTop = box.scrollHeight;
     // 覺醒線索：聊天室裡有寫 clue 的訊息（data.js 的 messages、即時訊息、每日聊天）
     if (window.STORY && window.STORY.clue) messagesOf(f).forEach(function (m) { if (m.clue) window.STORY.clue(m.clue); });
@@ -643,7 +644,32 @@
      unlessReplied = 玩家在那個聊天室回過話就不傳
      after: "即時訊息 id", noReplyDays: 2 = 追問：那則傳來之後，玩家過了 2 天（遊戲裡）都沒在這個聊天室回話才傳；回了就不傳 */
   var liveTyping = {};   // 即時訊息：正在顯示「輸入中」的（id → 開始的時間）
+  // 會收回的訊息（即時訊息寫 unsend: 秒數）：傳來後過幾秒變成「已收回訊息」
+  //   收回前在聊天室裡看到 → 記「看過」kkmsg_<即時訊息 id>（條件「看了某個東西幾次」）＋旗標 kkseen_<id>
+  function unsendTick() {
+    var st = state(), now = Date.now(), hit = false;
+    Object.keys(st.msgs).forEach(function (room) {
+      (st.msgs[room] || []).forEach(function (m) {
+        if (!m.unsend || m.recalled || now - (m.at || 0) < m.unsend * 1000) return;
+        m.recalled = true; ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video'].forEach(function (k) { delete m[k]; });
+        hit = room;
+      });
+    });
+    if (hit === false) return;
+    S().save(KEY, st);
+    if (openChatId != null && location.hash.indexOf('#/kakao/chat/') === 0) paintChat();
+    else if (location.hash.indexOf('#/kakao') === 0 && !openChatId) route(current);
+  }
+  function markSeen(f) {
+    if (location.hash.indexOf('#/kakao/chat/') !== 0) return;
+    (state().msgs[f.id] || []).forEach(function (m) {
+      if (!m.unsend || m.recalled || !m.uid || S().hasFlag('kkseen_' + m.uid)) return;
+      S().setFlag('kkseen_' + m.uid);
+      if (S().mark) S().mark('kkmsg_' + m.uid);
+    });
+  }
   function liveTick() {
+    if (S()) unsendTick();
     var evs = K().live || [];
     if (!evs.length || !S()) return;
     var st = state(), now = Date.now(), changed = false;
@@ -684,6 +710,7 @@
       if (ev.flag) S().setFlag(ev.flag);   // 傳來時記錄旗標（例如讓下一組選項出現）
       var msg = { from: ev.from || 'them', time: ev.time || nowTime() };
       ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video', 'clue', 'recalled'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });   // recalled: true = 收回的訊息
+      if (ev.unsend > 0 && !msg.recalled) { msg.unsend = +ev.unsend; msg.uid = ev.id; msg.at = Date.now(); }   // unsend: 幾秒後自動收回
       msg.day = gameDay();
       (st.msgs[ev.room] = st.msgs[ev.room] || []).push(msg);
       st.sentAt = st.sentAt || {}; st.sentAt[ev.id] = { room: ev.room, n: st.msgs[ev.room].length, day: gameDay() };   // 追問用：傳來的時候
