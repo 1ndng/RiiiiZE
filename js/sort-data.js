@@ -1,6 +1,102 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxsq8yrf4x20",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e16.jpg"
+  ],
+  "dateISO": "2026-12-16",
+  "timeHM": "17:58",
+  "created": 1797582568443,
+  "updated": 1797582568443
+ },
+ {
+  "id": "mxsq8yrfhwxr",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e17.jpg"
+  ],
+  "dateISO": "2026-12-16",
+  "timeHM": "17:58",
+  "created": 1797582568443,
+  "updated": 1797582568443
+ },
+ {
+  "id": "mxsq8yrf8k0a",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e18.jpg"
+  ],
+  "dateISO": "2026-12-16",
+  "timeHM": "17:58",
+  "created": 1797582568443,
+  "updated": 1797582568443
+ },
+ {
+  "id": "mxsq8yre4wue",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e19.jpg"
+  ],
+  "dateISO": "2026-12-16",
+  "timeHM": "16:16",
+  "created": 1797582568442,
+  "updated": 1797582568443
+ },
+ {
+  "id": "mxsq8yre6sd1",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e20.jpg"
+  ],
+  "dateISO": "2026-12-16",
+  "timeHM": "16:16",
+  "created": 1797582568442,
+  "updated": 1797582568442
+ },
+ {
+  "id": "mxsq8yrefwck",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e21.jpg"
+  ],
+  "dateISO": "2026-12-16",
+  "timeHM": "16:16",
+  "created": 1797582568442,
+  "updated": 1797582568442
+ },
+ {
+  "id": "mxsq8yre74nu",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e22.jpg"
+  ],
+  "dateISO": "2026-12-16",
+  "timeHM": "16:16",
+  "created": 1797582568442,
+  "updated": 1797582568442
+ },
+ {
+  "id": "mxsq8yrccno3",
+  "app": "lib",
+  "status": "draft",
+  "images": [
+   "images/sort/mxsq7j8ipcak_mxsq8y0e23.jpg"
+  ],
+  "dateISO": "2026-12-16",
+  "timeHM": "08:52",
+  "created": 1797582568440,
+  "updated": 1797582568442
+ },
+ {
   "id": "mxosq8khj1kn",
   "app": "lib",
   "status": "draft",
