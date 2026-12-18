@@ -43,6 +43,7 @@
 .kk-av { width: 38px; height: 38px; border-radius: 15px; object-fit: cover; flex: none; }
 .kk-them-col { min-width: 0; }
 .kk-name { font-size: 12px; color: #4b5a68; margin: 0 0 4px 2px; }
+.kk-ntime { display: none; font-style: normal; }   /* 名字後面的 [時間]：只有像素風顯示 */
 .kk-row { display: flex; align-items: flex-end; gap: 5px; }
 .kk-msg.them .kk-bubble { background: #fff; }
 .kk-msg.them .kk-bubble.tail { border-top-left-radius: 3px; }

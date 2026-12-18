@@ -241,7 +241,7 @@
         out += '<div class="kk-msg them' + (first ? ' first' : '') + '">' +
           (first ? '<img class="kk-av" src="' + esc(who.avatar) + '" alt=""' + (who.id ? ' data-kprof="' + esc(who.id) + '"' : '') + '>' : '<span class="kk-av"></span>') +
           '<div class="kk-them-col">' +
-            (first ? '<div class="kk-name">' + esc(who.name) + '</div>' : '') +
+            (first ? '<div class="kk-name">' + esc(who.name) + (m.time && !m.typing ? '<i class="kk-ntime"> [' + esc(m.time) + ']:</i>' : '') + '</div>' : '') +   // 時間：像素風才顯示
             '<div class="kk-row">' + contentHTML(m, first) +
             (showTime ? '<small class="kk-meta">' + esc(m.time || '') + '</small>' : '') + '</div>' +
           '</div>' +
