@@ -675,3 +675,20 @@ div.ig-frow-main { cursor: default; }
 #rz-timer b{font-size:15px;font-weight:700;letter-spacing:.5px}
 #rz-timer.low{background:rgba(220,38,38,.9);animation:rz-timer-pulse 1s ease-in-out infinite}
 @keyframes rz-timer-pulse{50%{transform:translateX(-50%) scale(1.06)}}
+
+/* 登入其他帳號（IG／X 共用；SORT 設了 altLogins 才會出現） */
+.ig-acc-plus { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #dbdbdb; display: grid; place-items: center; font-size: 22px; flex: none; }
+.acc-login-wrap { position: absolute; inset: 0; z-index: 400; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 24px; }
+.acc-login { width: 100%; max-width: 300px; background: #fff; color: #111; border-radius: 16px; padding: 20px 18px 12px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; }
+.acc-login b { font-size: 17px; text-align: center; margin-bottom: 4px; }
+.acc-login input { border: 1px solid #dbdbdb; border-radius: 8px; padding: 10px 12px; font: inherit; background: #fafafa; }
+.acc-login button { border: 0; background: none; font: inherit; padding: 8px; cursor: pointer; }
+.acc-login button[type=submit] { background: #0095f6; color: #fff; border-radius: 8px; font-weight: 600; }
+.acc-login-forgot { color: #00376b; font-size: 13px !important; }
+.acc-login-x { color: #737373; }
+.acc-login-err { color: #ed4956; text-align: center; }
+.acc-login-hint { color: #555; text-align: center; background: #f2f2f2; border-radius: 8px; padding: 6px; }
+.x-acc-row { display: flex !important; align-items: center; gap: 10px; text-align: left; }
+.x-acc-row img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #eee; }
+.x-acc-row span { flex: 1; display: flex; flex-direction: column; } .x-acc-row small { color: #6b7682; }
+.x-acc-row i { font-style: normal; color: #1d9bf0; font-weight: 700; }

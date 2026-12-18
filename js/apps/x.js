@@ -66,7 +66,25 @@
     }
     return a;
   }
-  function me() { return acc(X().me) || { handle: X().me || 'me', name: X().me || 'me', avatar: '' }; }
+  // 登入的其他帳號（SORT 設了 x.altLogins = { 帳號: "密碼" }）：st.as = 現在用哪個帳號，st.altOk = 登入過的
+  function curAs() { var st = state(), h = st.as; return h && (st.altOk || {})[h] && (X().altLogins || {})[h] != null && acc(h) ? h : null; }
+  function me() { var h = curAs(); if (h) return acc(h); return acc(X().me) || { handle: X().me || 'me', name: X().me || 'me', avatar: '' }; }
+  // 切換帳號：自己的帳號＋登入過的；還有沒登入的 → 「登入其他帳號」
+  function switchSheet() {
+    var st = state(), list = [X().me].concat(Object.keys(st.altOk || {}).filter(function (h) { return (X().altLogins || {})[h] != null && acc(h); })), cur = me().handle;
+    var w = document.createElement('div'); w.className = 'acc-login-wrap';
+    w.innerHTML = '<div class="acc-login">' + list.map(function (h) { var a = acc(h) || { handle: h, avatar: '' };
+      return '<button type="button" class="x-acc-row" data-xas="' + esc(h) + '"><img src="' + esc(a.avatar) + '" alt=""><span><b>' + esc(a.name || h) + '</b><small>@' + esc(h) + '</small></span>' + (h === cur ? '<i>✓</i>' : '') + '</button>'; }).join('') +
+      (Object.keys(X().altLogins || {}).some(function (h) { return !(st.altOk || {})[h]; }) ? '<button type="button" data-xlogin>' + esc(T().addAccount || '登入其他帳號') + '</button>' : '') +
+      '<button type="button" class="acc-login-x">取消</button></div>';
+    (document.getElementById('phone') || document.body).appendChild(w);
+    w.addEventListener('click', function (e) {
+      var r = e.target.closest('[data-xas]');
+      if (r) { var s2 = state(); s2.as = r.dataset.xas === X().me ? null : r.dataset.xas; save(s2); w.remove(); location.hash = '#/x/u/' + encodeURIComponent(me().handle); route(['u', me().handle]); return; }
+      if (e.target.closest('[data-xlogin]')) { w.remove(); S().loginSheet({ title: 'X', logins: X().altLogins, hints: X().altHints, onOk: function (h) { var s3 = state(); s3.altOk = s3.altOk || {}; s3.altOk[h] = 1; s3.as = h; save(s3); location.hash = '#/x/u/' + encodeURIComponent(h); route(['u', h]); } }); return; }
+      if (e.target === w || e.target.closest('.acc-login-x')) w.remove();
+    });
+  }
   function isMe(a) { return a && a.handle === me().handle; }
   // 追蹤：玩家按過就照玩家的，不然看 data.js 的 followed
   function follows(a) { var st = state(); return a.handle in st.follows ? st.follows[a.handle] : (a.followed ? 1 : 0); }
@@ -82,7 +100,7 @@
     var mine = state().posts.slice().reverse().map(function (p) {
       // 遊戲裡發文那天（md: "09-03"）：時間顯示「9月3日」，過了那一週就不在首頁
       var md = p.md, mm = md ? md.split('-') : null;
-      return { id: p.id, by: me().handle, text: p.text, time: mm ? (window.GAME && window.GAME.mdText ? window.GAME.mdText(md) : (+mm[0]) + '月' + (+mm[1]) + '日') : T().justNow, date: p.date, from: md, mine: true, likes: p.likes || 0 };
+      return { id: p.id, by: p.as || X().me, text: p.text, time: mm ? (window.GAME && window.GAME.mdText ? window.GAME.mdText(md) : (+mm[0]) + '月' + (+mm[1]) + '日') : T().justNow, date: p.date, from: md, mine: true, likes: p.likes || 0 };
     });
     // 貼文什麼時候出現：from: "09-15"（那天起）或 if（條件）；回覆也可以寫
     var un = function (t) { return !window.GAME || window.GAME.unlocked(t); };
@@ -261,7 +279,7 @@
       '<div class="x-banner"' + (a.banner ? ' style="background-image:url(&quot;' + esc(a.banner) + '&quot;)"' : '') + '></div>' +
       '<div class="x-prof">' +
         '<div class="x-prof-top"><img class="x-prof-av" src="' + esc(a.avatar) + '" alt="">' +
-          (isMe(a) ? '<a class="x-follow on" href="#/x/edit">' + esc(tt.editProfile) + '</a>' : followBtn(a)) +
+          (isMe(a) ? (curAs() ? '' : '<a class="x-follow on" href="#/x/edit">' + esc(tt.editProfile) + '</a>') + (Object.keys(X().altLogins || {}).length ? '<button type="button" class="x-follow on" data-xswitch>' + esc(tt.switchAccount || '切換帳號') + '</button>' : '') : followBtn(a)) +
         '</div>' +
         '<div class="x-prof-name">' + nameLine(a) + '</div>' +
         (a.bio ? '<div class="x-prof-bio">' + rich(a.bio) + '</div>' : '') +
@@ -443,7 +461,7 @@
       var st = state();
       var gd = window.GAME ? window.GAME.date() : new Date();
       var pid = 'my' + Date.now();
-      st.posts.push({ id: pid, text: v, date: nowTime(), md: String(gd.getMonth() + 1).padStart(2, '0') + '-' + String(gd.getDate()).padStart(2, '0') });
+      st.posts.push(Object.assign({ id: pid, text: v, date: nowTime(), md: String(gd.getMonth() + 1).padStart(2, '0') + '-' + String(gd.getDate()).padStart(2, '0') }, curAs() ? { as: curAs() } : {}));
       save(st);
       if (window.REACT) window.REACT.fire('xPost', { text: v, ref: { tid: pid } });
       S().setFlag('x_posted');
@@ -462,7 +480,7 @@
     if (parts[0] === 'u' && parts[1] !== profHandle) { profHandle = parts[1]; profTab = 'posts'; }
     S().$('#x-scroll').scrollTop = 0;
     if (parts[0] === 't') renderTweet(parts[1]);
-    else if (parts[0] === 'edit') renderEdit();
+    else if (parts[0] === 'edit') { if (curAs()) { S().replaceHash('#/x/u/' + encodeURIComponent(me().handle)); return; } renderEdit(); }
     else if (parts[0] === 'u' && (parts[2] === 'following' || parts[2] === 'followers')) renderFollows(parts[1], parts[2]);
     else if (parts[0] === 'u') renderProfile(parts[1]);
     else renderHome();
@@ -473,6 +491,7 @@
     if (!app || !app.contains(e.target)) return;
     var el, st;
     if ((el = e.target.closest('[data-xback]'))) { e.preventDefault(); S().goBack('#/x'); return; }
+    if (e.target.closest('[data-xswitch]')) { switchSheet(); return; }
     if ((el = e.target.closest('[data-xrlike]'))) {   // 回覆按讚
       st = state();
       if (st.rlikes[el.dataset.xrlike]) delete st.rlikes[el.dataset.xrlike]; else st.rlikes[el.dataset.xrlike] = 1;

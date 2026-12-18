@@ -402,6 +402,32 @@
     });
   }
 
+  /* ---- 登入其他帳號（IG／X 共用）：altLogins = { 帳號: "密碼" }、altHints = { 帳號: "忘記密碼的提示" } ----
+     opt: { title, logins, hints, onOk(帳號) }；帳號、密碼都對才登入（大小寫不分帳號、密碼要一樣） */
+  function loginSheet(opt) {
+    var host = document.getElementById('phone') || document.body, w = document.createElement('div');
+    w.className = 'acc-login-wrap';
+    w.innerHTML = '<form class="acc-login" autocomplete="off"><b>' + esc(opt.title || '登入') + '</b>' +
+      '<input name="u" placeholder="帳號" autocapitalize="off" spellcheck="false"><input name="p" type="password" placeholder="密碼">' +
+      '<small class="acc-login-err" hidden>帳號或密碼不對</small><small class="acc-login-hint" hidden></small>' +
+      '<button type="submit">登入</button><button type="button" class="acc-login-forgot">忘記密碼？</button><button type="button" class="acc-login-x">取消</button></form>';
+    host.appendChild(w);
+    var f = w.querySelector('form'), find = function (u) { u = String(u || '').trim().replace(/^@/, '').toLowerCase(); return Object.keys(opt.logins || {}).filter(function (k) { return k.toLowerCase() === u; })[0]; };
+    f.u.focus();
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var k = find(f.u.value);
+      if (k && String(opt.logins[k]) === f.p.value) { w.remove(); setFlag('login_' + k); opt.onOk(k); return; }
+      setFlag('loginfail'); f.querySelector('.acc-login-err').hidden = false;
+    });
+    w.querySelector('.acc-login-forgot').onclick = function () {
+      var k = find(f.u.value), h = w.querySelector('.acc-login-hint'), hs = opt.hints || {};
+      h.textContent = k && hs[k] ? hs[k] : (k ? '沒有提示' : '先輸入帳號'); h.hidden = false;
+    };
+    w.querySelector('.acc-login-x').onclick = function () { w.remove(); };
+    w.addEventListener('click', function (e) { if (e.target === w) w.remove(); });
+  }
+
   /* ---- 帳號：玩家自己的帳號（data.js 的 defaultAccount；目前帳號存在瀏覽器裡） ---- */
   var ACC_KEY = 'riiiize-ig-accounts-v2';   // 換了預設帳號，用新的 key 讓舊的登入狀態重來
   var accState = { current: null };
@@ -418,9 +444,16 @@
   // 打開 IG 時已經登入的帳號（data.js 的 defaultAccount）
   function startAccount() { return findAccount(D.instagram.defaultAccount) || D.instagram; }
   // 目前帳號；data.js 改過帳號名稱導致找不到時，回到預設帳號
-  function currentAccount() { return findAccount(accState.current) || startAccount(); }
+  function currentAccount() { return currentOk() || startAccount(); }
   // 帳號清單（切換帳號的選單）：只有玩家自己的帳號
-  function listedAccounts() { return [startAccount()]; }
+  //   SORT 設了 altLogins（帳號 → 密碼）：玩家在切換帳號的清單「登入其他帳號」，登入過的也列出來
+  function igLogins() { return D.instagram.altLogins || {}; }
+  function listedAccounts() {
+    var out = [startAccount()];
+    (accState.unlocked || []).forEach(function (u) { var a = findAccount(u); if (a && out.indexOf(a) < 0 && igLogins()[u] != null) out.push(a); });
+    return out;
+  }
+  function currentOk() { var a = findAccount(accState.current); return a && listedAccounts().indexOf(a) >= 0 ? a : null; }
   // IG 的列表都照帳號 id 的字首排序
   function byUsername(list) { return sortByName(list, function (a) { return a.username; }); }
 
@@ -635,7 +668,7 @@
                 : '<button class="ig-follow" data-follow>' + esc(L.followLabel) + '</button>') +
           '</div>'
         : '<div class="ig-btns">' +
-            '<a class="ig-btn-a" href="#/ig/edit">' + esc(L.editProfileLabel) + '</a>' +
+            (g === startAccount() ? '<a class="ig-btn-a" href="#/ig/edit">' + esc(L.editProfileLabel) + '</a>' : '') +
             '<button data-share-profile>' + esc(L.shareProfileLabel) + '</button>' +
           '</div>') +
 
@@ -678,6 +711,7 @@
                 (a === g ? '<span class="ig-acc-check">' + ICON.check + '</span>' : '') +
               '</button>';
             }).join('') +
+            (Object.keys(igLogins()).some(function (u) { return (accState.unlocked || []).indexOf(u) < 0; }) ? '<button class="ig-acc ig-acc-add" data-iglogin><span class="ig-acc-plus">＋</span><span class="ig-acc-name">' + esc(T().addAccount || '登入其他帳號') + '</span></button>' : '') +
           '</div>' +
         '</div>' +
       '</div>';
@@ -1703,6 +1737,12 @@
     }
     var mu = e.target.closest('[data-music]');
     if (mu) { toggleMusic(mu); return; }
+    if (e.target.closest('[data-iglogin]')) {
+      loginSheet({ title: 'Instagram', logins: igLogins(), hints: D.instagram.altHints, onOk: function (u) {
+        accState.unlocked = (accState.unlocked || []).concat(u); accState.current = u; saveAcc(); renderIG(); $('#ig-scroll').scrollTop = 0;
+      } });
+      return;
+    }
     var sw = e.target.closest('[data-switch]');
     if (sw) {
       accState.current = sw.dataset.switch;
@@ -2280,7 +2320,7 @@
       }
       else if (parts[1] === 'home') renderIGHome();
       else if (parts[1] === 'activity') renderIGActivity();
-      else if (parts[1] === 'edit') renderIGEdit();
+      else if (parts[1] === 'edit') { if (currentAccount() !== startAccount()) { replaceHash('#/ig'); return; } renderIGEdit(); }
       else if (parts[1] === 'settings') renderIGSettings();
       else if (parts[1] === 'saved') renderIGSaved();
       else if (parts[1] === 'archive' && parts[2] === 'post') renderIGPost(+parts[3], null, '#/ig/archive', 'archive');
@@ -2370,7 +2410,7 @@
   /* ---------------- 啟動 ---------------- */
   // 給 js/apps/*.js 用的共用工具
   window.SOSHO = {
-    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, setFlag: setFlag, hasFlag: hasFlag, touch: touch, mark: mark, viewed: viewed, stayed: stayed, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
+    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, setFlag: setFlag, hasFlag: hasFlag, touch: touch, mark: mark, loginSheet: loginSheet, viewed: viewed, stayed: stayed, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
     setDarkStatus: function (on) { $('#phone').classList.toggle('dark-status', !!on); },
     lock: function (opt) { renderLock(opt); },
     wallpaper: function (kind) { return wallpaperOf(kind); },               // 'home' / 'lock'
