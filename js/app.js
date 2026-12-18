@@ -89,7 +89,31 @@
     return kind === 'lock' ? ((D.lock || {}).wallpaper || (D.home || {}).wallpaper) : (D.home || {}).wallpaper;
   }
   // 上方加一層淡淡的暗色漸層：亮色的背景圖上，白色的時間、狀態列也看得清楚
-  function wallBg(kind) { return 'linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,0) 30%), url("' + wallpaperOf(kind) + '")'; }
+  function wallBg(kind) { return 'linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,0) 30%), url("' + (phoneMode && phoneMode.wallpaper ? phoneMode.wallpaper : wallpaperOf(kind)) + '")'; }
+
+  /* ---- 手機模式（劇情的「拿手機查」：js/story.js 的 { lookup }） ----
+     apps = 只顯示這些 App；owner = 成員 id → 換成那位成員的手機（data.js 的 phones[成員]：
+       apps、wallpaper、ig（登入的 IG 帳號）、x（X 帳號）、kakao（{ friends: [...] } 聊天室）；相簿、備忘錄 = SORT 裡「放在他的手機」的照片、備忘錄）
+     成員的手機：玩家在裡面的操作（已讀、按讚…）分開存（存檔 key 後面加 @成員），不會混到自己的手機 */
+  var phoneMode = null, phoneSaved = null;
+  function setPhoneMode(m) {
+    if (phoneSaved) { Object.keys(phoneSaved).forEach(function (k) { D[k] = phoneSaved[k]; }); phoneSaved = null; }
+    phoneMode = m || null;
+    var ph = (m && m.owner && (D.phones || {})[m.owner]) || null;
+    if (ph) {
+      phoneSaved = { kakao: D.kakao, photos: D.photos, notes: D.notes };
+      var k0 = D.kakao || {}, kk = ph.kakao || {};
+      D.kakao = Object.assign({}, kk, { text: k0.text, castAvatar: k0.castAvatar, friends: (kk.friends || []).map(function (f) { return Object.assign({ olderHidden: false }, f); }), groups: kk.groups || [], live: [], dayChats: [], me: kk.me || null, shareReplies: {}, chatPhotos: false });
+      D.photos = Object.assign({}, D.photos || {}, { photos: (ph.photos || {}).photos || [], albums: [], hiddenPasscode: undefined });
+      D.notes = Object.assign({}, D.notes || {}, { notes: (ph.notes || {}).notes || [] });
+      phoneMode.apps = phoneMode.apps && phoneMode.apps.length ? phoneMode.apps : ph.apps;
+      phoneMode.wallpaper = phoneMode.wallpaper || ph.wallpaper;
+      phoneMode.ig = ph.ig; phoneMode.x = ph.x;
+    }
+    var ph0 = document.getElementById('phone'); if (ph0) ph0.classList.toggle('phone-other', !!ph);
+    if ($('#home')) renderHome();
+  }
+  function modeKey(k) { return phoneMode && phoneMode.owner ? k + '@' + phoneMode.owner : k; }
   function setWallpaper(kind, url) {
     var w = myWallpapers();
     if (url) w[kind] = url; else { delete w[kind]; if (window.RULES) window.RULES.clearWall(kind); }
@@ -170,6 +194,7 @@
 
   // 主畫面的 App 圖示：hidden: true 不顯示；from（"10-01" 那天起）、if（條件）符合才出現（GAME.unlocked）
   function homeIcons() {
+    if (phoneMode && phoneMode.apps && phoneMode.apps.length) return ((D.home || {}).icons || []).filter(function (a) { return phoneMode.apps.indexOf(a.id) >= 0; });   // 劇情裡拿手機查：只有選的 App
     return ((D.home || {}).icons || []).filter(function (a) {
       var r = window.RULES ? window.RULES.appVis(a.id) : null;   // 事件規則、效果的 showApp／hideApp 蓋過 data.js
       if (r === true || r === false) return r;
@@ -444,7 +469,7 @@
   // 打開 IG 時已經登入的帳號（data.js 的 defaultAccount）
   function startAccount() { return findAccount(D.instagram.defaultAccount) || D.instagram; }
   // 目前帳號；data.js 改過帳號名稱導致找不到時，回到預設帳號
-  function currentAccount() { return currentOk() || startAccount(); }
+  function currentAccount() { return (phoneMode && phoneMode.ig && findAccount(phoneMode.ig)) || currentOk() || startAccount(); }
   // 帳號清單（切換帳號的選單）：只有玩家自己的帳號
   //   和 SOSHO 一樣：帳號寫了 password（SORT 設定 → Instagram → 登入其他帳號）就能從「新增帳號」登入；登入過的也列出來
   //   沒有任何帳號寫 password → 和原本一樣，只有自己的帳號、沒有「新增帳號」
@@ -2464,11 +2489,12 @@
     setWallpaper: function (kind, url) { return setWallpaper(kind, url); },  // url = null → 回到預設   // opt.time = 鎖定畫面固定顯示的時間（鬧鐘之後用）
     refreshWallpaper: function () { if ($('#home')) $('#home').style.backgroundImage = wallBg('home'); if ($('#lock')) $('#lock').style.backgroundImage = wallBg('lock'); },   // 效果 wallpaper 換了之後
     load: function (key, def) {
-      try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; } catch (e) { return def; }
+      try { var v = JSON.parse(localStorage.getItem(modeKey(key))); return v == null ? def : v; } catch (e) { return def; }
     },
     save: function (key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-    }
+      try { localStorage.setItem(modeKey(key), JSON.stringify(val)); } catch (e) {}
+    },
+    phoneMode: function (m) { if (arguments.length) setPhoneMode(m); return phoneMode; }
   };
 
   /* ---------------- 手機密碼鎖 ---------------- */

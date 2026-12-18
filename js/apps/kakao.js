@@ -69,7 +69,7 @@
       id: g.id, group: true, members: members,
       name: g.name || members.map(function (m) { return m.name; }).join(', '),
       avatar: (members[0] || {}).avatar,
-      messages: g.messages || [], replies: g.replies || [], defaultReply: g.defaultReply || [], unread: g.unread || 0,
+      messages: g.messages || [], replies: g.replies || [], defaultReply: g.defaultReply || [], missReplies: g.missReplies || [], unread: g.unread || 0,
       call: g.call, noCall: g.noCall, olderHidden: g.olderHidden
     };
   }
@@ -450,7 +450,14 @@
       // 預設回覆：同一天（遊戲日）只回一次，之後沒打到關鍵字就不回
       var st = state(), day = gameDay();
       st.defDay = st.defDay || {};
-      if (st.defDay[f.id] === day) return;
+      if (st.defDay[f.id] === day) {
+        // 同一天又沒打到：missReplies（SORT「之後再沒打到」）隨機挑一句；沒寫 = 不回（和原本一樣）
+        var miss = [].concat(f.missReplies || []);
+        if (!miss.length) return;
+        lines = [miss[Math.floor(Math.random() * miss.length)]];
+        runReply(f, null, lines);
+        return;
+      }
       lines = [].concat(f.defaultReply || []);
       if (lines.length) { st.defDay[f.id] = day; S().save(KEY, st); }
     }

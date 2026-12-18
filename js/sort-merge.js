@@ -104,6 +104,12 @@
 
   /* ---------- IG、X 貼文照時間排（新的在前，和真的 App 一樣） ----------
    *   SORT 的用 dateISO＋timeHM；data.js 手寫的用 from（"10-03"）、date 或 time 裡的「10月3日」；都沒有的放最後 */
+  // 某個成員手機裡的內容（SORT 的「放在誰的手機」）：放進 D.phones[成員][app]
+  function phoneOf(it, app) {
+    var o = it.owner || (it.raw && it.raw.owner); if (!o) return null;
+    D.phones = D.phones || {}; var P = D.phones[o] = D.phones[o] || {};
+    return P[app] = P[app] || {};
+  }
   function mark(o, iso, hm) { if (AT && o && iso) AT.set(o, iso + ' ' + (hm || '00:00')); return o; }
   function pad2(n) { return ('0' + n).slice(-2); }
   function y0() { return +String((D.game || {}).startDate || '2025-09-01').slice(0, 4); }
@@ -207,10 +213,11 @@
       }), it.raw));
       liveTime(D.x.tweets[0], it.dateISO, it.timeHM, 'x'); mark(D.x.tweets[0], it.dateISO, it.timeHM);
     } else if (it.app === 'photos') {
-      if (!D.photos || !imgs.length) return;
-      D.photos.photos = D.photos.photos || [];
+      var PH = phoneOf(it, 'photos') || D.photos;   // 放在成員手機裡的照片
+      if (!PH || !imgs.length) return;
+      PH.photos = PH.photos || [];
       imgs.forEach(function (src) {
-        D.photos.photos.push(withRaw(clean({
+        PH.photos.push(withRaw(clean({
           image: src, date: it.date, time: it.time, place: it.place, caption: it.text,
           people: it.people,   // 照片裡有誰（相簿分享時成員會不會認出自己）
           favorite: it.favorite ? true : undefined,
@@ -221,9 +228,10 @@
         }), it.raw));
       });
     } else if (it.app === 'notes') {
-      if ((it.status !== 'public' && it.status !== 'private') || !D.notes || !it.text) return;
-      D.notes.notes = D.notes.notes || [];
-      D.notes.notes.push(withRaw(clean({
+      var NT = phoneOf(it, 'notes') || D.notes;
+      if ((it.status !== 'public' && it.status !== 'private') || !NT || !it.text) return;
+      NT.notes = NT.notes || [];
+      NT.notes.push(withRaw(clean({
         id: 'sort_' + it.id, text: it.text, date: it.date, time: it.time,
         pinned: it.pinned ? true : undefined,
         locked: it.status === 'private' ? true : undefined,

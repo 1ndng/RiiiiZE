@@ -67,7 +67,8 @@
     return a;
   }
   // 登入的其他帳號（SORT 設了 x.altLogins = { 帳號: "密碼" }）：st.as = 現在用哪個帳號，st.altOk = 登入過的
-  function curAs() { var st = state(), h = st.as; return h && (st.altOk || {})[h] && (X().altLogins || {})[h] != null && acc(h) ? h : null; }
+  function curAs() { var pm = S().phoneMode && S().phoneMode(); if (pm && pm.x && acc(pm.x)) return pm.x;   // 劇情裡看成員的手機：用他的 X 帳號
+    var st = state(), h = st.as; return h && (st.altOk || {})[h] && (X().altLogins || {})[h] != null && acc(h) ? h : null; }
   function me() { var h = curAs(); if (h) return acc(h); return acc(X().me) || { handle: X().me || 'me', name: X().me || 'me', avatar: '' }; }
   // 切換帳號：自己的帳號＋登入過的；還有沒登入的 → 「登入其他帳號」
   function switchSheet() {

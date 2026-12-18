@@ -145,3 +145,8 @@
 
 .vn-name.lock-hint { z-index: 130; }   /* 鎖定畫面密碼輸錯 5 次的提示卡片：蓋在鎖定畫面上 */
 .vn-name.lock-hint p { margin: 4px 0 18px; font-size: 18px; opacity: 1; }
+/* 劇情裡拿手機查（{ lookup }）：上方提示＋右下「回到劇情」 */
+.lk-bar { position: absolute; inset: 0; z-index: 350; pointer-events: none; }
+.lk-hint { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); max-width: 82%; background: rgba(20,20,28,.82); color: #fff; font-size: 13px; line-height: 1.45; padding: 7px 14px; border-radius: 14px; text-align: center; }
+.lk-back { pointer-events: auto; position: absolute; right: 14px; bottom: 46px; border: 0; border-radius: 22px; padding: 10px 18px; font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: #111; box-shadow: 0 4px 16px rgba(0,0,0,.25); cursor: pointer; }
+.lk-back.off { opacity: .55; }

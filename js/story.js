@@ -269,6 +269,8 @@
       if (s.sfx && !resumed && window.SOSHO_BGM) window.SOSHO_BGM.sfx(s.sfx);   // 音效（data.js 的 game.sounds，例如 "message"）
       // 手機：回到主畫面、收到 KakaoTalk 訊息（只能點 KakaoTalk）→ 點進去聊完才接著往下
       if (s.phone && window.SOSHO_KAKAO && !cur.replay) { phoneScene(s.phone); return; }
+      // 拿手機查：劇情停下來、玩家自由用手機（可以只開放某些 App、換成成員的手機），按「回到劇情」接著往下
+      if (s.lookup && S() && !cur.replay) { lookupScene(s.lookup); return; }
       // 電話：KakaoTalk 來電（js/apps/kakaocall.js），講完才接著往下
       if (s.call && window.SOSHO_KAKAO_CALL && !cur.replay) {
         var mc = cur; cur.waiting = true; cur.el.classList.add('vn-hold');
@@ -480,6 +482,37 @@
       }, true);
     }
     window.addEventListener('hashchange', onHash);
+  }
+  /* ---- 拿手機查：{ lookup: { hint: "上方提示", apps: ["ig", "photos"]（只開這些；不寫 = 全部）, owner: "m1"（成員的手機；不寫 = 自己的）,
+       open: "#/ig"（一開始打開哪裡，選填）, until: 條件（成立了才能回到劇情；不寫 = 隨時可以回）, button: "回到劇情" } } ---- */
+  function lookupScene(o) {
+    var mine = cur, ph = document.getElementById('phone'), t = T();
+    cur.waiting = true; cur.el.classList.add('vn-away');
+    ph.classList.add('phone-scene', 'phone-lookup'); ph.classList.remove('story-full');
+    if (S().setDarkStatus) S().setDarkStatus(false);
+    if (S().phoneMode) S().phoneMode({ apps: o.apps, owner: o.owner });
+    location.hash = o.open || '#/home';
+    var bar = document.createElement('div');
+    bar.className = 'lk-bar';
+    bar.innerHTML = (o.hint ? '<div class="lk-hint">' + S().esc(fill(o.hint)) + '</div>' : '') +
+      '<button type="button" class="lk-back">' + S().esc(o.button || t.lookupBack || '回到劇情') + '</button>';
+    ph.appendChild(bar);
+    var btn = bar.querySelector('.lk-back');
+    function can() { return ok(o.until); }
+    function paint() { btn.classList.toggle('off', !can()); }
+    paint();
+    var tick = setInterval(paint, 800);
+    btn.onclick = function () {
+      if (!can()) { if (S().toast) S().toast(o.notYet || t.lookupNotYet || '還沒找到要找的東西'); return; }
+      clearInterval(tick); bar.remove();
+      if (S().phoneMode) S().phoneMode(null);
+      ph.classList.remove('phone-scene', 'phone-lookup');
+      if (location.hash !== '#/home') location.hash = '#/home';
+      if (cur !== mine) return;
+      cur.el.classList.remove('vn-away'); cur.waiting = false;
+      setBg(cur.bg);
+      step();
+    };
   }
   function cut(src, at) {
     var mine = cur;
