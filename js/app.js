@@ -446,12 +446,19 @@
   // 目前帳號；data.js 改過帳號名稱導致找不到時，回到預設帳號
   function currentAccount() { return currentOk() || startAccount(); }
   // 帳號清單（切換帳號的選單）：只有玩家自己的帳號
-  //   SORT 設了 altLogins（帳號 → 密碼）：玩家在切換帳號的清單「登入其他帳號」，登入過的也列出來
-  function igLogins() { return D.instagram.altLogins || {}; }
+  //   和 SOSHO 一樣：帳號寫了 password（SORT 設定 → Instagram → 登入其他帳號）就能從「新增帳號」登入；登入過的也列出來
+  //   沒有任何帳號寫 password → 和原本一樣，只有自己的帳號、沒有「新增帳號」
   function listedAccounts() {
-    var out = [startAccount()];
-    (accState.unlocked || []).forEach(function (u) { var a = findAccount(u); if (a && out.indexOf(a) < 0 && igLogins()[u] != null) out.push(a); });
-    return out;
+    var first = startAccount();
+    return byUsername([first].concat((accState.loggedIn || []).map(findAccount).filter(function (a) {
+      return a && a !== first && a.password != null;
+    })));
+  }
+  // 可以用帳密登入的帳號：有寫 password、而且不是預設帳號
+  function loginAccounts() {
+    return [D.instagram].concat(otherAccounts()).filter(function (a) {
+      return a.password != null && a !== startAccount();
+    });
   }
   function currentOk() { var a = findAccount(accState.current); return a && listedAccounts().indexOf(a) >= 0 ? a : null; }
   // IG 的列表都照帳號 id 的字首排序
@@ -711,9 +718,30 @@
                 (a === g ? '<span class="ig-acc-check">' + ICON.check + '</span>' : '') +
               '</button>';
             }).join('') +
-            (Object.keys(igLogins()).some(function (u) { return (accState.unlocked || []).indexOf(u) < 0; }) ? '<button class="ig-acc ig-acc-add" data-iglogin><span class="ig-acc-plus">＋</span><span class="ig-acc-name">' + esc(T().addAccount || '登入其他帳號') + '</span></button>' : '') +
+            (loginAccounts().length ? '<a class="ig-acc" href="#/ig/login">' +
+              '<span class="ig-acc-plus">' + ICON.igPlus + '</span>' +
+              '<span class="ig-acc-name">' + esc(D.instagram.addAccountLabel || '新增帳號') + '</span>' +
+            '</a>' : '') +
           '</div>' +
         '</div>' +
+      '</div>';
+  }
+
+  // 登入畫面（和 SOSHO 一樣）：只在網頁內比對 data.js 裡的帳密，不會把輸入送到任何地方
+  function renderIGLogin() {
+    var l = D.instagram.login || {};
+    $('#ig-overlay').innerHTML = '';
+    $('#ig-scroll').innerHTML =
+      '<div class="ig-login">' +
+        '<div class="ig-login-top">' +
+          '<a class="ig-login-back" href="#/ig">' + ICON.back + '</a>' +
+          (l.logo ? '<img class="ig-login-logo" src="' + esc(l.logo) + '" alt="">' : '') +
+        '</div>' +
+        '<form class="ig-login-form" autocomplete="off">' +
+          '<input type="text" name="u" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="' + esc(l.usernamePlaceholder || '帳號') + '" autocomplete="off">' +
+          '<input type="password" name="p" placeholder="' + esc(l.passwordPlaceholder || '密碼') + '" autocomplete="off">' +
+          '<button type="submit" class="ig-login-btn">' + esc(l.loginLabel || '登入') + '</button>' +
+        '</form>' +
       '</div>';
   }
 
@@ -1737,12 +1765,6 @@
     }
     var mu = e.target.closest('[data-music]');
     if (mu) { toggleMusic(mu); return; }
-    if (e.target.closest('[data-iglogin]')) {
-      loginSheet({ title: 'Instagram', logins: igLogins(), hints: D.instagram.altHints, onOk: function (u) {
-        accState.unlocked = (accState.unlocked || []).concat(u); accState.current = u; saveAcc(); renderIG(); $('#ig-scroll').scrollTop = 0;
-      } });
-      return;
-    }
     var sw = e.target.closest('[data-switch]');
     if (sw) {
       accState.current = sw.dataset.switch;
@@ -1753,6 +1775,29 @@
     else if (e.target.closest('[data-sheet]')) $('#ig-sheet').classList.add('show');
     else if (e.target.closest('[data-close-sheet]')) { if (!forcedCmt) $('#ig-sheet').classList.remove('show'); }
     else if (e.target.closest('[data-na]')) toast();
+  });
+  $('#ig-scroll').addEventListener('submit', function (e) {
+    if (!e.target.classList.contains('ig-login-form')) return;   // 只處理登入表單
+    e.preventDefault();
+    var form = e.target;
+    var u = form.u.value.trim(), pw = form.p.value;
+    var acc = loginAccounts().filter(function (a) {
+      return a.username === u && String(a.password) === pw;
+    })[0];
+    if (!acc) {
+      form.p.value = '';
+      setFlag('loginfail');
+      toast((D.instagram.login || {}).errorText || '帳號或密碼錯誤');
+      return;
+    }
+    accState.loggedIn = accState.loggedIn || [];
+    if (accState.loggedIn.indexOf(acc.username) < 0) accState.loggedIn.push(acc.username);
+    setFlag('login_' + acc.username);
+    accState.current = acc.username;
+    saveAcc();
+    form.reset();
+    var tt = $('#toast'); if (tt) tt.classList.remove('show');
+    replaceHash('#/ig');
   });
   $('#ig-overlay').addEventListener('submit', function (e) {
     if (e.target.id !== 'ig-cmt-form') return;
@@ -2320,6 +2365,7 @@
       }
       else if (parts[1] === 'home') renderIGHome();
       else if (parts[1] === 'activity') renderIGActivity();
+      else if (parts[1] === 'login') { if (!loginAccounts().length) { replaceHash('#/ig'); return; } renderIGLogin(); }
       else if (parts[1] === 'edit') { if (currentAccount() !== startAccount()) { replaceHash('#/ig'); return; } renderIGEdit(); }
       else if (parts[1] === 'settings') renderIGSettings();
       else if (parts[1] === 'saved') renderIGSaved();
