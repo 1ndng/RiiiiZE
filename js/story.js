@@ -498,6 +498,7 @@
       '<button type="button" class="lk-back">' + S().esc(o.button || t.lookupBack || '回到劇情') + '</button>';
     ph.appendChild(bar);
     var btn = bar.querySelector('.lk-back');
+    memberLock(o.owner, ph, bar);
     function can() { return ok(o.until); }
     function paint() { btn.classList.toggle('off', !can()); }
     paint();
@@ -505,6 +506,7 @@
     btn.onclick = function () {
       if (!can()) { if (S().toast) S().toast(o.notYet || t.lookupNotYet || '還沒找到要找的東西'); return; }
       clearInterval(tick); bar.remove();
+      var ml = ph.querySelector('.member-lock'); if (ml) ml.remove();
       if (S().phoneMode) S().phoneMode(null);
       ph.classList.remove('phone-scene', 'phone-lookup');
       if (location.hash !== '#/home') location.hash = '#/home';
@@ -513,6 +515,54 @@
       setBg(cur.bg);
       step();
     };
+  }
+  /* ---- 成員的手機上鎖：SORT「成員的手機」寫了 lock {code, hint, hintAfter, clue} 而且還沒解開（旗標 unlock_成員）
+   *   → 先出現 iPhone 的輸入密碼畫面；輸錯 hintAfter 次（預設 3）之後跳出提示；輸對 → 旗標 unlock_成員（＋線索） */
+  function memberLock(owner, ph, bar) {
+    var P = (D().phones || {})[owner], L = P && P.lock, code = L && String(L.code || '').replace(/\D/g, '');
+    if (!code || (S().hasFlag && S().hasFlag('unlock_' + owner))) return;
+    var t = T(), esc = S().esc, typed = '', wrongs = 0;
+    var keys = [['1', ''], ['2', 'A B C'], ['3', 'D E F'], ['4', 'G H I'], ['5', 'J K L'], ['6', 'M N O'],
+      ['7', 'P Q R S'], ['8', 'T U V'], ['9', 'W X Y Z'], ['', ''], ['0', ''], ['del', '']];
+    var lk = document.createElement('div');
+    lk.className = 'lock pin member-lock';
+    lk.style.backgroundImage = 'url("' + (P.wallpaper || '') + '")';
+    lk.innerHTML = '<div class="lock-shade"></div><div class="lock-inner">' +
+      '<svg class="lock-ico" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg>' +
+      '<div class="lock-title">' + esc(L.title || t.memberLockTitle || '輸入密碼') + '</div>' +
+      '<div class="lock-dots">' + code.split('').map(function () { return '<i></i>'; }).join('') + '</div>' +
+      '<div class="lock-keys">' + keys.map(function (k) {
+        if (k[0] === '') return '<span></span>';
+        if (k[0] === 'del') return '<button type="button" class="lock-del" data-ml-del></button>';
+        return '<button type="button" class="lock-key" data-ml="' + k[0] + '"><b>' + k[0] + '</b>' + (k[1] ? '<small>' + k[1] + '</small>' : '') + '</button>';
+      }).join('') + '</div><div class="ml-hint"></div></div>';
+    ph.insertBefore(lk, bar);
+    function paint() {
+      lk.querySelectorAll('.lock-dots i').forEach(function (d, i) { d.classList.toggle('on', i < typed.length); });
+      lk.querySelector('[data-ml-del]').textContent = typed ? (t.deleteLabel || '刪除') : '';
+    }
+    paint();
+    lk.addEventListener('click', function (e) {
+      var k = e.target.closest('[data-ml]');
+      if (k && typed.length < code.length) {
+        typed += k.dataset.ml; paint();
+        if (typed.length < code.length) return;
+        if (typed === code) {
+          if (S().setFlag) S().setFlag('unlock_' + owner);
+          setTimeout(function () {
+            lk.classList.add('unlocked');
+            setTimeout(function () { lk.remove(); }, 450);
+            if (L.clue) clue(L.clue, true);
+          }, 120);
+        } else {
+          var dots = lk.querySelector('.lock-dots');
+          dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+          setTimeout(function () { typed = ''; paint(); }, 450);
+          wrongs++;
+          if (L.hint && wrongs >= (+L.hintAfter || 3)) lk.querySelector('.ml-hint').textContent = L.hint;
+        }
+      } else if (e.target.closest('[data-ml-del]') && typed) { typed = typed.slice(0, -1); paint(); }
+    });
   }
   function cut(src, at) {
     var mine = cur;

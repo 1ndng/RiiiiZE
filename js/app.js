@@ -111,9 +111,12 @@
       phoneMode.ig = ph.ig; phoneMode.x = ph.x;
     }
     var ph0 = document.getElementById('phone'); if (ph0) ph0.classList.toggle('phone-other', !!ph);
+    try { if (typeof applyMine === 'function' && D.instagram) applyMine(); } catch (e) {}   // IG：成員帳號自己發的貼文、限動
     if ($('#home')) renderHome();
   }
   function modeKey(k) { return phoneMode && phoneMode.owner ? k + '@' + phoneMode.owner : k; }
+  // 拿著成員的手機做的事（按讚、留言、發文、追蹤…）→ 記號 act_成員_動作（劇情、條件用）
+  function actFlag(kind) { if (phoneMode && phoneMode.owner) setFlag('act_' + phoneMode.owner + '_' + kind); }
   function setWallpaper(kind, url) {
     var w = myWallpapers();
     if (url) w[kind] = url; else { delete w[kind]; if (window.RULES) window.RULES.clearWall(kind); }
@@ -1034,7 +1037,7 @@
   function addMyComment(text) {
     var key = curPost.key, L = (store.comments[key] = store.comments[key] || []);
     L.push({ user: currentAccount().username, text: text });
-    saveStore();
+    saveStore(); actFlag('comment');
     if (window.REACT && currentAccount() === startAccount()) window.REACT.fire('igComment', { text: text, owner: curPost.owner.username, ref: { key: key, i: L.length - 1, href: location.hash, thumb: (curPost.p.images || [])[0] || '' } });
   }
   if (window.REACT) {
@@ -1170,7 +1173,7 @@
       var now = Date.now(), v = e.target.closest && e.target.closest('[data-igvid]');
       if (v) { v.muted = !v.muted; if (v.paused) v.play().catch(function () {}); }   // 影片：點一下開關聲音
       if (now - lastTap < 320) {
-        store.likes[actKey(curPost.key)] = 1; saveStore(); refreshPostActions();
+        store.likes[actKey(curPost.key)] = 1; saveStore(); refreshPostActions(); actFlag('like');
         var h = $('#ig-bigheart'); h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
         lastTap = 0;
       } else lastTap = now;
@@ -1715,11 +1718,11 @@
     }
     if ((el = e.target.closest('[data-act]')) && curPost) {
       var act = el.dataset.act, k = actKey(curPost.key);
-      if (act === 'like') { store.likes[k] = postLiked(curPost) ? 0 : 1; }
+      if (act === 'like') { store.likes[k] = postLiked(curPost) ? 0 : 1; if (store.likes[k]) actFlag('like'); }
       else if (act === 'save') { store.saves[k] = isSaved(curPost.key) ? 0 : Date.now(); }   // 0 = 取消儲存（連預先儲存的也能取消）
       else if (act === 'repost') {
         if (store.reposts[k]) { delete store.reposts[k]; toast(T().unreposted); }
-        else { store.reposts[k] = Date.now(); toast(T().reposted); }
+        else { store.reposts[k] = Date.now(); toast(T().reposted); actFlag('repost'); }
       }
       else if (act === 'comments') { openComments(); return; }
       saveStore(); refreshPostActions();
@@ -1749,7 +1752,7 @@
         var fk = followKey(who);
         // 追蹤中／已要求 → 再按一次就退追／取消要求；沒追蹤 → 追蹤（非公開帳號只會變「已要求」）
         if (isFollowing(currentAccount(), who) || store.follows[fk] === 'req') store.follows[fk] = 0;
-        else store.follows[fk] = isPrivate(who) ? 'req' : 1;
+        else { store.follows[fk] = isPrivate(who) ? 'req' : 1; actFlag('follow'); }
         saveStore();
         var top = $('#ig-scroll').scrollTop;
         renderIG(who, '#/ig/u/' + encodeURIComponent(who.username));
@@ -1914,12 +1917,15 @@
     tooBig: '照片太大了，換一張試試看。', posted: '已分享', storyPosted: '已分享到限時動態', full: '手機空間不足，存不下這張照片。'
   };
   var MEMBERS_IG = ['shotaroo0', 'seokkkk', 'sungchan913', 'bin032', '252525252_', 'antonnie'];
-  function mine() {
-    var m; try { m = JSON.parse(localStorage.getItem(MINE_KEY)); } catch (e) {}
+  // 拿著成員的手機：發的貼文、限動存在 riiiize-igmine@成員（算那個成員帳號的）
+  function mine(key) {
+    var m; try { m = JSON.parse(localStorage.getItem(key || modeKey(MINE_KEY))); } catch (e) {}
     m = m || {}; m.posts = m.posts || []; m.stories = m.stories || []; m.notifs = m.notifs || []; m.highlights = m.highlights || [];
     return m;
   }
-  function saveMine(m) { try { localStorage.setItem(MINE_KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  function saveMine(m) { try { localStorage.setItem(modeKey(MINE_KEY), JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // 現在發文的帳號：玩家自己 = 預設帳號；拿著成員的手機 = 那個成員的 IG 帳號
+  function mineAccount() { var a = phoneMode && phoneMode.owner && phoneMode.ig && findAccount(phoneMode.ig); return a || startAccount(); }
 
   // ---- 照片存在 IndexedDB（id → Blob）；載入後換成 blob: 網址 ----
   var imgURL = {};
@@ -1987,10 +1993,17 @@
   }
 
   // ---- 把玩家的貼文、限動接到玩家帳號（新的在前）----
-  var me0 = null, origPosts = null, origStory = null, origArchive = null, origHl = null;
+  var ORIG = {};   // 帳號 → 原本（data.js）的貼文、限動、精選、典藏；套玩家發的之前先還原
   function applyMine() {
-    var g = startAccount(), m = mine(), today = nowDH().day;
-    if (me0 !== g) { me0 = g; origPosts = (g.posts || []).slice(); origStory = (g.story || []).slice(); g.archive = g.archive || { stories: [], posts: [] }; origArchive = (g.archive.stories || []).slice(); origHl = (g.highlights || []).slice(); }
+    Object.keys(ORIG).forEach(function (u) { var o = ORIG[u], g = o.g; g.posts = o.posts.slice(); g.story = o.story.slice(); g.highlights = o.hl.slice(); g.archive.stories = o.ar.slice(); });
+    applyMineTo(startAccount(), mine(MINE_KEY));
+    // 拿著成員的手機用他的帳號發的：回到自己的手機也看得到（同一個帳號）
+    Object.keys(D.phones || {}).forEach(function (o) { var a = D.phones[o] && D.phones[o].ig && findAccount(D.phones[o].ig); if (a && a !== startAccount()) applyMineTo(a, mine(MINE_KEY + '@' + o)); });
+  }
+  function applyMineTo(g, m) {
+    if (!g) return;
+    if (!ORIG[g.username] || ORIG[g.username].g !== g) { g.archive = g.archive || { stories: [], posts: [] }; ORIG[g.username] = { g: g, posts: (g.posts || []).slice(), story: (g.story || []).slice(), ar: (g.archive.stories || []).slice(), hl: (g.highlights || []).slice() }; }
+    var o = ORIG[g.username], origPosts = o.posts, origStory = o.story, origArchive = o.ar, origHl = o.hl;
     g.posts = m.posts.slice().reverse().map(function (p) {
       var o = { images: p.images.map(src), caption: p.caption, myId: p.id, myLikes: p.likes, myLikers: p.likers, comments: (p.comments || []).map(function (c) { return { user: c.user, text: c.text, time: T().justNow }; }) };
       Object.defineProperty(o, 'time', { enumerable: true, get: function () { return relTime(p.day, p.hm, true); } });
@@ -2010,7 +2023,7 @@
   // ---- 下一次打開手機（之後的日子）：發過的貼文、限動有讚了 → 通知 ----
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function settleLikes() {
-    var m = mine(), today = nowDH().day, changed = false, F = Math.max(2, +counts(startAccount()).followers || 2);
+    var m = mine(), today = nowDH().day, changed = false, F = Math.max(2, +counts(mineAccount()).followers || 2);
     m.posts.concat(m.stories).forEach(function (x) {
       if (x.likes != null || today <= x.day) return;
       var lo = Math.max(1, Math.round(F * 0.15));
@@ -2202,8 +2215,8 @@
       if (p.kind === 'story') m.stories.push({ id: base, image: ids[0], day: t.day, hm: t.hm, likes: null, likers: [] });
       else m.posts.push({ id: base, images: ids, caption: cap, day: t.day, hm: t.hm, likes: null, likers: [] });
       if (!saveMine(m)) { toast(MT.full); return; }
-      if (p.kind !== 'story' && window.REACT) window.REACT.fire('igPost', { text: cap, ref: { id: base } });
-      pending = null; applyMine();
+      if (p.kind !== 'story' && window.REACT && !(phoneMode && phoneMode.owner)) window.REACT.fire('igPost', { text: cap, ref: { id: base } });
+      pending = null; applyMine(); actFlag(p.kind === 'story' ? 'story' : 'post');
       $('#ig-overlay').innerHTML = '';
       toast(p.kind === 'story' ? MT.storyPosted : MT.posted);
       if (location.hash === (p.kind === 'story' ? '#/ig/home' : '#/ig')) doRoute(); else location.hash = p.kind === 'story' ? '#/ig/home' : '#/ig';
@@ -2218,7 +2231,7 @@
     if (e.target.closest('[data-ig-cancel]')) { pending = null; $('#ig-overlay').innerHTML = ''; return; }
     if (e.target.closest('[data-ig-share]')) { sharePending(); return; }
     if ((el = e.target.closest('[data-feed-like]'))) {
-      var k = actKey(el.dataset.feedLike); if (store.likes[k]) delete store.likes[k]; else store.likes[k] = 1;
+      var k = actKey(el.dataset.feedLike); if (store.likes[k]) delete store.likes[k]; else { store.likes[k] = 1; actFlag('like'); }
       saveStore(); var on = !!store.likes[k]; el.classList.toggle('on-like', on); el.innerHTML = on ? ICON.heartFill : ICON.heart; return;
     }
     if ((el = e.target.closest('[data-cap-more]'))) {
@@ -2481,7 +2494,7 @@
   /* ---------------- 啟動 ---------------- */
   // 給 js/apps/*.js 用的共用工具
   window.SOSHO = {
-    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, setFlag: setFlag, hasFlag: hasFlag, touch: touch, mark: mark, loginSheet: loginSheet, viewed: viewed, stayed: stayed, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
+    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, setFlag: setFlag, hasFlag: hasFlag, touch: touch, mark: mark, actFlag: actFlag, loginSheet: loginSheet, viewed: viewed, stayed: stayed, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
     setDarkStatus: function (on) { $('#phone').classList.toggle('dark-status', !!on); },
     lock: function (opt) { renderLock(opt); },
     wallpaper: function (kind) { return wallpaperOf(kind); },               // 'home' / 'lock'

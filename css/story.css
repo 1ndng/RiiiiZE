@@ -147,6 +147,11 @@
 .vn-name.lock-hint p { margin: 4px 0 18px; font-size: 18px; opacity: 1; }
 /* 劇情裡拿手機查（{ lookup }）：上方提示＋右下「回到劇情」 */
 .lk-bar { position: absolute; inset: 0; z-index: 350; pointer-events: none; }
-.lk-hint { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); max-width: 82%; background: rgba(20,20,28,.82); color: #fff; font-size: 13px; line-height: 1.45; padding: 7px 14px; border-radius: 14px; text-align: center; }
-.lk-back { pointer-events: auto; position: absolute; right: 14px; bottom: 46px; border: 0; border-radius: 22px; padding: 10px 18px; font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: #111; box-shadow: 0 4px 16px rgba(0,0,0,.25); cursor: pointer; }
-.lk-back.off { opacity: .55; }
+/* 提示：出現幾秒後淡掉；「回到劇情」放在狀態列正中間（像動態島），不會擋到 App 的按鈕 */
+.lk-hint { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); max-width: 82%; background: rgba(20,20,28,.82); color: #fff; font-size: 13px; line-height: 1.45; padding: 7px 14px; border-radius: 14px; text-align: center; animation: lkhint 6s forwards; }
+@keyframes lkhint { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.lk-back { pointer-events: auto; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); border: 0; border-radius: 16px; padding: 6px 14px; font: inherit; font-size: 12.5px; font-weight: 600; background: #111; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
+.lk-back.off { opacity: .6; }
+/* 成員的手機上鎖（劇情「拿手機查」） */
+.member-lock .ml-hint { margin-top: 22px; max-width: 80%; min-height: 1.4em; font-size: 14px; line-height: 1.5; text-align: center; color: rgba(255,255,255,.9); }
+.member-lock .lock-del:empty { visibility: hidden; }

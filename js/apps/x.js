@@ -67,6 +67,7 @@
     return a;
   }
   // 登入的其他帳號（SORT 設了 x.altLogins = { 帳號: "密碼" }）：st.as = 現在用哪個帳號，st.altOk = 登入過的
+  function otherPhone() { var pm = S().phoneMode && S().phoneMode(); return !!(pm && pm.owner); }   // 拿著成員的手機（成員不會回應「自己」發的）
   function curAs() { var pm = S().phoneMode && S().phoneMode(); if (pm && pm.x && acc(pm.x)) return pm.x;   // 劇情裡看成員的手機：用他的 X 帳號
     var st = state(), h = st.as; return h && (st.altOk || {})[h] && (X().altLogins || {})[h] != null && acc(h) ? h : null; }
   function me() { var h = curAs(); if (h) return acc(h); return acc(X().me) || { handle: X().me || 'me', name: X().me || 'me', avatar: '' }; }
@@ -97,8 +98,18 @@
     return (h < 12 ? '上午 ' : '下午 ') + (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + g.getFullYear() + '/' + (g.getMonth() + 1) + '/' + g.getDate();
   }
   // 全部貼文：玩家發的（新的在前）＋ data.js 的
+  // 每支手機的 X 紀錄（玩家自己的＋拿著成員的手機時用成員帳號做的）：成員帳號發的文，回到自己手機也看得到
+  function rawState(k) { var st; try { st = JSON.parse(localStorage.getItem(k)); } catch (e) {} st = st || {}; st.posts = st.posts || []; st.replies = st.replies || {}; return st; }
+  function phoneStates() {
+    var L = [{ own: true, st: rawState(KEY) }];
+    Object.keys((S().data || {}).phones || {}).forEach(function (o) { var st = rawState(KEY + '@' + o); if (st.posts.length || Object.keys(st.replies).length) L.push({ owner: o, st: st }); });
+    return L;
+  }
   function allTweets() {
-    var mine = state().posts.slice().reverse().map(function (p) {
+    var seen = {}, posts = [];
+    phoneStates().forEach(function (x) { x.st.posts.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; posts.push(p); } }); });
+    posts.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+    var mine = posts.reverse().map(function (p) {
       // 遊戲裡發文那天（md: "09-03"）：時間顯示「9月3日」，過了那一週就不在首頁
       var md = p.md, mm = md ? md.split('-') : null;
       return { id: p.id, by: p.as || X().me, text: p.text, time: mm ? (window.GAME && window.GAME.mdText ? window.GAME.mdText(md) : (+mm[0]) + '月' + (+mm[1]) + '日') : T().justNow, date: p.date, from: md, mine: true, likes: p.likes || 0 };
@@ -211,7 +222,8 @@
     if (S().touch) S().touch('xpost_' + t.id);
     (t.replies || []).forEach(function (r) { if (r.clue && (!window.GAME || window.GAME.unlocked(r)) && window.STORY) window.STORY.clue(r.clue); });
     var c = counts(t), st = state();
-    var reps = (t.replies || []).concat((st.replies[t.id] || []).map(function (r) {
+    var myReps = []; phoneStates().forEach(function (x) { (x.st.replies[t.id] || []).forEach(function (r) { myReps.push(x.own && !r.by ? Object.assign({}, r, { by: otherPhone() ? X().me : me().handle }) : r); }); });
+    var reps = (t.replies || []).concat(myReps.map(function (r) {
       return { by: r.by || me().handle, text: r.text, time: tt.justNow, replyTo: r.to || t.by };   // to = 回覆某一則回覆的人；by = 成員回應玩家
     }));
     S().$('#x-overlay').innerHTML = '';
@@ -259,10 +271,13 @@
       var v = f.r.value.trim();
       if (!v) return;
       var st2 = state();
-      (st2.replies[t.id] = st2.replies[t.id] || []).push(f.dataset.to && f.dataset.to !== t.by ? { text: v, to: f.dataset.to } : { text: v });
+      var rp = f.dataset.to && f.dataset.to !== t.by ? { text: v, to: f.dataset.to } : { text: v };
+      if (otherPhone()) rp.by = me().handle;   // 拿著成員的手機回的 = 成員帳號回的
+      (st2.replies[t.id] = st2.replies[t.id] || []).push(rp);
       save(st2);
       // 成員回應（data.js 的 reactions，on: "xReply"）
-      if (window.REACT) window.REACT.fire('xReply', { text: v, owner: t.by, ref: { tid: t.id } });
+      if (S().actFlag) S().actFlag('xreply');
+      if (window.REACT && !otherPhone()) window.REACT.fire('xReply', { text: v, owner: t.by, ref: { tid: t.id } });
       renderTweet(t.id);
       var sc = S().$('#x-scroll'); sc.scrollTop = sc.scrollHeight;
     });
@@ -462,9 +477,10 @@
       var st = state();
       var gd = window.GAME ? window.GAME.date() : new Date();
       var pid = 'my' + Date.now();
+      if (S().actFlag) S().actFlag('xpost');
       st.posts.push(Object.assign({ id: pid, text: v, date: nowTime(), md: String(gd.getMonth() + 1).padStart(2, '0') + '-' + String(gd.getDate()).padStart(2, '0') }, curAs() ? { as: curAs() } : {}));
       save(st);
-      if (window.REACT) window.REACT.fire('xPost', { text: v, ref: { tid: pid } });
+      if (window.REACT && !otherPhone()) window.REACT.fire('xPost', { text: v, ref: { tid: pid } });
       S().setFlag('x_posted');
       route(current);
     });
@@ -513,12 +529,12 @@
     }
     if ((el = e.target.closest('[data-xlike]'))) {
       st = state(); var t = tweet(el.dataset.xlike);
-      st.likes[t.id] = counts(t).liked ? 0 : 1;
+      st.likes[t.id] = counts(t).liked ? 0 : 1; if (st.likes[t.id] && S().actFlag) S().actFlag('xlike');
       save(st); repaint(); return;
     }
     if ((el = e.target.closest('[data-xrt]'))) {
       st = state(); var r = tweet(el.dataset.xrt);
-      st.rts[r.id] = counts(r).rted ? 0 : 1;
+      st.rts[r.id] = counts(r).rted ? 0 : 1; if (st.rts[r.id] && S().actFlag) S().actFlag('xrt');
       save(st); repaint(); return;
     }
     if (e.target.closest('[data-xshare]')) { S().toast(T_SHARE()); return; }
