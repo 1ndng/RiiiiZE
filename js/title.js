@@ -59,12 +59,17 @@
     });
     ((d.photos || {}).photos || []).forEach(function (ph) { if (ph && typeof ph.image === 'string' && VID.test(ph.image) && soon(ph)) add(ph.image); });
     ((d.x || {}).tweets || []).forEach(function (t) { if (soon(t)) (t && t.images || []).forEach(function (u) { if (typeof u === 'string' && VID.test(u)) add(u); }); });
+    // 外觀（SORT「設定 → 外觀」）：對話框設計圖、各畫面背景、上傳的字型 → 一開始就載好（不然第一次出現時會慢一下）
+    (function walkTheme(o) {
+      if (!o || typeof o !== 'object') return;
+      Object.keys(o).forEach(function (k) { var v = o[k]; if (typeof v === 'string') { if (/\.(png|jpe?g|gif|webp|woff2?|ttf|otf)(\?|$)/i.test(v) && !/^(data:|https?:)/.test(v)) add(v); } else walkTheme(v); });
+    })(d.theme);
     return out;
   }
   function loadOne(u, cb) {
     var fin = false, tm = setTimeout(end, 20000);   // 太久沒回應就跳過，不會卡住
     function end() { if (!fin) { fin = true; clearTimeout(tm); cb(); } }
-    if (/\.(mp4|mov|webm|m4v|mp3|m4a|wav|ogg)(\?|#|$)/i.test(u)) {
+    if (/\.(mp4|mov|webm|m4v|mp3|m4a|wav|ogg|woff2?|ttf|otf)(\?|#|$)/i.test(u)) {
       if (window.fetch) fetch(u).then(function (r) { return r.blob(); }).then(end, end); else end();
     } else {
       var im = new Image();
