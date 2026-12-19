@@ -153,7 +153,7 @@
 
   function renderChats() {
     // 所有私聊＋群組（還沒有訊息的也列出來）：有未讀的排最上面，再照最後一則訊息的時間（新的在前）
-    var rooms = groups().concat(K().friends || [], selfRoom() || []);
+    var rooms = groups().concat(K().friends || [], selfRoom() || []).filter(function (f) { return f.if == null || ok(f.if); });   // 聊天室寫 if：條件成立才出現（例如之後才解鎖的好友）
     var list = rooms.slice().sort(function (a, b) {
       var ua = unreadOf(a) ? 1 : 0, ub = unreadOf(b) ? 1 : 0;
       return (ub - ua) || (lastTime(b) - lastTime(a));
@@ -818,7 +818,7 @@
     push: pushMsg,
     // 相簿分享（js/engine-host.js）：可以傳的聊天室（群組在前；不是成員的好友不列）
     shareTargets: function () {
-      return groups().filter(function (g) { return g.members.length; }).concat((K().friends || []).filter(function (f) { return f.cast; }))
+      return groups().filter(function (g) { return g.members.length; }).concat((K().friends || []).filter(function (f) { return f.cast && (f.if == null || ok(f.if)); }))
         .map(function (f) { return { id: f.id, name: f.name, avatar: f.avatar || ((K().castAvatar || {})[f.cast]) || '' }; });
     },
     // 把相簿的照片／影片傳到聊天室；people = 照片裡有誰（成員 id）→ 照 kakao.shareReplies 回覆
@@ -868,7 +868,7 @@
     // 鎖定畫面的通知：有未讀的聊天室 → [{ id, title, text, time, count }]（最新的在前）
     // 鎖定畫面的通知：每一則未讀訊息各一張（不疊在一起）→ [{ id, title, text, time }]，新的在前
     unreadList: function () {
-      var rooms = groups().concat(K().friends || []), t = TX(), out = [];
+      var rooms = groups().concat(K().friends || []).filter(function (f) { return f.if == null || ok(f.if); }), t = TX(), out = [];
       rooms.filter(function (f) { return unreadOf(f) > 0; }).sort(function (a, b) { return lastTime(b) - lastTime(a); }).forEach(function (f) {
         var msgs = messagesOf(f).filter(function (m) { return m.from !== 'me' && !m.date && (m.text || m.image || m.video || m.voice || m.call || m.link || m.expired || m.recalled); });
         msgs.slice(-unreadOf(f)).reverse().forEach(function (m) {   // 這個聊天室的未讀訊息（新的在前）

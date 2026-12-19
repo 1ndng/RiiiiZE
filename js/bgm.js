@@ -65,6 +65,8 @@
     if (document.documentElement.classList.contains('pk-music-playing')) return null;   // 手機裡的「音樂」App 正在放歌（js/engine/music.js）
     // 劇情寫 { music: "none" }：這段先不放音樂（例如開頭黑屏），{ music: null } 再放回來
     if (window.STORY && window.STORY.music && window.STORY.music() === 'none') return null;
+    // hub.phoneMusic: false = 從主畫面「查看手機」進去手機時不放音樂
+    if (((window.SITE_DATA || {}).hub || {}).phoneMusic === false && document.querySelector('.hub-back')) return null;
     // music.all：整個遊戲（標題頁開始、所有場景）都放同一首；鬧鐘、來電、介紹影片照舊
     if (cfg().all && !document.querySelector('.alarm:not(.sleeping), #kc.ringing, .vn-intro')) return 'all';
     if (document.querySelector('.title-scr, .vn-name')) return 'title';

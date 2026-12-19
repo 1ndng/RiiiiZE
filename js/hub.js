@@ -415,7 +415,9 @@
     if (a.do === 'scene') {
       var list = actScenes(a);
       if (list.length) { playScene(list[0].id); return; }
-      pop('<p class="hub-none">' + esc(a.empty || t.empty2) + '</p>');
+      var em = a.empty;
+      if (Array.isArray(em)) { if (a._pick == null || a._pick >= em.length) a._pick = Math.floor(Math.random() * em.length); em = em[a._pick]; }   // empty: ["…", "…"] = 隨機一句，重新整理前都是同一句
+      pop('<p class="hub-none">' + esc(em || t.empty2) + '</p>');
     }
   }
   function onClick(e) {
