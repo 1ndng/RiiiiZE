@@ -41,7 +41,7 @@
       task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
       pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
       taskNow: '當前任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
-      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
+      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
       saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
       setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
       sound: '音效', buzz: '震動', lang: '文字', langTw: '繁體', langCn: '简体', name: '玩家名字', rename: '改名字',
@@ -70,6 +70,7 @@
     people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c3 0 5 2 5 5"/></svg>',
     save: '<svg viewBox="0 0 24 24"><path d="M5 5h14v15l-7-4-7 4z"/></svg>',
     settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    title: '<svg viewBox="0 0 24 24"><path d="M10 7L5 12l5 5M5 12h9a5 5 0 0 1 0 10h-2"/></svg>',
     home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>'
   };
 
@@ -85,7 +86,7 @@
     var say = sayOf(f);
     el.innerHTML =
       '<div class="hub-side">' +
-        [['task', t.task, tk && st.seenTask !== tk.id], ['people', t.people], ['save', t.save], ['settings', t.settings]].map(function (b) {
+        [['task', t.task, tk && st.seenTask !== tk.id], ['people', t.people], ['save', t.save], ['settings', t.settings]].concat(H().titleBtn && window.TITLE ? [['title', t.toTitle]] : []).map(function (b) {
           return '<button type="button" class="hub-rb" data-hub="' + b[0] + '">' + ICON[b[0]] + '<span>' + esc(b[1]) + '</span>' + (b[2] ? '<i class="hub-dot"></i>' : '') + '</button>';
         }).join('') +
       '</div>' +
@@ -383,6 +384,7 @@
     if (!(b = e.target.closest('[data-hub]'))) { if (e.target === el || e.target.classList.contains('hub-talk')) talk(); return; }
     var k = b.dataset.hub;
     if (k === 'change') openChange();
+    else if (k === 'title') { hide(); window.TITLE.show(function () { show(); }); }   // 回標題頁：按「繼續」回到主畫面
     else if (k === 'task') openTask();
     else if (k === 'people') openPeople();
     else if (k === 'save') openSave();

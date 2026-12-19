@@ -152,5 +152,12 @@
     try { fx.el.currentTime = 0; } catch (e) {}
     var q = fx.el.play(); if (q && q.catch) q.catch(function () {});
   }
+  // 點擊音效（game.sounds.click）：遊戲本身的按鈕（標題頁、主畫面、劇情、填資料）；手機裡的 App 不放
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest || !(((window.SITE_DATA || {}).game || {}).sounds || {}).click) return;
+    var b = t.closest('button, a, [role="button"]'); if (!b || b.disabled) return;
+    if (!b.closest('.hub, .title-scr, .vn, .vn-name, .end-card, .day-stage')) return;
+    sfx('click');
+  }, true);
   window.SOSHO_BGM = { now: function () { return now; }, want: want, sfx: sfx };
 })();
