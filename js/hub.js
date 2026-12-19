@@ -500,6 +500,7 @@
         setTimeout(function () {
           if (o) { host.remove(); if (o.done) o.done(p.id); return; }
           if (sc) { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); openMap(); }); return; }
+          if (p.card) { w.remove(); popCard(p.card, function () {}); return; }   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
           toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
         }, dog ? 650 : 0);
         return;
