@@ -71,6 +71,7 @@
     return true;
   }
   function inSet(k) { return [].concat(H().inSettings || []).indexOf(k) >= 0; }   // hub.inSettings: ["save", "title"] = 這些按鈕不放右邊，改放在設定裡
+  function formOpen(f) { return f.open == null || ok(f.open); }   // 型態寫 open: 條件 = 條件成立才能切換（沒成立：變灰，點了顯示 lockText）
   function live(x) { return ok(x.if) && !(x.done != null && ok(x.done)); }
   function task() { return (H().tasks || []).filter(function (x) { return !x.pin && live(x); })[0] || null; }
   function pinned() { return (H().tasks || []).filter(function (x) { return x.pin && live(x); }); }   // pin: true = 核心任務，一直置頂
@@ -152,13 +153,15 @@
     var t = T(), cur = form();
     var w = pop('<h3>' + esc(t.pick) + '</h3>' + (hints() ? '<p class="hub-h">' + esc(t.pickHint) + '</p>' : '') + '<div class="hub-chs">' +
       forms().map(function (f) {
-        return '<button type="button" class="hub-ch' + (f === cur ? ' on' : '') + '" data-hub-form="' + esc(f.id) + '">' +
+        return '<button type="button" class="hub-ch' + (f === cur ? ' on' : '') + (formOpen(f) ? '' : ' off') + '" data-hub-form="' + esc(f.id) + '">' +
           (f === cur ? '<span class="hub-now">' + esc(t.now) + '</span>' : '') + (f !== cur && f.alert != null && ok(f.alert) ? '<i class="hub-dot"></i>' : '') +
           '<div>' + (f.image ? '<img src="' + esc(f.image) + '" alt="">' : '') + '</div><b>' + esc(f.name) + '</b>' +
           (hints() ? '<small>' + esc(f.short || (f.acts || []).map(function (a) { return a.label; }).join('・')) + '</small>' : '') + '</button>';
-      }).join('') + '</div>', 'hub-pick');
+      }).join('') + '</div><p class="hub-lockmsg" hidden></p>', 'hub-pick');
     w.addEventListener('click', function (e) {
       var b = e.target.closest('[data-hub-form]'); if (!b) return;
+      var lf = forms().filter(function (x) { return x.id === b.dataset.hubForm; })[0];
+      if (lf && !formOpen(lf)) { var m = w.querySelector('.hub-lockmsg'); m.textContent = lf.lockText || ''; m.hidden = !lf.lockText; m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); return; }   // 還沒開放的型態：變灰，點了跳一句 lockText
       var st = load(); st.form = b.dataset.hubForm; store(st);
       w.remove(); render();
     });
@@ -474,7 +477,8 @@
       list = ids.map(function (id) { var x = Array.isArray(P) ? P.filter(function (y) { return y.id === id; })[0] : P[id]; if (x && !x.id) x.id = id; return x; }).filter(Boolean);
     }
     var at = o ? null : list.filter(function (p) { return p.id === st.mapAt; })[0];
-    var me = o ? form().image : (forms().filter(function (f) { return f.id === 'dog'; })[0] || form()).image;
+    var dg = forms().filter(function (f) { return f.id === 'dog' && formOpen(f); })[0];
+    var me = o ? form().image : (dg || form()).image;
     var host = null;
     if (o) { host = document.createElement('div'); host.className = 'hub hub-float'; phone().appendChild(host); }
     var w = (o ? floatPop : pop)('<h3>' + esc(t.map) + '</h3><div class="hub-map">' + (M.image ? '<img class="hub-map-img" src="' + esc(M.image) + '" alt="">' : MAPBG) +
