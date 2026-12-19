@@ -246,9 +246,9 @@
     home.style.backgroundImage = wallBg('home');
     home.innerHTML =
       // 上方的行事曆小工具（中型）：日期跟著現實走，每天的行程寫在 data.js 的 home.calendar.events
-      (h.calendar ? '<div class="cal-widget" id="cal-widget"></div>' : '') +
+      (h.calendar && !h.calendar.hidden ? '<div class="cal-widget" id="cal-widget"></div>' : '') +
       // 行事曆下面的 App 圖示（有名稱，一排 4 個，上到下、左到右照 data.js 的 home.icons 排）
-      ((h.icons || []).length ? '<div class="home-grid">' + homeIcons().map(function (a) {
+      ((h.icons || []).length ? '<div class="home-grid' + (h.calendar && !h.calendar.hidden ? '' : ' no-cal') + '">' + homeIcons().map(function (a) {
         return '<a class="app-icon" href="#/' + esc(a.id === 'ig' ? 'ig/home' : a.id) + '" aria-label="' + esc(a.label) + '">' +   // IG 打開是首頁
           '<img src="' + esc(a.icon) + '" alt="">' + (NEW_APPS.indexOf(a.id) >= 0 && hasNew(a.id) ? '<i class="app-dot"></i>' : '') + '<span>' + esc(a.label) + '</span></a>';
       }).join('') + '</div>' : '') +

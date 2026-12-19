@@ -120,6 +120,7 @@ img { display: block; max-width: 100%; }
 .app-icon:active img { filter: brightness(.7); }
 /* 行事曆下面的 App 圖示（四欄，下面有名稱） */
 .home-grid { position: absolute; left: 22px; right: 22px; top: 252px; display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 22px; justify-items: center; }
+.home-grid.no-cal { top: 70px; }   /* 沒有行事曆小工具：圖示往上排 */
 .home-grid .app-icon { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 /* 有新內容的紅點（js/app.js 的 hasNew） */
 .home-grid .app-icon { position: relative; }
