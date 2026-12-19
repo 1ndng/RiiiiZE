@@ -1,0 +1,286 @@
+/* =========================================================
+ * 玩家主畫面（data.js 的 hub；沒寫 hub.forms 就完全不出現，遊戲照原本的鬧鐘 → 鎖定畫面 → 手機）
+ *   標題 → 填資料（名字、作者疊甲…）→ 開場劇情（hub.intro）→ 主畫面
+ *   主畫面：背景圖、右上圓鈕（任務、人物、存檔、設定）、左下玩家形象框、框右邊這個型態能做的事＋型態轉換
+ *
+ *   hub: {
+ *     bg: "images/hub/home.jpg",
+ *     btnImg: "images/ui/title-btn.png",          // 按鈕圖（照原本比例，不拉長）；沒寫 = 用標題畫面的按鈕圖
+ *     intro: "op_01" 或 ["op_01", "op_02"],       // 第一次進主畫面前播的劇情（播過一次就不再播）
+ *     forms: [ { id: "human", name: "人類", image: "images/hub/form-human.png",
+ *                say: "手機好像有新訊息……" 或 [{ text, if }],   // 形象下面的一句話（第一個條件成立的）
+ *                alert: 條件,                                    // 成立 = 型態轉換、三選一的方塊上出現小紅點
+ *                acts: [ { label: "查看手機", sub: "訊息・照片・社群", do: "phone" } ] } ],
+ *        act 的 do：phone = 打開手機；app = 打開手機的某個 App（app: "map"）；
+ *                   scene = 播劇情（scenes: [{ id, if }]，播第一個條件成立、還沒看過的；都看過 = 顯示 empty）；
+ *                   wish = 傾聽祈願（hub.wishes）；people = 人物資訊
+ *     tasks: [ { id, title, hint, if: 條件, done: 條件 } ],   // 當前任務 = 第一個 if 成立、done 還不成立的
+ *     wishes: [ { cast: "m1", text: "希望……", if: 條件, scene: "劇情 id" } ],
+ *     text: { … }                                  // 介面上的字（見下面 T()）
+ *   }
+ * ========================================================= */
+(function () {
+  'use strict';
+
+  var KEY = 'riiiize-hub';   // { form, seenTask }
+  function D() { return window.SITE_DATA || {}; }
+  function H() { return D().hub || {}; }
+  function G() { return window.GAME; }
+  function S() { return window.SOSHO; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function store(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  function ok(c) { return c == null || !G() || !G().check || G().check(c); }
+  function on() { var f = H().forms; return !!(f && f.length); }
+  function T() {
+    var d = {
+      task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
+      pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
+      taskNow: '當前任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
+      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物',
+      saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
+      setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
+      sound: '音效', buzz: '震動', lang: '文字', langTw: '繁體', langCn: '简体', name: '玩家名字', rename: '改名字',
+      replay: '劇情回想', cg: 'CG 圖鑑', gallery: '結局圖鑑', dev: '開發者', version: '版本', restart: '重新開始', restartAsk: '要重新開始嗎？所有進度都會清除（存檔會留著）。',
+      back: '主畫面', empty2: '現在沒有可以做的事。'
+    }, t = H().text || {};
+    Object.keys(t).forEach(function (k) { d[k] = t[k]; });
+    return d;
+  }
+  function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+  function forms() { return H().forms || []; }
+  function form() { var id = load().form, f = forms(); return f.filter(function (x) { return x.id === id; })[0] || f[0]; }
+  function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
+  function sayOf(f) {
+    var s = f.say;
+    if (Array.isArray(s)) { var x = s.filter(function (y) { return ok(y.if); })[0]; return x ? x.text : ''; }
+    return s || '';
+  }
+  function task() { return (H().tasks || []).filter(function (x) { return ok(x.if) && !(x.done != null && ok(x.done)); })[0] || null; }
+  function doneTasks() { return (H().tasks || []).filter(function (x) { return x.done != null && ok(x.if) && ok(x.done); }); }
+  function wishes() { return (H().wishes || []).filter(function (x) { return ok(x.if); }); }
+  function castOf(id) { return (D().cast || []).filter(function (c) { return c.id === id; })[0]; }
+
+  var ICON = {
+    task: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>',
+    people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c3 0 5 2 5 5"/></svg>',
+    save: '<svg viewBox="0 0 24 24"><path d="M5 5h14v15l-7-4-7 4z"/></svg>',
+    settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+    home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>'
+  };
+
+  var el = null;
+  function phone() { return document.getElementById('phone'); }
+  function render() {
+    if (!el) return;
+    var t = T(), f = form(), tk = task(), st = load();
+    var btn = H().btnImg || (D().title || {}).btnImg;
+    if (btn) el.style.setProperty('--hub-btn', 'url("' + abs(btn) + '")');
+    if (H().bg) el.style.setProperty('--hub-bg', 'url("' + abs(H().bg) + '")');
+    var alertOther = forms().some(function (x) { return x !== f && x.alert != null && ok(x.alert); });
+    var say = sayOf(f);
+    el.innerHTML =
+      '<div class="hub-side">' +
+        [['task', t.task, tk && st.seenTask !== tk.id], ['people', t.people], ['save', t.save], ['settings', t.settings]].map(function (b) {
+          return '<button type="button" class="hub-rb" data-hub="' + b[0] + '">' + ICON[b[0]] + '<span>' + esc(b[1]) + '</span>' + (b[2] ? '<i class="hub-dot"></i>' : '') + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="hub-me"><div class="hub-lb"><i>★</i> ' + esc(fmt(t.form, { name: f.name || '' })) + '</div>' +
+        '<div class="hub-pic">' + (f.image ? '<img src="' + esc(f.image) + '" alt="">' : '') + '</div>' +
+        (say ? '<div class="hub-say">' + esc(say) + '</div>' : '') + '</div>' +
+      '<div class="hub-acts">' +
+        (f.acts || []).map(function (a, i) {
+          return '<button type="button" class="hub-btn" data-hub-act="' + i + '"><b>' + esc(a.label || '') + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</button>';
+        }).join('') +
+        (forms().length > 1 ? '<button type="button" class="hub-btn hub-sw" data-hub="change"><b>' + esc(t.change) + '</b>' +
+          '<small>' + esc(t.changeSub || forms().map(function (x) { return x.name; }).join('・')) + '</small>' + (alertOther ? '<i class="hub-dot"></i>' : '') + '</button>' : '') +
+      '</div>';
+  }
+  function show() {
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'hub';
+      el.addEventListener('click', onClick);
+      phone().appendChild(el);
+    }
+    var lk = document.getElementById('lock'); if (lk) lk.remove();
+    phone().classList.remove('locked');
+    phone().classList.add('hub-on');
+    el.hidden = false;
+    var bk = phone().querySelector('.hub-back'); if (bk) bk.remove();
+    render();
+  }
+  function hide() { if (el) el.hidden = true; phone().classList.remove('hub-on'); }
+
+  /* ---- 彈出的方塊 ---- */
+  function pop(html, cls) {
+    var w = document.createElement('div');
+    w.className = 'hub-pop-wrap';
+    w.innerHTML = '<div class="hub-pop ' + (cls || '') + '"><button type="button" class="hub-x" data-hub-x aria-label="' + esc(T().close) + '">✕</button>' + html + '</div>';
+    w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('[data-hub-x]')) w.remove(); });
+    el.appendChild(w);
+    return w;
+  }
+  function openChange() {
+    var t = T(), cur = form();
+    var w = pop('<h3>' + esc(t.pick) + '</h3><p class="hub-h">' + esc(t.pickHint) + '</p><div class="hub-chs">' +
+      forms().map(function (f) {
+        return '<button type="button" class="hub-ch' + (f === cur ? ' on' : '') + '" data-hub-form="' + esc(f.id) + '">' +
+          (f === cur ? '<span class="hub-now">' + esc(t.now) + '</span>' : '') + (f !== cur && f.alert != null && ok(f.alert) ? '<i class="hub-dot"></i>' : '') +
+          '<div>' + (f.image ? '<img src="' + esc(f.image) + '" alt="">' : '') + '</div><b>' + esc(f.name) + '</b>' +
+          '<small>' + esc(f.short || (f.acts || []).map(function (a) { return a.label; }).join('・')) + '</small></button>';
+      }).join('') + '</div>', 'hub-pick');
+    w.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hub-form]'); if (!b) return;
+      var st = load(); st.form = b.dataset.hubForm; store(st);
+      w.remove(); render();
+    });
+  }
+  function openTask() {
+    var t = T(), tk = task(), dn = doneTasks(), st = load();
+    if (tk) { st.seenTask = tk.id; store(st); render(); }
+    pop('<h3>' + esc(t.task) + '</h3>' +
+      (tk ? '<div class="hub-tk"><small>' + esc(t.taskNow) + '</small><b>' + esc(tk.title) + '</b>' + (tk.hint ? '<p>' + esc(t.hint + tk.hint) + '</p>' : '') + '</div>'
+          : '<p class="hub-none">' + esc(t.taskNone) + '</p>') +
+      (dn.length ? '<div class="hub-sec">' + esc(t.taskDone) + '</div><div class="hub-done">' + dn.map(function (x) { return '<div><span>✓</span>' + esc(x.title) + '</div>'; }).join('') + '</div>' : ''));
+  }
+  function openPeople() {
+    var t = T(), ps = (D().game || {}).peopleStats || {}, aff = ps.aff || '好感度';
+    var list = (D().cast || []).filter(function (c) { return !c.hideHub; });
+    pop('<h3>' + esc(t.peopleTitle) + '</h3><div class="hub-list">' + list.map(function (c) {
+      return '<div class="hub-row"><span><b>' + esc(c.name) + '</b>' + (c.bio || c.note ? '<small>' + esc(c.bio || c.note) + '</small>' : '') + '</span>' +
+        '<em>' + esc(aff) + ' ' + (G() ? G().stat('aff', c.id) : 0) + '</em></div>';
+    }).join('') + '</div>');
+  }
+  function openWish() {
+    var t = T(), ws = wishes();
+    var w = pop('<h3>' + esc(t.wish) + '</h3>' + (ws.length ? '<div class="hub-list">' + ws.map(function (x, i) {
+      var c = castOf(x.cast);
+      return '<button type="button" class="hub-row" data-hub-wish="' + i + '"><span><b>' + esc(c ? c.name : (x.who || '')) + '</b><small>' + esc(x.text || '') + '</small></span>' + (x.scene ? '<em>›</em>' : '') + '</button>';
+    }).join('') + '</div>' : '<p class="hub-none">' + esc(t.wishNone) + '</p>'));
+    w.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hub-wish]'); if (!b) return;
+      var x = ws[+b.dataset.hubWish]; if (!x || !x.scene) return;
+      w.remove(); playScene(x.scene);
+    });
+  }
+  function openSave() {
+    var t = T(), g = G();
+    var w = pop('<h3>' + esc(t.saveTitle) + '</h3><div class="hub-list hub-slots"></div>', 'hub-tall');
+    function paint() {
+      var s = g.saves(), rows = '';
+      for (var i = 1; i <= g.slots(); i++) {
+        var sl = s.slots[i], m = sl && sl.meta;
+        rows += '<div class="hub-row"><span><b>' + esc(fmt(t.slot, { n: i })) + '</b><small>' + esc(m ? (m.savedAt || m.date || '') : t.empty) + '</small></span>' +
+          '<span class="hub-two"><button type="button" data-hub-save="' + i + '">' + esc(t.saveHere) + '</button>' +
+          (m ? '<button type="button" data-hub-load="' + i + '">' + esc(t.loadHere) + '</button>' : '') + '</span></div>';
+      }
+      w.querySelector('.hub-slots').innerHTML = rows;
+    }
+    paint();
+    w.addEventListener('click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-hub-save]'))) {
+        var id = +b.dataset.hubSave;
+        if (g.saves().slots[id] && !confirm(t.overwrite)) return;
+        g.save(id); if (S() && S().toast) S().toast(t.saved); paint(); return;
+      }
+      if ((b = e.target.closest('[data-hub-load]'))) { if (confirm(t.loadAsk)) g.load(+b.dataset.hubLoad); }
+    });
+  }
+  function openSettings() {
+    var t = T(), snd = window.SOSHO_SOUND, lang = window.SOSHO_LANG, pl = {};
+    try { pl = JSON.parse(localStorage.getItem('riiiize-player')) || {}; } catch (e) {}
+    var buzz = S() && S().buzzOn ? S().buzzOn() : true, dev = { name: (D().game || {}).author || 'dng', version: (D().game || {}).version || '' };
+    var tg = function (k, v) { return '<button type="button" class="hub-tg' + (v ? ' on' : '') + '" data-hub-set="' + k + '"></button>'; };
+    var go = function (k, label, val) { return '<button type="button" class="hub-row" data-hub-set="' + k + '"><span>' + esc(label) + '</span><em>' + esc(val || '') + ' ›</em></button>'; };
+    var w = pop('<h3>' + esc(t.setTitle) + '</h3>' +
+      '<div class="hub-sec">' + esc(t.secGame) + '</div><div class="hub-list">' +
+        '<div class="hub-row"><span>' + esc(t.sound) + '</span>' + tg('sound', !snd || snd.on()) + '</div>' +
+        '<div class="hub-row"><span>' + esc(t.buzz) + '</span>' + tg('buzz', buzz) + '</div>' +
+        (lang ? '<div class="hub-row"><span>' + esc(t.lang) + '</span><span class="hub-seg" data-noconv><button type="button" class="' + (lang.lang !== 'cn' ? 'on' : '') + '" data-hub-set="tw">' + esc(t.langTw) + '</button><button type="button" class="' + (lang.lang === 'cn' ? 'on' : '') + '" data-hub-set="cn">' + esc(t.langCn) + '</button></span></div>' : '') +
+      '</div>' +
+      '<div class="hub-sec">' + esc(t.secMe) + '</div><div class="hub-list">' + go('name', t.name, pl.name || '') + '</div>' +
+      '<div class="hub-sec">' + esc(t.secCollect) + '</div><div class="hub-list">' + go('replay', t.replay) + go('cg', t.cg) + go('gallery', t.gallery) + '</div>' +
+      '<div class="hub-sec">' + esc(t.secOther) + '</div><div class="hub-list">' +
+        (dev.name ? '<div class="hub-row"><span>' + esc(t.dev) + '</span><em>' + esc(dev.name) + '</em></div>' : '') +
+        (dev.version ? '<div class="hub-row"><span>' + esc(t.version) + '</span><em>' + esc(dev.version) + '</em></div>' : '') +
+        '<button type="button" class="hub-row hub-red" data-hub-set="restart"><span>' + esc(t.restart) + '</span></button>' +
+      '</div>', 'hub-tall');
+    w.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hub-set]'); if (!b) return;
+      var k = b.dataset.hubSet;
+      if (k === 'sound' && snd) { snd.toggle(); b.classList.toggle('on', snd.on()); if (window.BGM && window.BGM.sync) window.BGM.sync(); return; }
+      if (k === 'buzz') { try { localStorage.setItem('riiiizeBuzz', S().buzzOn() ? 'off' : 'on'); } catch (er) {} b.classList.toggle('on', S().buzzOn()); if (S().buzzOn()) S().buzz([60]); return; }
+      if ((k === 'tw' || k === 'cn') && lang) { if ((lang.lang === 'cn') !== (k === 'cn')) lang.toggle(); return; }
+      if (k === 'name' && window.STORY) { w.remove(); window.STORY.askName(function () { openSettings(); }, function () { openSettings(); }, T().close); return; }
+      if (k === 'replay' || k === 'cg' || k === 'gallery') { w.remove(); openPhone('#/settings/' + k); return; }
+      if (k === 'restart' && confirm(t.restartAsk)) {
+        try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf('riiiize-') === 0) localStorage.removeItem(x); }); } catch (er) {}
+        location.href = location.pathname;
+      }
+    });
+  }
+
+  /* ---- 型態能做的事 ---- */
+  function openPhone(hash) {
+    hide();
+    location.hash = hash || '#/home';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'hub-back';
+    b.innerHTML = ICON.home + '<span>' + esc(T().back) + '</span>';
+    b.addEventListener('click', function () { b.remove(); location.hash = '#/home'; show(); });
+    phone().appendChild(b);
+  }
+  function playScene(id) {
+    if (!window.STORY) return;
+    hide();
+    window.STORY.play(id, function () { show(); });
+  }
+  function seen(id) { var s = window.STORY && window.STORY.seenScenes ? window.STORY.seenScenes() : []; return (s.indexOf ? s.indexOf(id) >= 0 : !!s[id]); }
+  function act(a) {
+    var t = T();
+    if (a.do === 'phone') { openPhone('#/home'); return; }
+    if (a.do === 'app') { openPhone('#/' + (a.app || 'home')); return; }
+    if (a.do === 'wish') { openWish(); return; }
+    if (a.do === 'people') { openPeople(); return; }
+    if (a.do === 'scene') {
+      var list = [].concat(a.scenes || a.scene || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
+        .filter(function (x) { return x.id && ok(x.if) && (D().scenes || {})[x.id] && (x.repeat || !seen(x.id)); });
+      if (list.length) { playScene(list[0].id); return; }
+      pop('<p class="hub-none">' + esc(a.empty || t.empty2) + '</p>');
+    }
+  }
+  function onClick(e) {
+    var b;
+    if ((b = e.target.closest('[data-hub-act]'))) { var f = form(); act((f.acts || [])[+b.dataset.hubAct] || {}); return; }
+    if (!(b = e.target.closest('[data-hub]'))) return;
+    var k = b.dataset.hub;
+    if (k === 'change') openChange();
+    else if (k === 'task') openTask();
+    else if (k === 'people') openPeople();
+    else if (k === 'save') openSave();
+    else if (k === 'settings') openSettings();
+  }
+
+  /* ---- 開始：填資料 → 開場劇情 → 主畫面 ---- */
+  function boot() {
+    var lk = document.getElementById('lock'); if (lk) lk.remove();
+    phone().classList.remove('locked');
+    if (G() && G().setClock) G().setClock((D().intro || {}).dayTime || null);
+    function intro() {
+      var list = [].concat(H().intro || []).filter(function (id) { return (D().scenes || {})[id]; });
+      if (S().hasFlag('hub_intro') || !list.length) { S().setFlag('hub_intro'); show(); return; }
+      var i = 0;
+      (function next() {
+        if (i >= list.length) { S().setFlag('hub_intro'); show(); return; }
+        window.STORY.play(list[i++], next);
+      })();
+    }
+    var F = function (k) { return !G() || !G().feature || G().feature(k); };
+    if (!S().hasFlag('hub_start') && window.INTRO && F('player')) window.INTRO.setup(function () { S().setFlag('hub_start'); intro(); });
+    else { S().setFlag('hub_start'); intro(); }
+  }
+
+  window.HUB = { on: on, boot: boot, show: show, hide: hide, render: render };
+})();

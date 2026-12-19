@@ -859,6 +859,8 @@
    *   往右滑「滑動來停止」→ 鎖定畫面（時間顯示鬧鐘的時間）→ 解鎖後開始第 1 天
    *   「稍後提醒」→ 畫面暗掉，過幾秒再響一次（時間 +9 分鐘） */
   function boot() {
+    // 玩家主畫面（data.js 的 hub）：不跑鬧鐘、鎖定畫面、日程，填完資料就到主畫面（js/hub.js）
+    if (window.HUB && window.HUB.on()) { window.HUB.boot(); return; }
     var fresh = G().day === 1 && G().phase === 'morning' && S();
     if (fresh && !S().hasFlag('alarm_done')) {   // 新遊戲：名字、生日、照片、是否開始 → 鬧鐘
       // 開關：player 關掉 = 不問名字生日照片；alarm 關掉 = 沒有鬧鐘，直接到鎖定畫面

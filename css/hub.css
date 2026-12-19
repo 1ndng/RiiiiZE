@@ -1,0 +1,89 @@
+/* 玩家主畫面（js/hub.js；data.js 有寫 hub 才會出現） */
+.hub { --hl: var(--gl-line, #8fe6cc); --hbg: var(--gl-bg, rgba(222,222,222,.86)); --hink: var(--gl-ink, #3d3340); --hstar: var(--gl-star, #79f2cc); --hdeep: #3aa889;
+  position: absolute; inset: 0; z-index: 47; overflow: hidden; color: var(--hink); background: #222 var(--hub-bg, none) center top / cover no-repeat; animation: vnIn .3s; }
+.hub[hidden] { display: none; }
+#phone.hub-on .statusbar, #phone.hub-on .home-gesture { visibility: hidden; }
+:where(.hub) :where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hub-g, .hub-rb, .hub-me, .hub-pop, .hub-back { background-color: var(--hbg);
+  background-image: linear-gradient(rgba(255,255,255,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px); background-size: 10px 10px;
+  border: 1.5px solid var(--hl); box-shadow: 0 0 14px 3px rgba(255,255,255,.6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.hub-dot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #ff7aa8; border: 1.5px solid #fff; }
+.hub svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 右上：圓鈕 */
+.hub-side { position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); right: 14px; display: flex; flex-direction: column; gap: 12px; }
+.hub-rb { position: relative; width: 54px; height: 54px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 10.5px; }
+.hub-rb:active { transform: scale(.94); }
+
+/* 玩家形象框 */
+.hub-me { position: absolute; left: 14px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); width: 48%; max-width: 200px; height: min(46%, 380px); border-radius: 24px; display: flex; flex-direction: column; align-items: center; padding: 12px 12px 10px; }
+.hub-me::after, .hub-pop::after { content: "\2605"; position: absolute; right: -8px; top: -12px; font-size: 20px; line-height: 1; color: var(--hstar); text-shadow: 0 0 6px #fff; pointer-events: none; }
+.hub-me::before, .hub-pop::before { content: "\2605"; position: absolute; left: -6px; bottom: -9px; font-size: 13px; line-height: 1; color: #fff; text-shadow: 0 0 6px #fff; pointer-events: none; }
+.hub-lb { font-size: 12px; letter-spacing: 2px; padding: 2px 12px; border-radius: 99px; background: rgba(255,255,255,.85); border: 1.2px solid var(--hl); white-space: nowrap; }
+.hub-lb i { font-style: normal; color: var(--hdeep); }
+.hub-pic { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: 12px 2px 2px; }
+.hub-pic img, .hub-ch img { max-width: 100%; max-height: 100%; object-fit: contain; filter: brightness(.72) saturate(1.8) drop-shadow(0 0 1.5px rgba(40,120,100,.6)) drop-shadow(0 0 4px #fff); }
+.hub-say { font-size: 11.5px; line-height: 1.4; text-align: center; margin-top: 8px; padding: 5px 8px; border-radius: 12px; background: rgba(255,255,255,.75); width: 100%; }
+
+/* 形象框右邊：這個型態能做的事＋型態轉換，由上往下、間距一樣 */
+.hub-acts { position: absolute; right: 12px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); left: calc(14px + min(48%, 200px) + 10px); height: min(46%, 380px); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; }
+.hub-btn { position: relative; width: 100%; max-width: 170px; aspect-ratio: 501 / 269; background: var(--hub-btn, rgba(255,255,255,.7)) center / 100% 100% no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--pk-name, #7a3b5e) !important; white-space: nowrap; }
+.hub-btn b { font-size: 16px; font-weight: 600; letter-spacing: 2px; }
+.hub-btn small { font-size: 10px; opacity: .8; margin-top: 1px; }
+.hub-btn:active { transform: scale(.96); }
+.hub-sw .hub-dot { top: 16%; right: 16%; }
+
+/* 彈出的方塊 */
+.hub-pop-wrap { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 24px 20px; background: rgba(60,56,72,.38); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: vnIn .2s; }
+.hub-pop { position: relative; width: 100%; max-height: 100%; border-radius: 24px; padding: 22px 16px 18px; display: flex; flex-direction: column; }
+.hub-pop.hub-tall { height: 100%; }
+.hub-pop h3 { text-align: center; font-size: 18px; font-weight: 600; letter-spacing: 3px; margin: 0; }
+.hub-x { position: absolute; right: 12px; top: 12px; width: 30px; height: 30px; border-radius: 50% !important; background: rgba(255,255,255,.85) !important; border: 1.2px solid var(--hl) !important; font-size: 14px !important; line-height: 1; z-index: 1; }
+.hub-h { text-align: center; font-size: 12px; opacity: .75; margin: 4px 0 0; }
+.hub-none { text-align: center; font-size: 14px; margin: 18px 0 6px; opacity: .8; }
+.hub-sec { font-size: 11px; letter-spacing: 3px; color: var(--hdeep); margin: 16px 4px 6px; }
+.hub-list { border-radius: 16px; background: rgba(255,255,255,.6); border: 1.2px solid var(--hl); overflow-y: auto; }
+.hub-tall .hub-list { flex: none; }
+.hub-tall > .hub-slots { flex: 1; margin-top: 14px; }
+.hub-pop.hub-tall { overflow-y: auto; }
+.hub-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; font-size: 14px; text-align: left; }
+.hub-row + .hub-row { border-top: 1px dashed rgba(61,51,64,.18); }
+.hub-row > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+.hub-row b { font-size: 14.5px; font-weight: 600; }
+.hub-row small { font-size: 12px; opacity: .7; margin-top: 2px; line-height: 1.5; }
+.hub-row em { font-style: normal; font-size: 12.5px; opacity: .7; white-space: nowrap; }
+.hub-red { color: #d0567f !important; }
+.hub-two { display: flex; gap: 6px; }
+.hub-two button { padding: 5px 12px !important; border-radius: 99px !important; background: rgba(255,255,255,.85) !important; border: 1.2px solid var(--hl) !important; font-size: 12.5px !important; }
+.hub-two button + button { background: var(--hl) !important; }
+.hub-tg { position: relative; width: 44px; height: 26px; border-radius: 99px !important; background: rgba(61,51,64,.15) !important; border: 1.2px solid var(--hl) !important; flex: none; }
+.hub-tg::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .15s; }
+.hub-tg.on { background: var(--hl) !important; }
+.hub-tg.on::after { left: 20px; }
+.hub-seg { display: flex; border-radius: 99px; border: 1.2px solid var(--hl); overflow: hidden; }
+.hub-seg button { padding: 4px 12px !important; font-size: 12.5px !important; }
+.hub-seg button.on { background: var(--hl) !important; }
+
+/* 型態轉換：三選一 */
+.hub-chs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.hub-ch { position: relative; aspect-ratio: 1 / 1.3; border-radius: 18px !important; background: rgba(255,255,255,.55) !important; border: 1.5px solid var(--hl) !important; display: flex !important; flex-direction: column; align-items: center; padding: 10px 6px 8px !important; }
+.hub-ch > div { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.hub-ch b { font-size: 14px; margin-top: 4px; }
+.hub-ch small { font-size: 10px; opacity: .7; white-space: nowrap; }
+.hub-ch.on { background: rgba(143,230,204,.55) !important; box-shadow: 0 0 12px 3px rgba(255,255,255,.85); }
+.hub-now { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 10px; padding: 1px 8px; border-radius: 99px; background: var(--hl); white-space: nowrap; }
+.hub-ch .hub-dot { top: 6px; right: 6px; }
+
+/* 任務 */
+.hub-tk { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.65); border: 1.2px solid var(--hl); }
+.hub-tk small { font-size: 11px; color: var(--hdeep); letter-spacing: 2px; }
+.hub-tk b { display: block; font-size: 16px; margin-top: 3px; }
+.hub-tk p { font-size: 12.5px; opacity: .8; margin: 6px 0 0; line-height: 1.6; }
+.hub-done { font-size: 13px; }
+.hub-done div { padding: 7px 4px; border-top: 1px dashed rgba(61,51,64,.2); opacity: .65; display: flex; gap: 6px; }
+.hub-done span { color: var(--hdeep); }
+
+/* 玩手機時：回到主畫面的鈕 */
+.hub-back { position: absolute; z-index: 46; right: 12px; bottom: calc(30px + env(safe-area-inset-bottom, 0px)); height: 40px; padding: 0 14px 0 10px; border-radius: 99px; display: flex; align-items: center; gap: 4px; font: inherit; font-size: 13px; color: var(--gl-ink, #3d3340); }
+.hub-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hub-back { background-color: var(--gl-bg, rgba(222,222,222,.86)); border: 1.5px solid var(--gl-line, #8fe6cc); }
