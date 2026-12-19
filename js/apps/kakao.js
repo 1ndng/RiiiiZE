@@ -33,6 +33,7 @@
     return Math.max(0, Math.min(100, Math.round(window.GAME.stat('aff', f.cast) / max * 100)));
   }
   function heartHTML(f, cls) {
+    if (K().noHeart) return '';   // kakao.noHeart = 名字旁不顯示好感愛心
     var p = affPct(f);
     if (p < 0) return '';
     return '<i class="kk-heart ' + (cls || '') + '" style="--h:' + p + '%" aria-hidden="true">' + HEART + HEART + '</i>';

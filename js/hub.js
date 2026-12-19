@@ -32,6 +32,7 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function store(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
   function ok(c) { return c == null || !G() || !G().check || G().check(c); }
+  function hints() { return H().hints !== false; }   // hub.hints: false = 不顯示淺色說明小字
   function on() { var f = H().forms; return !!(f && f.length); }
   function T() {
     var d = {
@@ -91,10 +92,10 @@
         (say ? '<div class="hub-say">' + esc(say) + '</div>' : '') + '</div>' +
       '<div class="hub-acts">' +
         (f.acts || []).map(function (a, i) {
-          return '<button type="button" class="hub-btn" data-hub-act="' + i + '"><b>' + esc(a.label || '') + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</button>';
+          return '<button type="button" class="hub-btn" data-hub-act="' + i + '"><b>' + esc(a.label || '') + '</b>' + (a.sub && hints() ? '<small>' + esc(a.sub) + '</small>' : '') + '</button>';
         }).join('') +
         (forms().length > 1 ? '<button type="button" class="hub-btn hub-sw" data-hub="change"><b>' + esc(t.change) + '</b>' +
-          '<small>' + esc(t.changeSub || forms().map(function (x) { return x.name; }).join('・')) + '</small>' + (alertOther ? '<i class="hub-dot"></i>' : '') + '</button>' : '') +
+          (hints() ? '<small>' + esc(t.changeSub || forms().map(function (x) { return x.name; }).join('・')) + '</small>' : '') + (alertOther ? '<i class="hub-dot"></i>' : '') + '</button>' : '') +
       '</div>';
   }
   function show() {
@@ -124,12 +125,12 @@
   }
   function openChange() {
     var t = T(), cur = form();
-    var w = pop('<h3>' + esc(t.pick) + '</h3><p class="hub-h">' + esc(t.pickHint) + '</p><div class="hub-chs">' +
+    var w = pop('<h3>' + esc(t.pick) + '</h3>' + (hints() ? '<p class="hub-h">' + esc(t.pickHint) + '</p>' : '') + '<div class="hub-chs">' +
       forms().map(function (f) {
         return '<button type="button" class="hub-ch' + (f === cur ? ' on' : '') + '" data-hub-form="' + esc(f.id) + '">' +
           (f === cur ? '<span class="hub-now">' + esc(t.now) + '</span>' : '') + (f !== cur && f.alert != null && ok(f.alert) ? '<i class="hub-dot"></i>' : '') +
           '<div>' + (f.image ? '<img src="' + esc(f.image) + '" alt="">' : '') + '</div><b>' + esc(f.name) + '</b>' +
-          '<small>' + esc(f.short || (f.acts || []).map(function (a) { return a.label; }).join('・')) + '</small></button>';
+          (hints() ? '<small>' + esc(f.short || (f.acts || []).map(function (a) { return a.label; }).join('・')) + '</small>' : '') + '</button>';
       }).join('') + '</div>', 'hub-pick');
     w.addEventListener('click', function (e) {
       var b = e.target.closest('[data-hub-form]'); if (!b) return;
@@ -306,7 +307,7 @@
           return row('data-hub-rp="' + esc(it.id) + '" data-hub-rpbg="' + esc(it.bg || '') + '"', open ? esc(it.label) + (it.label && it.sub ? '　' : '') + esc(it.sub) : (who ? esc(who) + '　' : '') + lk, open ? '›' : '', !open);
         }).join('') + '</div>';
       } else {
-        html = '<h3>' + esc(t.replay) + '</h3>' + (ct.replayNote ? '<p class="hub-h">' + esc(ct.replayNote) + '</p>' : '') +
+        html = '<h3>' + esc(t.replay) + '</h3>' + (ct.replayNote && hints() ? '<p class="hub-h">' + esc(ct.replayNote) + '</p>' : '') +
           (groups.length ? '<div class="hub-list hub-scroll">' + groups.map(function (gr, i) { return row('data-hub-rcat="' + i + '"', esc(gr.title), esc(cnt(gr)) + ' ›'); }).join('') + '</div>' : '<p class="hub-none">' + esc(t.collectNone) + '</p>');
       }
     } else if (k === 'cg' && C) {
@@ -346,8 +347,12 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'hub-back';
     b.innerHTML = ICON.home + '<span>' + esc(T().back) + '</span>';
-    b.addEventListener('click', function () { b.remove(); location.hash = '#/home'; show(); });
+    // 只在手機主畫面出現（點進 App 就藏起來，回到手機主畫面再出現）
+    var sync = function () { b.hidden = !/^#?\/?(home)?$/.test(location.hash); };
+    b.addEventListener('click', function () { window.removeEventListener('hashchange', sync); b.remove(); location.hash = '#/home'; show(); });
+    window.addEventListener('hashchange', sync);
     phone().appendChild(b);
+    sync();
   }
   function playScene(id) {
     if (!window.STORY) return;

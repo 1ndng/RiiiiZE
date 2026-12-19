@@ -140,3 +140,8 @@
 .hub-cg-t img, .hub-cg-t span { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: rgba(61,51,64,.08); font-size: 14px; opacity: .9; }
 .hub-cg-t b { font-size: 12px; padding: 6px 4px; font-weight: 500; }
 .hub-cg-t[disabled] { opacity: .6; }
+
+/* 主畫面上的字：跟劇情一樣用遊戲的字型（手機介面不變） */
+.hub, .hub-back { font-family: var(--pk-font, "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", "Songti TC", "PMingLiU", serif); }
+.hub :where(button, input, select, textarea) { font-family: inherit; }
+.hub-back[hidden] { display: none !important; }
