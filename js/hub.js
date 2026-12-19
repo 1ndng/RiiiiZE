@@ -71,6 +71,7 @@
     return true;
   }
   function inSet(k) { return [].concat(H().inSettings || []).indexOf(k) >= 0; }   // hub.inSettings: ["save", "title"] = 這些按鈕不放右邊，改放在設定裡
+  function setHide(k) { return [].concat(H().settingsHide || []).indexOf(k) >= 0; }   // hub.settingsHide: ["replay", "gallery"] = 設定裡先不顯示這些
   function formOpen(f) { return f.open == null || ok(f.open); }   // 型態寫 open: 條件 = 條件成立才能切換（沒成立：變灰，點了顯示 lockText）
   function live(x) { return ok(x.if) && !(x.done != null && ok(x.done)); }
   function task() { return (H().tasks || []).filter(function (x) { return !x.pin && live(x); })[0] || null; }
@@ -300,7 +301,7 @@
         (lang ? '<div class="hub-row"><span>' + esc(t.lang) + '</span><span class="hub-seg" data-noconv><button type="button" class="' + (lang.lang !== 'cn' ? 'on' : '') + '" data-hub-set="tw">' + esc(t.langTw) + '</button><button type="button" class="' + (lang.lang === 'cn' ? 'on' : '') + '" data-hub-set="cn">' + esc(t.langCn) + '</button></span></div>' : '') +
       '</div>' +
       '<div class="hub-sec">' + esc(t.secMe) + '</div><div class="hub-list">' + go('name', t.name, pl.name || '') + '</div>' +
-      '<div class="hub-sec">' + esc(t.secCollect) + '</div><div class="hub-list">' + (window.SOSHO_COLLECT ? go('replay', t.replay) + go('cg', t.cg) : '') + (window.ENDING ? go('gallery', t.gallery) : '') + '</div>' +
+      '<div class="hub-sec">' + esc(t.secCollect) + '</div><div class="hub-list">' + (window.SOSHO_COLLECT ? (setHide('replay') ? '' : go('replay', t.replay)) + (setHide('cg') ? '' : go('cg', t.cg)) : '') + (window.ENDING && !setHide('gallery') ? go('gallery', t.gallery) : '') + '</div>' +
       '<div class="hub-sec">' + esc(t.secOther) + '</div><div class="hub-list">' +
         (dev.name ? '<div class="hub-row"><span>' + esc(t.dev) + '</span><em>' + esc(dev.name) + '</em></div>' : '') +
         (dev.version ? '<div class="hub-row"><span>' + esc(t.version) + '</span><em>' + esc(dev.version) + '</em></div>' : '') +
