@@ -108,7 +108,7 @@
     var t = T(), el = document.createElement('div'), phone = document.getElementById('phone');
     var bg = t.bg || (D().home || {}).wallpaper || '', bx = t.box || null;
     // 可選：fill = 標題圖填滿螢幕（上面對齊，多的從下面／兩邊裁掉，不留模糊邊）；stack = 框裡按鈕由上往下排、字橫寫；btnImg = 按鈕用這張圖（去背 PNG）
-    el.className = 'title-scr' + (t.fill ? ' title-fill' : '') + (t.stack ? ' title-stack' : '');
+    el.className = 'title-scr' + (t.fill ? ' title-fill' : '') + (t.stack ? ' title-stack' : '') + (t.loadStyle === 'glass' ? ' title-gload' : '');   // loadStyle: "glass" = 讀取條用方格玻璃風（和主畫面一樣）
     if (t.btnImg) {
       // 寫成完整網址：CSS 變數裡的相對路徑會被當成 css/ 資料夾底下
       var bAbs = String(t.btnImg); try { bAbs = new URL(bAbs, location.href).href; } catch (e) {}
