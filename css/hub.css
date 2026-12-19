@@ -170,3 +170,5 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 .hub-map-go { display: block; width: 100%; margin-top: 10px; padding: 9px 0 !important; border-radius: 99px !important; background: var(--hl) !important; font-size: 14px !important; letter-spacing: 2px; }
 .hub-map-toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 10px 18px; border-radius: 99px; background: rgba(255,255,255,.94); border: 1.5px solid var(--hl); font-size: 14px; white-space: nowrap; }
 .hub-map-sheet[hidden], .hub-map-toast[hidden] { display: none; }
+.hub-pre { position: absolute; inset: 0; z-index: 90; background: #fff center / cover no-repeat; }
+.hub-preon .vn-name { background: rgba(255,255,255,.12) !important; }

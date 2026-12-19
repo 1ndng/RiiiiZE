@@ -470,7 +470,12 @@
       })();
     }
     var F = function (k) { return !G() || !G().feature || G().feature(k); };
-    if (!S().hasFlag('hub_start') && window.INTRO && F('player')) window.INTRO.setup(function () { S().setFlag('hub_start'); intro(); });
+    if (!S().hasFlag('hub_start') && window.INTRO && F('player')) {
+      // preBg：填名字那幾步的背景（蓋住後面的手機畫面）；沒寫 = 跟以前一樣看到手機
+      var pre = null;
+      if (H().preBg) { pre = document.createElement('div'); pre.className = 'hub-pre'; pre.style.backgroundImage = 'url("' + abs(H().preBg) + '")'; phone().appendChild(pre); phone().classList.add('hub-preon'); }
+      window.INTRO.setup(function () { if (pre) { pre.remove(); phone().classList.remove('hub-preon'); } S().setFlag('hub_start'); intro(); });
+    }
     else { S().setFlag('hub_start'); intro(); }
   }
 
