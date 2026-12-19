@@ -15,6 +15,7 @@
  *                   scene = 播劇情（scenes: [{ id, if }]，播第一個條件成立、還沒看過的；都看過 = 顯示 empty）；
  *                   wish = 傾聽祈願（hub.wishes）；people = 人物資訊
  *     tasks: [ { id, title, hint, if: 條件, done: 條件 } ],   // 當前任務 = 第一個 if 成立、done 還不成立的
+ *     people: { m1: { … } },                        // 人物資訊卡＋詳情頁（見 openPeople 上面）
  *     wishes: [ { cast: "m1", text: "希望……", if: 條件, scene: "劇情 id" } ],
  *     text: { … }                                  // 介面上的字（見下面 T()）
  *   }
@@ -37,7 +38,7 @@
       task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
       pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
       taskNow: '當前任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
-      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物',
+      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。',
       saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
       setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
       sound: '音效', buzz: '震動', lang: '文字', langTw: '繁體', langCn: '简体', name: '玩家名字', rename: '改名字',
@@ -144,7 +145,74 @@
           : '<p class="hub-none">' + esc(t.taskNone) + '</p>') +
       (dn.length ? '<div class="hub-sec">' + esc(t.taskDone) + '</div><div class="hub-done">' + dn.map(function (x) { return '<div><span>✓</span>' + esc(x.title) + '</div>'; }).join('') + '</div>' : ''));
   }
+  /* ---- 人物（hub.people 有寫 = 資訊卡＋詳情頁；沒寫 = 簡單列表） ----
+   *   people: { m1: { card: "圖", cardY: 26, cardZoom: 64, sec: "分組標題", title: "卡片上的名字",
+   *                   full: "全名", tags: "二年級、籃球社", intro: "簡介", bg: "詳情頁的圖（沒寫 = 用 card）",
+   *                   stats: [ { label: "好感度", kind: "aff" | "pair" | "vars", id: "m2" 或 "m1-m2", max: 100, color: "mint" } ],
+   *                   mem: true, memories: ["劇情 id" 或 { scene, title }] } }   // mem = 有「回憶」按鈕；看過的劇情可以重看（回想模式，不改進度）
+   */
+  function peopleList() {
+    var P = H().people || {};
+    return (D().cast || []).filter(function (c) { return P[c.id] && !P[c.id].hide; }).map(function (c) { return { c: c, p: P[c.id] }; });
+  }
+  function statBars(p, cls) {
+    var st = p.stats || []; if (!Array.isArray(st)) st = Object.keys(st).sort().map(function (k) { return st[k]; });
+    return st.filter(function (x) { return x && x.label; }).map(function (x) {
+      var v = G() ? G().stat(x.kind || 'aff', x.id) : 0, mx = +x.max || 100;
+      return '<div class="hub-bar' + (x.color === 'mint' ? ' mint' : '') + (cls ? ' ' + cls : '') + '"><span>' + esc(x.label) + '</span><u style="--v:' + Math.max(0, Math.min(100, v / mx * 100)) + '%"></u><em>' + v + '</em></div>';
+    }).join('');
+  }
+  function cardBg(p) {
+    if (!p.card) return '';
+    var y = p.cardY != null && p.cardY !== '' ? +p.cardY : 30, z = p.cardZoom != null && p.cardZoom !== '' ? +p.cardZoom : 64;
+    return ' style="background-image:url(&quot;' + esc(abs(p.card)) + '&quot;);background-size:' + z + '% auto;background-position:right ' + y + '%"';
+  }
   function openPeople() {
+    if (!peopleList().length) return openPeopleOld();
+    var t = T(), sec = null;
+    var w = pop('<h3>' + esc(t.peopleTitle) + '</h3><div class="hub-pc-list">' + peopleList().map(function (x) {
+      var h = '';
+      if ((x.p.sec || '') !== (sec || '')) { sec = x.p.sec || ''; if (sec) h += '<div class="hub-sec">' + esc(sec) + '</div>'; }
+      return h + '<button type="button" class="hub-pc' + (x.p.card ? '' : ' plain') + '" data-hub-pc="' + esc(x.c.id) + '"' + cardBg(x.p) + '><span class="hub-pc-t"><b>' +
+        esc(x.p.title || x.c.short || x.c.name).replace(/ ?× ?/, '<i>×</i>') + '</b>' + statBars(x.p) + '</span><span class="hub-pc-ar">›</span></button>';
+    }).join('') + '</div>', 'hub-tall hub-people');
+    w.addEventListener('click', function (e) { var b = e.target.closest('[data-hub-pc]'); if (b) openPerson(b.dataset.hubPc); });
+  }
+  function bdText(c) { var m = /^(\d{1,2})-(\d{1,2})$/.exec(c.birthday || ''); return m ? fmt(T().bday, { m: +m[1], d: +m[2] }) : ''; }
+  function openPerson(id) {
+    var t = T(), c = castOf(id), p = (H().people || {})[id]; if (!c || !p) return;
+    var tags = [bdText(c)].concat(String(p.tags || '').split(/[、,，\n]+/)).map(function (s) { return s.trim(); }).filter(Boolean);
+    var mem = [].concat(p.memories || []).map(function (m) { return typeof m === 'string' ? { scene: m } : m; }).filter(function (m) { return m && (D().scenes || {})[m.scene]; });
+    var d = document.createElement('div');
+    d.className = 'hub-det';
+    var bg = p.bg || p.card;
+    d.innerHTML = (bg ? '<div class="hub-det-bg" style="background-image:url(&quot;' + esc(abs(bg)) + '&quot;)"></div>' : '') +
+      '<button type="button" class="hub-det-back" data-hub-dback>‹ ' + esc(t.peopleTitle) + '</button>' +
+      '<div class="hub-det-card"><h2>' + esc(c.short || c.name) + (p.full ? '<small>' + esc(p.full) + '</small>' : '') + '</h2>' +
+      (tags.length ? '<div class="hub-tags">' + tags.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
+      (p.intro ? '<p class="hub-intro">' + esc(p.intro) + '</p>' : '') + statBars(p, 'big') +
+      (p.mem ? '<button type="button" class="hub-mem-btn" data-hub-mem><b>' + esc(t.memories) + '</b><small>' + mem.filter(function (m) { return seen(m.scene); }).length + ' / ' + mem.length + '</small></button>' : '') +
+      '</div>';
+    d.addEventListener('click', function (e) {
+      if (e.target.closest('[data-hub-dback]')) { d.remove(); return; }
+      if (e.target.closest('[data-hub-mem]')) openMemories(c, mem);
+    });
+    el.appendChild(d);
+  }
+  function openMemories(c, mem) {
+    var t = T(), sc = D().scenes || {};
+    var first = function (id) { var st = (sc[id] || []).filter(function (x) { return x && x.text; })[0]; return st ? (window.STORY.fill ? window.STORY.fill(st.text) : st.text) : id; };
+    var w = pop('<h3>' + esc(fmt(t.memTitle, { name: c.short || c.name })) + '</h3>' + (mem.length ? '<div class="hub-list">' + mem.map(function (m) {
+      var s = seen(m.scene);
+      return '<button type="button" class="hub-row' + (s ? '' : ' hub-lock') + '"' + (s ? ' data-hub-replay="' + esc(m.scene) + '"' : '') + '><span><b>' + esc(s ? (m.title || first(m.scene)) : t.memLocked) + '</b></span>' + (s ? '<em>›</em>' : '') + '</button>';
+    }).join('') + '</div>' : '<p class="hub-none">' + esc(t.memNone) + '</p>'));
+    w.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hub-replay]'); if (!b || !window.STORY) return;
+      w.remove(); hide();
+      window.STORY.replay(b.dataset.hubReplay, function () { show(); });
+    });
+  }
+  function openPeopleOld() {
     var t = T(), ps = (D().game || {}).peopleStats || {}, aff = ps.aff || '好感度';
     var list = (D().cast || []).filter(function (c) { return !c.hideHub; });
     pop('<h3>' + esc(t.peopleTitle) + '</h3><div class="hub-list">' + list.map(function (c) {

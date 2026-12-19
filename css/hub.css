@@ -87,3 +87,41 @@
 .hub-back { position: absolute; z-index: 46; right: 12px; bottom: calc(30px + env(safe-area-inset-bottom, 0px)); height: 40px; padding: 0 14px 0 10px; border-radius: 99px; display: flex; align-items: center; gap: 4px; font: inherit; font-size: 13px; color: var(--gl-ink, #3d3340); }
 .hub-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .hub-back { background-color: var(--gl-bg, rgba(222,222,222,.86)); border: 1.5px solid var(--gl-line, #8fe6cc); }
+
+/* 人物：資訊卡（hub.people） */
+.hub-people h3 { margin-bottom: 4px; }
+.hub-pc-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+.hub-pc-list .hub-sec { margin: 8px 4px -2px; }
+.hub-pc { position: relative; display: block !important; width: 100%; height: 104px; flex: none; border-radius: 18px !important; overflow: hidden; text-align: left; background-color: rgb(240,240,240) !important; background-repeat: no-repeat !important; border: 1.5px solid #fff !important; box-shadow: 0 0 0 1.2px var(--hl), 0 0 10px 2px rgba(255,255,255,.6); }
+.hub-pc::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(240,240,240) 0%, rgb(240,240,240) 38%, rgba(240,240,240,.85) 46%, rgba(240,240,240,0) 66%); }
+.hub-pc.plain { height: auto; } .hub-pc.plain::before { display: none; }
+.hub-pc-t { position: absolute; left: 14px; top: 12px; width: 44%; }
+.hub-pc.plain .hub-pc-t { position: static; display: block; width: auto; padding: 12px 40px 12px 14px; }
+.hub-pc-t b { display: block; font-size: 15px; font-weight: 600; letter-spacing: 1px; margin-bottom: 6px; white-space: nowrap; }
+.hub-pc-t b i { font-style: normal; color: var(--hdeep); margin: 0 4px; }
+.hub-pc-ar { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #fff; font-size: 22px; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.hub-pc.plain .hub-pc-ar { color: inherit; opacity: .45; text-shadow: none; }
+.hub-bar { display: flex; align-items: center; gap: 6px; font-size: 11.5px; margin-top: 5px; }
+.hub-bar span { width: 38px; flex: none; opacity: .75; }
+.hub-bar u { flex: 1; height: 7px; border-radius: 99px; background: rgba(61,51,64,.12); overflow: hidden; text-decoration: none; }
+.hub-bar u::after { content: ""; display: block; height: 100%; width: var(--v); border-radius: 99px; background: linear-gradient(90deg, #ffb3cf, #ff7aa8); }
+.hub-bar.mint u::after { background: linear-gradient(90deg, #b8f5e2, #4fd1ab); }
+.hub-bar em { font-style: normal; width: 24px; text-align: right; opacity: .8; }
+.hub-bar.big { font-size: 13px; margin-top: 8px; } .hub-bar.big span { width: 50px; } .hub-bar.big u { height: 9px; }
+
+/* 人物：詳情頁 */
+.hub-det { position: absolute; inset: 0; z-index: 5; animation: vnIn .2s; }
+.hub-det-bg { position: absolute; inset: 0; background: center top / cover no-repeat; }
+.hub-det-back { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); left: 14px; padding: 6px 14px !important; border-radius: 99px !important; font-size: 13px !important; }
+.hub-det-card { position: absolute; left: 14px; right: 14px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); border-radius: 24px; padding: 16px 16px 14px; }
+.hub-det-back, .hub-det-card { background-color: var(--hbg); background-image: linear-gradient(rgba(255,255,255,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px); background-size: 10px 10px; border: 1.5px solid var(--hl) !important; box-shadow: 0 0 14px 3px rgba(255,255,255,.6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.hub-det-card::after { content: "\2605"; position: absolute; right: -8px; top: -12px; font-size: 20px; line-height: 1; color: var(--hstar); text-shadow: 0 0 6px #fff; }
+.hub-det-card::before { content: "\2605"; position: absolute; left: -6px; bottom: -9px; font-size: 13px; line-height: 1; color: #fff; text-shadow: 0 0 6px #fff; }
+.hub-det-card h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: 3px; }
+.hub-det-card h2 small { font-size: 12.5px; opacity: .7; letter-spacing: 1px; margin-left: 8px; font-weight: 400; }
+.hub-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.hub-tags span { font-size: 12px; padding: 2px 10px; border-radius: 99px; background: rgba(255,255,255,.75); border: 1.2px solid var(--hl); }
+.hub-intro { font-size: 12.5px; line-height: 1.7; margin: 9px 0 0; opacity: .85; white-space: pre-line; }
+.hub-mem-btn { display: flex !important; flex-direction: column; align-items: center; width: 100%; margin-top: 12px; padding: 8px 0 !important; border-radius: 14px !important; background: rgba(255,255,255,.7) !important; border: 1.2px solid var(--hl) !important; font-size: 13px !important; }
+.hub-mem-btn small { font-size: 11px; opacity: .65; }
+.hub-lock { opacity: .55; }
