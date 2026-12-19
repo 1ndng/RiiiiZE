@@ -99,16 +99,26 @@
     try { skip = sessionStorage.getItem(SKIP) === '1'; sessionStorage.removeItem(SKIP); } catch (e) {}
     if (skip) { done(); return; }
     var t = T(), el = document.createElement('div'), phone = document.getElementById('phone');
-    el.className = 'title-scr';
     var bg = t.bg || (D().home || {}).wallpaper || '', bx = t.box || null;
+    // 可選：fill = 標題圖填滿螢幕（上面對齊，多的從下面／兩邊裁掉，不留模糊邊）；stack = 框裡按鈕由上往下排、字橫寫；btnImg = 按鈕用這張圖（去背 PNG）
+    el.className = 'title-scr' + (t.fill ? ' title-fill' : '') + (t.stack ? ' title-stack' : '');
+    if (t.btnImg) {
+      // 寫成完整網址：CSS 變數裡的相對路徑會被當成 css/ 資料夾底下
+      var bAbs = String(t.btnImg); try { bAbs = new URL(bAbs, location.href).href; } catch (e) {}
+      el.style.setProperty('--tbtn', 'url("' + bAbs.replace(/["\\]/g, '') + '")');
+      var bim = new Image(); bim.onload = function () { if (bim.naturalWidth) el.style.setProperty('--tbr', bim.naturalWidth + ' / ' + bim.naturalHeight); }; bim.src = t.btnImg;   // 按鈕長寬照圖
+    }
     // 標題圖照 9:16 完整顯示（不裁切）；螢幕比例不同時，旁邊用同一張圖模糊填滿
     // 有 box（圖上的框）→ 按鈕放進框裡、不打遊戲名稱；沒有 box → 跟以前一樣置中顯示名稱和按鈕
     el.innerHTML = '<div class="title-blur" style="background-image:url(\'' + esc(bg) + '\')"></div>' +
       '<div class="title-art" style="background-image:url(\'' + esc(bg) + '\')">' +
+        (t.fill ? '<img class="title-ratio" alt="" src="' + esc(bg) + '">' : '') +   // 讀圖的長寬比，框才會對在圖上同一個地方
         (bx ? '<div class="title-box" style="left:' + bx.left + '%;top:' + bx.top + '%;width:' + bx.width + '%;height:' + bx.height + '%"></div>' : '') +
         (t.credit ? '<div class="title-credit">' + esc(t.credit) + '</div>' : '') +   // 最下面粉色花邊上方的小字（比照 SOSHO 論壇頁面底部）
       '</div><div class="title-layer"></div>';
     var box = el.querySelector('.title-box'), layer = el.querySelector('.title-layer');
+    var rimg = el.querySelector('.title-ratio');
+    if (rimg) { var setR = function () { if (rimg.naturalWidth) rimg.parentNode.style.setProperty('--tr', rimg.naturalWidth + ' / ' + rimg.naturalHeight); }; if (rimg.complete) setR(); else rimg.onload = setR; }
     phone.appendChild(el);
     phone.classList.add('story-full');
     void el.offsetWidth; el.classList.add('show');
@@ -141,7 +151,7 @@
       var b = function (act, label, enabled, extra) {
         return '<button type="button" class="title-v"' + (enabled ? ' data-t="' + act + '"' : ' disabled') + '>' + esc(label) + (extra ? '<small>' + esc(extra) + '</small>' : '') + '</button>';
       };
-      var btns = '<div class="title-btns title-row">' +
+      var btns = '<div class="title-btns ' + (t.stack ? 'title-col' : 'title-row') + '">' +
         b(prog ? 'restart' : 'go', t.btnStart, true) +
         b('go', t.btnCont, prog) +
         b('load', t.btnLoad, !!any) +
