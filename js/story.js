@@ -787,8 +787,9 @@
   if (window.GAME) {
     // 第一次開始：先輸入名字
     window.GAME.onPhase('morning', function (done) {
-      if (!playerName()) askName(function () { if ((load(PKEY, {}) || {}).birthday) done(); else askBirthday(done); });
-      else if (!(load(PKEY, {}) || {}).birthday) askBirthday(done);
+      var noB = window.INTRO && window.INTRO.skips && window.INTRO.skips('birthday');   // intro.skip 有 birthday：不問生日
+      if (!playerName()) askName(function () { if (noB || (load(PKEY, {}) || {}).birthday) done(); else askBirthday(done); });
+      else if (!noB && !(load(PKEY, {}) || {}).birthday) askBirthday(done);
       else done();
     });
     ['morning', 'afterschool'].forEach(function (ph) {

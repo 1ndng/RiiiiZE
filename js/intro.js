@@ -18,6 +18,7 @@
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function player() { return load(PKEY, {}) || {}; }
+  function skips(k) { return ((D().intro || {}).skip || []).indexOf(k) >= 0; }
   function T() {
     var t = (D().intro || {}).text || {}, d = {
       photoTitle: '上傳你的照片', photoHint: 'IG以及X的頭貼之後可以更改；\nkakao talk的頭貼無法更改。', pick: '選擇照片', remove: '移除', next: '下一步', change: '換一張',
@@ -206,7 +207,7 @@
   function askStart(back, go) {
     var t = T(), pl = player(), b = /(\d+)-(\d+)/.exec(pl.birthday || '');
     var w = card('<b>' + esc(t.startTitle) + '</b>' +
-      '<div class="ob-sum"><img src="' + esc(pl.avatar || DEFAULT_AVATAR) + '" alt=""><span><strong>' + esc(pl.name || '') + '</strong>' +
+      '<div class="ob-sum">' + (skips('photo') ? '' : '<img src="' + esc(pl.avatar || DEFAULT_AVATAR) + '" alt="">') + '<span><strong>' + esc(pl.name || '') + '</strong>' +
       (b ? '<small>' + (+b[1]) + '月' + (+b[2]) + '日</small>' : '') + '</span></div>' +
       '<p>' + esc(t.startHint) + '</p>' +
       '<div class="ob-btns"><button type="button" data-ob-back>' + esc(t.back) + '</button><button type="submit">' + esc(t.start) + '</button></div>');
@@ -217,24 +218,29 @@
   function setup(done) {
     var t = T(), pl = player();
     // 時間循環的第二輪以後：名字、生日、頭貼都還在 → 直接響鬧鐘
-    if (pl.name && pl.birthday && window.GAME && window.GAME.loop() > 1) { done(); return; }
+    if (pl.name && (pl.birthday || skips('birthday')) && window.GAME && window.GAME.loop() > 1) { done(); return; }
     // 名字那頁按上一步：清掉填到一半的資料（名字、生日、照片），標題畫面就跟第一次打開一樣
     function toTitle() {
       try { localStorage.removeItem(PKEY); } catch (e) {}
       applyAvatar();
       if (window.TITLE) window.TITLE.show(name); else name();
     }
-    function name() { window.STORY.askName(bday, toTitle, t.back); }
-    function bday() { window.STORY.askBirthday(photo, name, t.back); }
-    function photo() { askPhoto(block, bday); }
+    // intro.skip：["birthday", "photo"] = 不問生日／不上傳照片（跳過那一頁，上一步也跳過）
+    var noB = skips('birthday'), noP = skips('photo');
+    function name() { window.STORY.askName(noB ? afterB : bday, toTitle, t.back); }
+    function bday() { window.STORY.askBirthday(afterB, name, t.back); }
+    function afterB() { if (noP) block(); else photo(); }
+    function beforeP() { if (noB) name(); else bday(); }
+    function photo() { askPhoto(block, beforeP); }
+    function beforeBlock() { if (noP) beforeP(); else photo(); }
     // 作者疊甲（有寫才出現）→ 準備好遊玩了嗎？
     function start(back) {
       var n = (D().intro || {}).notice, has = n && (n.title || n.text);
       askNotice(function () { askStart(function () { if (has) start(back); else back(); }, done); }, back);
     }
     function block() {   // 照片 → 不想配對的組合 → 準備好遊玩了嗎？（配對禁止先不用：照片 → 準備好遊玩了嗎？）
-      if (window.GAME && window.GAME.blockOn && !window.GAME.blockOn()) { start(photo); return; }
-      askBlock(function () { start(block); }, photo);
+      if (window.GAME && window.GAME.blockOn && !window.GAME.blockOn()) { start(beforeBlock); return; }
+      askBlock(function () { start(block); }, beforeBlock);
     }
     name();
   }
@@ -330,6 +336,7 @@
     toAvatar: toAvatar, setId: setId, myId: myId, setAppAvatar: setAppAvatar,
     exploring: function () { return exploring; },
     // 鎖定畫面密碼：玩家生日（月月日日）
+    skips: skips,
     passcode: function () { var b = player().birthday || ''; return b ? b.replace('-', '') : ''; }
   };
 })();
