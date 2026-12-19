@@ -85,12 +85,13 @@
     return findFriend(id) || groups().filter(function (g) { return String(g.id) === String(id); })[0];
   }
   // 聊天列表的頭像：群組用成員頭像拼起來
+  function AV(a) { return a || 'images/default_avatar.png'; }   // 沒設頭貼 → 預設頭貼（不顯示破圖）
   function roomAvatar(f, cls) {
-    if (!f.group) return '<img class="' + cls + '" src="' + esc(f.avatar) + '" alt="">';
+    if (!f.group) return '<img class="' + cls + '" src="' + esc(AV(f.avatar)) + '" alt="">';
     var ms = f.members.slice(0, 4);
     // 群組頭貼：成員的圓形大頭照疊在一起（2 人斜對角、3 人三角形、4 人田字）
     return '<span class="' + cls + ' kk-gav n' + ms.length + '">' + ms.map(function (m) {
-      return '<img src="' + esc(m.avatar) + '" alt="">';
+      return '<img src="' + esc(AV(m.avatar)) + '" alt="">';
     }).join('') + '</span>';
   }
   // 最後一則訊息的時間：最後一條日期線＋那則的時間（上午／下午 h:mm）；玩家自己傳過訊息的聊天室算最新
@@ -247,7 +248,7 @@
       } else {
         var who = f.group ? (findFriend(m.from) || { name: m.from, avatar: '' }) : f;   // 群組：照 from 找是誰說的
         out += '<div class="kk-msg them' + (first ? ' first' : '') + '">' +
-          (first ? '<img class="kk-av" src="' + esc(who.avatar) + '" alt=""' + (who.id ? ' data-kprof="' + esc(who.id) + '"' : '') + '>' : '<span class="kk-av"></span>') +
+          (first ? '<img class="kk-av" src="' + esc(AV(who.avatar)) + '" alt=""' + (who.id ? ' data-kprof="' + esc(who.id) + '"' : '') + '>' : '<span class="kk-av"></span>') +
           '<div class="kk-them-col">' +
             (first ? '<div class="kk-name">' + esc(who.name) + (m.time && !m.typing ? '<i class="kk-ntime"> [' + esc(m.time) + ']:</i>' : '') + '</div>' : '') +   // 時間：像素風才顯示
             '<div class="kk-row">' + contentHTML(m, first) +
@@ -955,10 +956,10 @@
     p.className = 'kk-prof';
     function paint(editing) {
       p.innerHTML =
-        '<div class="kk-prof-bg" style="background-image:url(&quot;' + esc(f.avatar) + '&quot;)"></div>' +
+        '<div class="kk-prof-bg" style="background-image:url(&quot;' + esc(AV(f.avatar)) + '&quot;)"></div>' +
         '<button type="button" class="kk-prof-x" data-kpclose aria-label="close">' + ICON.close + '</button>' +
         '<div class="kk-prof-main">' +
-          '<img src="' + esc(f.avatar) + '" alt="">' +
+          '<img src="' + esc(AV(f.avatar)) + '" alt="">' +
           (editing
             ? '<form class="kk-prof-edit" autocomplete="off"><input name="n" maxlength="20" value="' + esc(f.name) + '" placeholder="' + esc(f._name || '') + '">' +
                 '<button type="submit">' + esc(t.nickDone || '完成') + '</button></form>' +
