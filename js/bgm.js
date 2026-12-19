@@ -7,6 +7,7 @@
  *   main   主線音樂：開場（鬧鐘之後）、主線、日程劇情、每週回顧、每月安排、每晚聊天、生日、節日
  *   aff    好感度音樂：星期日白天（開頭、選人、出門）、14 日送禮、友誼線／愛情線／CP 線
  *   home   自由探索手機的時間
+ *   all    全部場景都放這首（有寫就蓋過下面幾首；鬧鐘、來電、介紹影片照舊）
  *   awake  覺醒音樂：找到線索後的反應（強制聊天／留言、awake_ 劇情）、結局（最後的選擇、結局、後日談）
  *   音效（game.sounds）：message = KakaoTalk 收到訊息（跟震動一樣，1.5 秒內只響一次）
  *   「音效」關掉 → 全部不放；切換頁籤（看不到網頁）→ 暫停；換天的黑畫面 → 不換曲
@@ -62,6 +63,8 @@
   function want() {
     if (!soundOn() || document.hidden) return null;
     if (document.documentElement.classList.contains('pk-music-playing')) return null;   // 手機裡的「音樂」App 正在放歌（js/engine/music.js）
+    // music.all：整個遊戲（標題頁開始、所有場景）都放同一首；鬧鐘、來電、介紹影片照舊
+    if (cfg().all && !document.querySelector('.alarm:not(.sleeping), #kc.ringing, .vn-intro')) return 'all';
     if (document.querySelector('.title-scr, .vn-name')) return 'title';
     var al = document.querySelector('.alarm');
     if (al) return al.classList.contains('sleeping') ? null : 'alarm';
