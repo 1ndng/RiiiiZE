@@ -250,6 +250,7 @@ button.kk-mem { width: 100%; background: none; border: 0; font: inherit; text-al
 .kk-prof { position: absolute; inset: 0; z-index: 40; overflow: hidden; color: #fff; background: #4a4f57; opacity: 0; transition: opacity .2s; }
 .kk-prof.show { opacity: 1; }
 .kk-prof-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(26px) brightness(.55); }
+.kk-prof-bg.own { inset: 0; filter: brightness(.8); }
 .kk-prof > *:not(.kk-prof-bg) { position: relative; }
 .kk-prof-x { position: absolute !important; top: 52px; left: 12px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #fff; background: none; border: 0; }
 .kk-prof-x svg { width: 24px; height: 24px; }

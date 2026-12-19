@@ -108,6 +108,7 @@
       var kk = ph.kakao || {};
       D.kakao = Object.assign({}, phoneSaved.kakao || {}, { friends: [], groups: [], live: [], dayChats: [], incoming: [], me: null, photoReplies: {}, shareReplies: {}, chatPhotos: false }, kk);
       D.kakao.friends = (D.kakao.friends || []).map(function (f) { return Object.assign({ olderHidden: false }, f); });
+      linkKakao(m.owner, phoneSaved.kakao || {});
       D.photos = Object.assign({}, phoneSaved.photos || {}, { photos: [], albums: [], hiddenPasscode: undefined }, ph.photos || {});
       D.notes = Object.assign({}, phoneSaved.notes || {}, { notes: [] }, ph.notes || {});
       ['phone', 'sms', 'music', 'shop'].forEach(function (k) { var x = phoneSaved[k] || {}; D[k] = Object.assign({ text: x.text }, k === 'music' || k === 'shop' ? { name: x.name, sub: x.sub, currency: x.currency } : {}, ph[k] || {}); });
@@ -118,6 +119,31 @@
     var ph0 = document.getElementById('phone'); if (ph0) ph0.classList.toggle('phone-other', !!ph);
     try { if (typeof applyMine === 'function' && D.instagram) applyMine(); } catch (e) {}   // IG：成員帳號自己發的貼文、限動
     if ($('#home')) renderHome();
+  }
+  // 成員的手機和玩家的手機連動：玩家手機裡「和他的一對一」「有他的群組」，他的手機也有，內容一樣（他說的在右邊）
+  //   打開成員手機的那一刻照玩家目前的聊天紀錄（data.js 的訊息＋玩家實際聊到的）產生；只能看，不能打字
+  function linkKakao(owner, PK) {
+    var pst = {}, pl = {};
+    try { pst = JSON.parse(localStorage.getItem('riiiize-kakao')) || {}; } catch (e) {}
+    try { pl = JSON.parse(localStorage.getItem('riiiize-player')) || {}; } catch (e) {}
+    var pm = pst.msgs || {}, PL = '__player';
+    var plF = { id: PL, name: pl.name || ((PK.text || {}).meName) || '我', avatar: pl.avatar || 'images/default_avatar.png' };
+    var mine = (PK.friends || []).filter(function (f) { return f.cast === owner; })[0];
+    if (!mine) return;
+    var nofx = function (x) { var o = Object.assign({}, x); delete o.choices; delete o.effects; delete o.flag; delete o.clue; return o; };
+    function flip1(x) { if (!x || x.date || x.system) return x; var o = nofx(x); o.from = x.from === 'me' ? 'them' : 'me'; return o; }
+    function flipG(x) { if (!x || x.date || x.system) return x; var o = nofx(x); o.from = x.from === mine.id ? 'me' : x.from === 'me' ? PL : x.from; return o; }
+    var have = {}; (D.kakao.friends || []).concat(D.kakao.groups || []).forEach(function (r) { have[r.id] = 1; });
+    if (!have[PL]) D.kakao.friends.push({ id: PL, name: plF.name, avatar: plF.avatar, linked: true, noCall: true, olderHidden: mine.olderHidden, unread: 0,
+      messages: (mine.messages || []).map(flip1), linkedExtra: (pm[mine.id] || []).map(flip1), replies: [], defaultReply: [] });
+    var byId = {}; (PK.friends || []).forEach(function (f) { byId[f.id] = f; });
+    (PK.groups || []).forEach(function (g) {
+      if (have[g.id] || (g.members || []).indexOf(mine.id) < 0) return;
+      var people = {}; people[PL] = plF;
+      var mem = (g.members || []).filter(function (id) { return id !== mine.id; }).map(function (id) { if (byId[id]) people[id] = { id: id, name: byId[id].name, avatar: byId[id].avatar, cast: byId[id].cast }; return id; });
+      D.kakao.groups = (D.kakao.groups || []).concat([{ id: g.id, name: g.name, members: [PL].concat(mem), people: people, linked: true, noCall: true, olderHidden: g.olderHidden, unread: 0,
+        messages: (g.messages || []).map(flipG), linkedExtra: (pm[g.id] || []).map(flipG), replies: [], defaultReply: [] }]);
+    });
   }
   // 拿著成員的手機：App 的紀錄（已讀、按讚、看過…）分開存；遊戲本身的進度（事件規則、旗標、背包、謎題、來電排程）不分
   var SHARED_KEYS = { 'riiiize-rules': 1, 'riiiize-flags': 1, 'riiiize-items': 1, 'riiiize-puzzles': 1, 'riiiize-kakao-calls': 1 };
@@ -234,11 +260,12 @@
   var ICON_MOON = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
   function paintSleep() {
     var b = $('#home-sleep');
-    if (b) b.hidden = !window.GAME || window.GAME.phase !== 'night' || window.GAME.ended === 'explore' || !window.GAME.feature('days');   // 不分天的遊戲沒有睡覺   // 喚醒結局之後不能再睡覺換天
+    var K = window.SOSHO_KAKAO;
+    if (b) b.hidden = !window.GAME || window.GAME.phase !== 'night' || window.GAME.ended === 'explore' || !window.GAME.feature('days') || !!(K && K.dayChatting && K.dayChatting());   // 每晚聊天還沒聊完：沒有睡覺按鈕   // 不分天的遊戲沒有睡覺   // 喚醒結局之後不能再睡覺換天
   }
   if (window.GAME) window.GAME.onChange(paintSleep);
   if (window.GAME) window.GAME.onChange(function () { paintDots(); });   // 換天：新內容出現 → 紅點
-  setInterval(function () { if ($('#phone') && $('#phone').classList.contains('on-home')) paintDots(); }, 1500);   // 在主畫面時收到新訊息 → 紅點
+  setInterval(function () { if ($('#phone') && $('#phone').classList.contains('on-home')) { paintDots(); paintSleep(); } }, 1500);   // 在主畫面時收到新訊息 → 紅點
 
   /* ---------------- 睡覺：確認 → 畫面變暗、顯示隔天日期 → 鎖定畫面 ---------------- */
   function askSleep() {

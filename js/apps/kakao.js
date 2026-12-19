@@ -65,13 +65,13 @@
   }
   // 群組聊天室：members 寫好友 id；訊息的 from 寫好友 id（或 "me"）
   function groupRoom(g) {
-    var members = (g.members || []).map(findFriend).filter(Boolean);
+    var members = (g.members || []).map(function (id) { return findFriend(id) || (g.people || {})[id]; }).filter(Boolean);   // people = 成員手機連動來的群組（玩家、不在他好友裡的人）
     return {
       id: g.id, group: true, members: members,
       name: g.name || members.map(function (m) { return m.name; }).join(', '),
       avatar: (members[0] || {}).avatar,
       messages: g.messages || [], replies: g.replies || [], defaultReply: g.defaultReply || [], missReplies: g.missReplies || [], unread: g.unread || 0,
-      call: g.call, noCall: g.noCall, olderHidden: g.olderHidden
+      call: g.call, noCall: g.noCall, olderHidden: g.olderHidden, linked: g.linked, linkedExtra: g.linkedExtra
     };
   }
   function groups() { return (K().groups || []).map(groupRoom); }
@@ -96,7 +96,7 @@
   }
   // 最後一則訊息的時間：最後一條日期線＋那則的時間（上午／下午 h:mm）；玩家自己傳過訊息的聊天室算最新
   function lastTime(f) {
-    if ((state().msgs[f.id] || []).length) return 9e15;
+    if ((f.linkedExtra || state().msgs[f.id] || []).length) return 9e15;
     var day = 0, mins = 0;
     (f.messages || []).forEach(function (m) {
       var d = m.date && /(\d{4})\s*[年년]\s*(\d+)\s*[月월]\s*(\d+)/.exec(m.date);
@@ -129,7 +129,7 @@
   // SORT 的聊天紀錄寫了 showFrom（那段的日期）：那天之前不顯示
   function shown(m) { return !m || !m.showFrom || !window.GAME || window.GAME.unlocked({ from: m.showFrom }); }
   function messagesOf(f) {
-    var base = (f.messages || []).filter(shown), extra = state().msgs[f.id] || [];
+    var base = (f.messages || []).filter(shown), extra = f.linkedExtra || state().msgs[f.id] || [];   // linkedExtra = 成員手機連動：玩家那邊實際聊到的
     if (!extra.length) return base;
     var lastDate = ''; base.forEach(function (m) { if (m.date) lastDate = m.date; });
     var out = base.slice();
@@ -246,7 +246,7 @@
           contentHTML(m, first) +
         '</div>';
       } else {
-        var who = f.group ? (findFriend(m.from) || { name: m.from, avatar: '' }) : f;   // 群組：照 from 找是誰說的
+        var who = f.group ? (findFriend(m.from) || f.members.filter(function (x) { return String(x.id) === String(m.from); })[0] || { name: m.from, avatar: '' }) : f;   // 群組：照 from 找是誰說的
         out += '<div class="kk-msg them' + (first ? ' first' : '') + '">' +
           (first ? '<img class="kk-av" src="' + esc(AV(who.avatar)) + '" alt=""' + (who.id ? ' data-kprof="' + esc(who.id) + '"' : '') + '>' : '<span class="kk-av"></span>') +
           '<div class="kk-them-col">' +
@@ -371,13 +371,13 @@
       form.m.readOnly = true; form.m.placeholder = t.inputPlaceholder;
       return;
     }
-    form.style.display = ''; box.classList.remove('kk-done-bar');
+    form.style.display = f.linked ? 'none' : ''; box.classList.remove('kk-done-bar');   // 連動來的聊天室：只能看
     if (picked && (!set || set.options[picked.i] !== picked.o)) pick(null);
     box.innerHTML = set ? set.options.map(function (o, i) {
       return '<button type="button" class="kk-chip' + (picked && picked.i === i ? ' on' : '') + '" data-kchoice="' + i + '">' + esc(F(o.text)) + '</button>';
     }).join('') : '';
     box.hidden = !set;
-    form.m.readOnly = !!set || !!(dc && dc.room === f.id);
+    form.m.readOnly = !!set || !!(dc && dc.room === f.id) || !!f.linked;
     form.m.placeholder = set ? (t.choicePlaceholder || '選擇要回覆的內容') : t.inputPlaceholder;
   }
   function pick(choice) {
@@ -714,11 +714,35 @@
       if (S().mark) S().mark('kkmsg_' + m.uid);
     });
   }
+  // 換天（睡覺）：前一天聊到一半的即時訊息自動放棄——還在等時間、等輸入中的不會再傳；
+  // 因為某則即時訊息才出現、還沒回的回覆選項也收掉（聊天室停在玩家回到的地方）。之後新的即時訊息照常出現。
+  // 追問（after）本來就是隔幾天才傳，不算在內。
+  function dropUnfinished(st) {
+    var evs = K().live || [], flags = {};
+    st.fired = st.fired || {}; st.usedChoices = st.usedChoices || {};
+    evs.forEach(function (ev) {
+      if (ev.flag && (st.sent || {})[ev.id]) flags[ev.flag] = 1;
+      if (st.fired[ev.id] || ev.after) return;
+      var need = ev.when ? [].concat(ev.when) : [], key = need.indexOf('phone_unlocked') >= 0 ? 'u:' + ev.id : need.join('+');
+      if ((st.since || {})[key] || liveTyping[ev.id]) { st.fired[ev.id] = 1; delete liveTyping[ev.id]; setTyping(ev.room, false); }
+    });
+    var fl = Object.keys(flags);
+    if (fl.length) (K().friends || []).concat(K().groups || []).forEach(function (f) {
+      (f.choices || []).forEach(function (c) {
+        if (!c.id || c.id in st.usedChoices || !ok(c.if)) return;
+        var js = JSON.stringify(c.if || '');
+        if (fl.some(function (x) { return js.indexOf('"' + x + '"') >= 0; })) st.usedChoices[c.id] = -1;   // -1 = 沒回就過了這天
+      });
+    });
+  }
   function liveTick() {
     if (S()) unsendTick();
+    if (!S()) return;
+    var st = state(), now = Date.now(), changed = false, gd = gameDay();
+    if (st.liveDay == null) { st.liveDay = gd; changed = true; }
+    else if (gd !== st.liveDay) { if (gd > st.liveDay) dropUnfinished(st); st.liveDay = gd; changed = true; }
     var evs = K().live || [];
-    if (!evs.length || !S()) return;
-    var st = state(), now = Date.now(), changed = false;
+    if (!evs.length) { if (changed) S().save(KEY, st); return; }
     st.fired = st.fired || {}; st.since = st.since || {};
     evs.forEach(function (ev) {
       // when 可以寫一個旗標，或好幾個（全部達成才算）；unless = 有這個旗標就不傳
@@ -956,7 +980,7 @@
     p.className = 'kk-prof';
     function paint(editing) {
       p.innerHTML =
-        '<div class="kk-prof-bg" style="background-image:url(&quot;' + esc(AV(f.avatar)) + '&quot;)"></div>' +
+        '<div class="kk-prof-bg' + (f.profileBg ? ' own' : '') + '" style="background-image:url(&quot;' + esc(f.profileBg || AV(f.avatar)) + '&quot;)"></div>' +   // profileBg = SORT 換的背景圖；沒有 = 頭貼模糊
         '<button type="button" class="kk-prof-x" data-kpclose aria-label="close">' + ICON.close + '</button>' +
         '<div class="kk-prof-main">' +
           '<img src="' + esc(AV(f.avatar)) + '" alt="">' +
