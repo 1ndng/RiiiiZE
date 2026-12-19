@@ -38,7 +38,7 @@
       task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
       pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
       taskNow: '當前任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
-      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。',
+      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。',
       saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
       setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
       sound: '音效', buzz: '震動', lang: '文字', langTw: '繁體', langCn: '简体', name: '玩家名字', rename: '改名字',
@@ -66,7 +66,7 @@
     task: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>',
     people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c3 0 5 2 5 5"/></svg>',
     save: '<svg viewBox="0 0 24 24"><path d="M5 5h14v15l-7-4-7 4z"/></svg>',
-    settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+    settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>'
   };
 
@@ -269,7 +269,7 @@
         (lang ? '<div class="hub-row"><span>' + esc(t.lang) + '</span><span class="hub-seg" data-noconv><button type="button" class="' + (lang.lang !== 'cn' ? 'on' : '') + '" data-hub-set="tw">' + esc(t.langTw) + '</button><button type="button" class="' + (lang.lang === 'cn' ? 'on' : '') + '" data-hub-set="cn">' + esc(t.langCn) + '</button></span></div>' : '') +
       '</div>' +
       '<div class="hub-sec">' + esc(t.secMe) + '</div><div class="hub-list">' + go('name', t.name, pl.name || '') + '</div>' +
-      '<div class="hub-sec">' + esc(t.secCollect) + '</div><div class="hub-list">' + go('replay', t.replay) + go('cg', t.cg) + go('gallery', t.gallery) + '</div>' +
+      '<div class="hub-sec">' + esc(t.secCollect) + '</div><div class="hub-list">' + (window.SOSHO_COLLECT ? go('replay', t.replay) + go('cg', t.cg) : '') + (window.ENDING ? go('gallery', t.gallery) : '') + '</div>' +
       '<div class="hub-sec">' + esc(t.secOther) + '</div><div class="hub-list">' +
         (dev.name ? '<div class="hub-row"><span>' + esc(t.dev) + '</span><em>' + esc(dev.name) + '</em></div>' : '') +
         (dev.version ? '<div class="hub-row"><span>' + esc(t.version) + '</span><em>' + esc(dev.version) + '</em></div>' : '') +
@@ -282,11 +282,60 @@
       if (k === 'buzz') { try { localStorage.setItem('riiiizeBuzz', S().buzzOn() ? 'off' : 'on'); } catch (er) {} b.classList.toggle('on', S().buzzOn()); if (S().buzzOn()) S().buzz([60]); return; }
       if ((k === 'tw' || k === 'cn') && lang) { if ((lang.lang === 'cn') !== (k === 'cn')) lang.toggle(); return; }
       if (k === 'name' && window.STORY) { w.remove(); window.STORY.askName(function () { openSettings(); }, function () { openSettings(); }, T().close); return; }
-      if (k === 'replay' || k === 'cg' || k === 'gallery') { w.remove(); openPhone('#/settings/' + k); return; }
+      if (k === 'replay' || k === 'cg' || k === 'gallery') { w.remove(); openCollect(k); return; }
       if (k === 'restart' && confirm(t.restartAsk)) {
         try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf('riiiize-') === 0) localStorage.removeItem(x); }); } catch (er) {}
         location.href = location.pathname;
       }
+    });
+  }
+
+  /* ---- 收藏：劇情回想、CG、結局（同風格的面板；「‹ 設定」回到設定，不會跑去手機） ---- */
+  function openCollect(k, cat) {
+    var t = T(), C = window.SOSHO_COLLECT, ct = C && C.text ? C.text() : {}, lk = ct.locked || '？？？', html = '', back = 'settings';
+    var seenS = window.STORY && window.STORY.seenScenes ? window.STORY.seenScenes() : {};
+    var row = function (attr, b, em, dis) { return '<button type="button" class="hub-row' + (dis ? ' hub-lock' : '') + '"' + (dis ? ' disabled' : ' ' + attr) + '><span><b>' + b + '</b></span><em>' + (em || '') + '</em></button>'; };
+    if (k === 'replay' && C) {
+      var groups = C.replayGroups().filter(function (g) { return g.items.length; });
+      var cnt = function (g) { return g.items.filter(function (it) { return seenS[it.id]; }).length + ' / ' + g.items.length; };
+      var g = cat != null ? groups[+cat] : null;
+      if (g) {
+        back = 'replay';
+        html = '<h3>' + esc(g.title) + '</h3><p class="hub-h">' + esc(cnt(g)) + '</p><div class="hub-list hub-scroll">' + g.items.map(function (it) {
+          var open = !!seenS[it.id], who = it.anon ? '' : it.who || it.label;
+          return row('data-hub-rp="' + esc(it.id) + '" data-hub-rpbg="' + esc(it.bg || '') + '"', open ? esc(it.label) + (it.label && it.sub ? '　' : '') + esc(it.sub) : (who ? esc(who) + '　' : '') + lk, open ? '›' : '', !open);
+        }).join('') + '</div>';
+      } else {
+        html = '<h3>' + esc(t.replay) + '</h3>' + (ct.replayNote ? '<p class="hub-h">' + esc(ct.replayNote) + '</p>' : '') +
+          (groups.length ? '<div class="hub-list hub-scroll">' + groups.map(function (gr, i) { return row('data-hub-rcat="' + i + '"', esc(gr.title), esc(cnt(gr)) + ' ›'); }).join('') + '</div>' : '<p class="hub-none">' + esc(t.collectNone) + '</p>');
+      }
+    } else if (k === 'cg' && C) {
+      var cs = window.STORY && window.STORY.cgSeen ? window.STORY.cgSeen() : {}, list = C.cgList();
+      html = '<h3>' + esc(t.cg) + '</h3><p class="hub-h">' + list.filter(function (c) { return cs[c.id]; }).length + ' / ' + list.length + '</p>' +
+        (list.length ? '<div class="hub-cg hub-scroll">' + list.map(function (c, i) {
+          var open = !!cs[c.id];
+          return '<button type="button" class="hub-cg-t"' + (open ? ' data-hub-cg="' + i + '"' : ' disabled') + '>' + (open ? '<img src="' + esc(c.thumb || c.image || '') + '" alt="" loading="lazy">' : '<span>' + esc(lk) + '</span>') + '<b>' + esc(open ? c.title || '' : lk) + '</b></button>';
+        }).join('') + '</div>' : '<p class="hub-none">' + esc(t.collectNone) + '</p>');
+    } else if (k === 'gallery' && window.ENDING) {
+      var all = window.ENDING.list(), gg = window.ENDING.gallery(), mains = '', eps = '';
+      Object.keys(all).forEach(function (id) {
+        var en = all[id], has = (gg.endings || {})[id];
+        mains += row('data-hub-rp="' + esc(en.scene || '') + '"', esc(has ? en.title || id : lk) + (has && en.text ? '<small>' + esc(en.text) + '</small>' : ''), has && en.scene ? '›' : '', !(has && en.scene));
+        var l = (en.epilogues || []).map(function (e) { var open = (gg.epilogues || {})[id + '/' + e.id]; return row('data-hub-rp="' + esc(e.scene || '') + '"', esc(open ? e.title || e.id : lk), open ? '›' : '', !open); }).join('');
+        if (l) eps += '<div class="hub-sec">' + esc((ct.epilogue || '後日談') + '・' + (has ? en.title || id : lk)) + '</div><div class="hub-list">' + l + '</div>';
+      });
+      html = '<h3>' + esc(t.gallery) + '</h3>' + (mains ? '<div class="hub-sec">' + esc(ct.mainEndings || '結局') + '</div><div class="hub-list">' + mains + '</div>' + eps : '<p class="hub-none">' + esc(t.collectNone) + '</p>');
+    } else return;
+    var w = pop('<button type="button" class="hub-pback" data-hub-pback>‹ ' + esc(back === 'replay' ? t.replay : t.setTitle) + '</button>' + html, 'hub-tall');
+    w.addEventListener('click', function (e) {
+      var b;
+      if (e.target.closest('[data-hub-pback]')) { w.remove(); if (back === 'replay') openCollect('replay'); else openSettings(); return; }
+      if ((b = e.target.closest('[data-hub-rcat]'))) { w.remove(); openCollect('replay', b.dataset.hubRcat); return; }
+      if ((b = e.target.closest('[data-hub-rp]')) && b.dataset.hubRp && window.STORY) {
+        var id = b.dataset.hubRp, bg = b.dataset.hubRpbg || '';
+        w.remove(); hide(); window.STORY.replay(id, function () { show(); openCollect(k, cat); }, bg); return;
+      }
+      if ((b = e.target.closest('[data-hub-cg]')) && C) { C.viewCG(C.cgList()[+b.dataset.hubCg]); }
     });
   }
 

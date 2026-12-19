@@ -765,4 +765,6 @@
   });
 
   (window.SOSHO_APPS = window.SOSHO_APPS || {}).settings = route;
+  // 主畫面（js/hub.js）的收藏面板用同一份資料：劇情回想分類、CG 清單、重看 CG、介面的字
+  window.SOSHO_COLLECT = { replayGroups: replayGroups, cgList: cgList, viewCG: viewCG, text: T };
 })();

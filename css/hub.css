@@ -125,3 +125,18 @@
 .hub-mem-btn { display: flex !important; flex-direction: column; align-items: center; width: 100%; margin-top: 12px; padding: 8px 0 !important; border-radius: 14px !important; background: rgba(255,255,255,.7) !important; border: 1.2px solid var(--hl) !important; font-size: 13px !important; }
 .hub-mem-btn small { font-size: 11px; opacity: .65; }
 .hub-lock { opacity: .55; }
+
+/* 不要左右滑動 */
+.hub-pop { overflow-x: hidden; }
+.hub-pop > *, .hub-pc-list > * { max-width: 100%; box-sizing: border-box; }
+.hub-pc-list { width: 100%; min-width: 0; }
+
+/* 收藏面板 */
+.hub-pback { align-self: flex-start; margin: -6px 0 6px; padding: 4px 12px !important; border-radius: 99px !important; font-size: 13px !important; background: rgba(255,255,255,.8) !important; border: 1.2px solid var(--hl) !important; }
+.hub-scroll { margin-top: 14px; }
+.hub-row[disabled] { cursor: default; }
+.hub-cg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.hub-cg-t { display: flex !important; flex-direction: column; border-radius: 14px !important; overflow: hidden; background: rgba(255,255,255,.6) !important; border: 1.2px solid var(--hl) !important; padding: 0 !important; }
+.hub-cg-t img, .hub-cg-t span { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: rgba(61,51,64,.08); font-size: 14px; opacity: .9; }
+.hub-cg-t b { font-size: 12px; padding: 6px 4px; font-weight: 500; }
+.hub-cg-t[disabled] { opacity: .6; }
