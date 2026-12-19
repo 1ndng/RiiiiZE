@@ -253,7 +253,7 @@
   }
   function openWish() {
     var t = T(), ws = wishes();
-    var w = pop('<h3>' + esc(t.wish) + '</h3>' + (ws.length ? '<div class="hub-list">' + ws.map(function (x, i) {
+    var w = pop((!ws.length && H().wishNoTitle ? '' : '<h3>' + esc(t.wish) + '</h3>') + (ws.length ? '<div class="hub-list">' + ws.map(function (x, i) {
       var c = castOf(x.cast);
       return '<button type="button" class="hub-row" data-hub-wish="' + i + '"><span><b>' + esc(c ? c.name : (x.who || '')) + '</b><small>' + esc(x.text || '') + '</small></span>' + (x.scene ? '<em>›</em>' : '') + '</button>';
     }).join('') + '</div>' : '<p class="hub-none">' + esc(t.wishNone) + '</p>'));
