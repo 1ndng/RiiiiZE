@@ -287,6 +287,14 @@
       if (s.media) { if (showMedia(s)) return; continue; }
       if (s.puzzle && !cur.replay) { if (showPuzzle(s)) return; continue; }
       if (s.card) { if (showCard(s.card)) return; continue; }
+      // 劇情中問玩家名字（{ askName: true }）：對話框收起來，跳出取名方塊，取完接下一句
+      if (s.askName && !cur.replay) {
+        var mn = cur, nb = cur.el.querySelector('#vn-box');
+        if (mode) setMode(null);
+        cur.waiting = true; if (nb) nb.classList.add('hide'); cur.el.classList.add('vn-asking'); document.getElementById('phone').classList.add('hub-preon');
+        askName(function () { if (cur !== mn) return; cur.waiting = false; cur.el.classList.remove('vn-asking'); document.getElementById('phone').classList.remove('hub-preon'); if (nb) nb.classList.remove('hide'); step(); });
+        return;
+      }
       // 玩家生日許願：選單蓋在劇情上，選完接著往下；{wish} = 許願的對象（例如「元彬」「將太郎和恩奭」）
       if (s.wish && window.PLAN && window.PLAN.wish) {
         var mine = cur; cur.waiting = true; cur.el.classList.add('vn-hold');
@@ -398,7 +406,7 @@
     w.innerHTML = '<div class="vn-card-box">' + (c.title ? '<h3>' + esc(fill(c.title)) + '</h3>' : '') +
       '<div class="vn-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(fill(l)) + '</p>'; }).join('') +
       (c.photo ? '<p><button type="button" class="vn-card-link">' + esc(fill(c.photoLabel || '照片')) + '</button></p>' : '') + '</div></div>' +
-      (c.photo ? '<div class="vn-card-photo" hidden><img alt=""></div>' : '');
+      (c.photo ? '<div class="vn-card-photo" hidden><div class="vn-card-box vn-card-pic"><img alt=""></div></div>' : '');
     cur.el.appendChild(w);
     if (c.photo) markCG('media:' + c.photo);
     function end() {

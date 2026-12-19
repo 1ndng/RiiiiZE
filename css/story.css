@@ -174,5 +174,6 @@
 .vn-card-link { font: inherit; color: #3aa889; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .vn-card-photo { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 30px; background: rgba(20,16,32,.6); animation: vnIn .25s; }
 .vn-card-photo[hidden] { display: none; }
-.vn-card-photo img { max-width: 100%; max-height: 100%; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.vn-card-pic { width: auto; max-width: 100%; max-height: 100%; padding: 12px; display: flex; animation: vnIn .25s; }
+.vn-card-pic img { display: block; max-width: 100%; max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); border-radius: 14px; border: 1.2px solid var(--gl-line, #8fe6cc); object-fit: contain; }
 .ob-btns:has(> :only-child) { grid-template-columns: 1fr; }   /* 只有一個按鈕（疊甲 back: false）：置中 */
