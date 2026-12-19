@@ -193,6 +193,16 @@
     w.querySelector('[data-ob-back]').addEventListener('click', function () { w.remove(); back(); });
     w.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); w.remove(); done(); });
   }
+  // 作者疊甲（data.js 的 intro.notice：{ title, text, ok }；沒寫就跳過）：放在「準備好遊玩了嗎？」前面
+  function askNotice(done, back) {
+    var n = (D().intro || {}).notice;
+    if (!n || !(n.title || n.text)) { done(); return; }
+    var w = card((n.title ? '<b>' + esc(n.title) + '</b>' : '') + '<div class="ob-notice">' + esc(n.text || '').replace(/\n/g, '<br>') + '</div>' +
+      '<div class="ob-btns"><button type="button" data-ob-back>' + esc(T().back) + '</button><button type="submit">' + esc(n.ok || '確定') + '</button></div>');
+    w.classList.add('vn-name-wide', 'ob-notice-card');
+    w.querySelector('[data-ob-back]').addEventListener('click', function () { w.remove(); back(); });
+    w.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); w.remove(); done(); });
+  }
   function askStart(back, go) {
     var t = T(), pl = player(), b = /(\d+)-(\d+)/.exec(pl.birthday || '');
     var w = card('<b>' + esc(t.startTitle) + '</b>' +
@@ -217,9 +227,14 @@
     function name() { window.STORY.askName(bday, toTitle, t.back); }
     function bday() { window.STORY.askBirthday(photo, name, t.back); }
     function photo() { askPhoto(block, bday); }
+    // 作者疊甲（有寫才出現）→ 準備好遊玩了嗎？
+    function start(back) {
+      var n = (D().intro || {}).notice, has = n && (n.title || n.text);
+      askNotice(function () { askStart(function () { if (has) start(back); else back(); }, done); }, back);
+    }
     function block() {   // 照片 → 不想配對的組合 → 準備好遊玩了嗎？（配對禁止先不用：照片 → 準備好遊玩了嗎？）
-      if (window.GAME && window.GAME.blockOn && !window.GAME.blockOn()) { askStart(photo, done); return; }
-      askBlock(function () { askStart(block, done); }, photo);
+      if (window.GAME && window.GAME.blockOn && !window.GAME.blockOn()) { start(photo); return; }
+      askBlock(function () { start(block); }, photo);
     }
     name();
   }
