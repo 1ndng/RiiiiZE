@@ -256,6 +256,7 @@
       if (s.label != null && s.text == null) continue;
       // 劇情中換音樂：{ music: "anotherlife" }（data.js 的 game.music 裡的名字）；{ music: null } = 換回原本的背景音樂（劇情結束也會自動換回）
       if ('music' in s) { cur.music = s.music; if (s.text == null && !s.choices && !s.bg && !s.wait) continue; }
+      if (s.tools != null) cur.el.classList.toggle('vn-notools', !s.tools);   // tools: false = 先藏起右上角的按鈕（自動、快轉…）；tools: true = 再出現
       if (s.bg != null) {
         // 劇情中途換場景：先漸黑（對話框收起來）→ 換背景 → 再漸亮，接著出現下一句（約 1 秒）
         if (cur.said && s.bg !== cur.bg && cur.cutAt !== cur.i - 1) { cut(s.bg, cur.i - 1); return; }   // 劇情開頭（還沒有台詞）的背景直接換，不轉場
@@ -673,6 +674,9 @@
     // 說話的是成員：對話框右上方顯示他的頭像（data.js 的 cast[].portrait）
     var face = cur.el.querySelector('#vn-face'), pc = (D().cast || []).filter(function (c) { return c.id === who; })[0], src = pc && pc.portrait;
     if (src) { if (face.getAttribute('src') !== src) face.setAttribute('src', src); face.hidden = false; } else face.hidden = true;
+    tx.style.width = '';
+    // 置中台詞：先量好整句的寬度固定住，逐字出現時文字才不會左右飄
+    if (cur.center) { tx.textContent = full; tx.style.width = Math.ceil(tx.getBoundingClientRect().width) + 'px'; }
     tx.textContent = '';
     cur.full = full; cur.typing = true;
     if (mode === 'skip') { finishTyping(); return; }

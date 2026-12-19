@@ -158,7 +158,7 @@
 /* center: true 的台詞：不用對話框，文字放在畫面正中間 */
 .vn .vn-box.vn-center { aspect-ratio: auto; height: auto; top: 0; bottom: 0; left: 28px; right: 28px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; background: none !important; box-shadow: none !important; border: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .vn-box.vn-center::before, .vn-box.vn-center::after, .vn-box.vn-center .vn-who, .vn-box.vn-center .vn-face { display: none !important; }
-.vn .vn-box.vn-center .vn-text { position: static; height: auto; overflow: visible; color: #fff !important; font-size: 16px; line-height: 1.9; letter-spacing: 1px; text-shadow: 0 0 8px rgba(0,0,0,.55); }
+.vn .vn-box.vn-center .vn-text { position: static; text-align: left; height: auto; overflow: visible; color: #fff !important; font-size: 16px; line-height: 1.9; letter-spacing: 1px; text-shadow: 0 0 8px rgba(0,0,0,.55); }
 .vn-box.vn-center .vn-next { display: none; }
 /* { card } 方塊：跟主畫面任務方塊同一種玻璃樣子 */
 .vn-card { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 24px 22px; background: rgba(60,56,72,.38); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; transition: opacity .3s; }
@@ -177,3 +177,4 @@
 .vn-card-pic { width: auto; max-width: 100%; max-height: 100%; padding: 12px; display: flex; animation: vnIn .25s; }
 .vn-card-pic img { display: block; max-width: 100%; max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); border-radius: 14px; border: 1.2px solid var(--gl-line, #8fe6cc); object-fit: contain; }
 .ob-btns:has(> :only-child) { grid-template-columns: 1fr; }   /* 只有一個按鈕（疊甲 back: false）：置中 */
+.vn.vn-notools .vn-tools { visibility: hidden; }
