@@ -105,13 +105,14 @@
       '</div>') +
       ((D().game || {}).debug ? '<div class="st-group">' + row(ICON.wrench, '#34c759', esc(t.statsTitle), '', 'data-st-go="#/settings/stats"', true) + '</div>' : '') +
       // 個人化：名字（旁白、你說的話、App 的個人資料）／稱呼（成員說的話、傳的訊息）／愛情線選擇／背景圖片
-      sec(t.secMe) +
+      // data.js 的 game.hideMe = true：個人化這一區不顯示
+      ((D().game || {}).hideMe ? '' : sec(t.secMe) +
       '<div class="st-group">' +
         row(ICON.person, 'var(--pk-blue,#007aff)', esc(t.myName), esc(window.STORY ? window.STORY.playerName() || '—' : '—'), 'data-st-myname', true) +
         row(ICON.chat, '#34c759', esc(t.nickName), esc(window.STORY ? window.STORY.playerNick() : '—'), 'data-st-nick', true) +
         (window.INTRO && window.INTRO.blockUI && G().blockOn() ? row(ICON.person, '#ff9500', esc(t.block), esc(blockCount()), 'data-st-go="#/settings/block"', true) : '') +
         row(ICON.image, '#30b0c7', esc(t.wallpaper), '', 'data-st-go="#/settings/wallpaper"', true) +
-      '</div>' +
+      '</div>') +
       sec(t.secFunc) +
       '<div class="st-group">' +
         row(ICON.sound, '#ff2d55', esc(t.sound), esc(window.SOSHO_SOUND && window.SOSHO_SOUND.on() ? t.on : t.off), 'data-st-sound', false) +
@@ -539,11 +540,26 @@
         line(t.pMeetMe, esc(info.me.join('、') || t.pNone)) +
         line(t.pMeetWith, esc(info.withs.join('、') || t.pNone)) +
       '</div>' +
+      (focusStats(c) ||
       // data.js 的 game.hidePeopleStats = true：好感度、關係階段、？？？暫時不顯示
       ((D().game || {}).hidePeopleStats ? '' :
         '<div class="st-sec pf-cols"><span>' + esc(t.pAff) + '</span><span>' + esc(t.pStage) + '</span></div>' +
         '<div class="st-group">' + rel(null) + others.map(rel).join('') + '</div>' +
-        (story ? '<div class="st-sec">' + esc(t.pStory) + '</div><div class="st-group">' + story + '</div>' : ''));
+        (story ? '<div class="st-sec">' + esc(t.pStory) + '</div><div class="st-group">' + story + '</div>' : '')));
+  }
+  /* 以一個人為中心的數值（data.js 的 game.peopleStats；沒寫 = 照原本的顯示）
+   *   { focus: "m1", aff: "好感度", pair: "親密度", note: "對將太郎", close: "close", closeLabel: "和你的親近值" }
+   *   其他人的頁面：aff（好感度）＋ focus 和他的 pair（親密度）
+   *   focus 的頁面：close 這個自訂數值＋每個人的好感度／親密度 */
+  function focusStats(c) {
+    var P = (D().game || {}).peopleStats; if (!P || !P.focus) return '';
+    var f = castById(P.focus); if (!f) return '';
+    var num = function (label, v) { return '<div class="pf-line"><span>' + esc(label) + '</span><b>' + esc(String(v)) + '</b></div>'; };
+    var two = function (x) { return num(P.aff || '好感度', G().stat('aff', x.id)) + num(P.pair || '親密度', G().stat('pair', pairKey(P.focus, x.id))); };
+    if (c.id !== P.focus) return '<div class="st-sec">' + esc(P.note || ('對' + (f.short || f.name))) + '</div><div class="st-group pf-info">' + two(c) + '</div>';
+    var out = P.close ? '<div class="st-group pf-info">' + num(P.closeLabel || '親近值', G().stat('vars', P.close)) + '</div>' : '';
+    (D().cast || []).forEach(function (x) { if (x.id !== P.focus) out += '<div class="st-sec">' + esc(x.short || x.name) + '</div><div class="st-group pf-info">' + two(x) + '</div>'; });
+    return out;
   }
 
   /* 線索收集：10/1 第一個線索出現之前不顯示（data.js 的 game.cluesFrom，預設 "10-01"） */
