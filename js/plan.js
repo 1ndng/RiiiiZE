@@ -19,6 +19,7 @@
  * ========================================================= */
 (function () {
   'use strict';
+  function PT(k, d) { var t = (window.SITE_DATA || {}).phoneText || {}; return t[k] != null ? t[k] : d; }   // 手機共用的字（SORT 設定 → 遊戲裡所有的字）
 
   var PKEY = 'riiiize-plan';
   function D() { return window.SITE_DATA || {}; }
@@ -249,7 +250,7 @@
   // 「9月8日（星期一）\n去了會辦，遇到了鄭成燦和李炤熙。」（plan.text.dayLine 可以改；活動可以寫自己的 line）
   function joinNames(ids) {
     var n = ids.map(nameOf);
-    return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join('、') + '和' + n[n.length - 1];
+    return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(PT('listSep', '、')) + PT('listAnd', '和') + n[n.length - 1];
   }
   function dayLine(day, act, ids) {
     var t = T(), d = dateOf(day), a = actOf(act);
@@ -259,7 +260,7 @@
   }
 
   // 每天的一句話：「9/16（二），你去了舞室。」
-  function shortDate(day) { var d = dateOf(day); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + G().weekday(d).replace('星期', '') + '）'; }
+  function shortDate(day) { var d = dateOf(day); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + G().weekdayShort(d) + '）'; }
   function shortLine(day, act, fx) {
     var t = T(), what = act === 'home' ? t.stayHomeLine : t.goPlace.replace('{place}', actOf(act).place || actOf(act).label);
     // 對話框不顯示加了多少好感（好感照加；一週的回顧還是會列出來）
@@ -803,7 +804,7 @@
       '<b>' + esc(t.weekTitle) + '</b>' +
       '<ul>' + week.map(function (w) {
         var d = dateOf(w.day), a = w.act === 'home' ? { label: t.home } : actOf(w.act);
-        return '<li><span class="wk-d">' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + esc(G().weekday(d).replace('星期', '')) + '）</span>' +
+        return '<li><span class="wk-d">' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + esc(G().weekdayShort(d)) + '）</span>' +
           '<span class="wk-a">' + esc(a.label) + '</span>' +
           '<span class="wk-m">' + (w.met.length ? w.met.map(function (id) {
             var c = cast().filter(function (x) { return x.id === id; })[0] || {};

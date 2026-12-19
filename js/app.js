@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  function PT(k, d) { var t = (window.SITE_DATA || {}).phoneText || {}; return t[k] != null ? t[k] : d; }   // 手機共用的字（SORT 設定 → 遊戲裡所有的字）
 
   var D = window.SITE_DATA;
   window.SITE_MEDIA = window.SITE_MEDIA || [];
@@ -268,8 +269,8 @@
    * 日期是遊戲裡的日期（data.js 的 game.startDate 是第 1 天） */
   var calDay = '', calPick = null;   // calPick = 玩家點的那天（幾號），null = 今天
   var calShift = 0, calY = 0, calM = 0;                  // 往前／往後翻了幾個月（0 = 今天這個月；範圍：學年的 9 月～隔年 8 月）
-  var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-  var MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+  var WEEKDAYS = [PT('week0', '星期日'), PT('week1', '星期一'), PT('week2', '星期二'), PT('week3', '星期三'), PT('week4', '星期四'), PT('week5', '星期五'), PT('week6', '星期六')];
+  var MONTHS = [PT('month1', '一月'), PT('month2', '二月'), PT('month3', '三月'), PT('month4', '四月'), PT('month5', '五月'), PT('month6', '六月'), PT('month7', '七月'), PT('month8', '八月'), PT('month9', '九月'), PT('month10', '十月'), PT('month11', '十一月'), PT('month12', '十二月')];
   var WEEK_EN = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   function eventToday(ev, d) {
     var k = String(ev.date || '').trim().toLowerCase();
@@ -295,7 +296,7 @@
     calY = y; calM = m;
     var today = same ? g.getDate() : -1;   // 只有翻到這個月才標出今天
     var pd = calPick ? new Date(y, m, calPick) : g, pick = calPick || (same ? today : 0);   // 左邊顯示的那天（沒點 = 今天）
-    var wd = c.weekdays || WEEKDAYS, mn = c.months || MONTHS, heads = c.weekHeads || ['一', '二', '三', '四', '五', '六', '日'];
+    var wd = c.weekdays || WEEKDAYS, mn = c.months || MONTHS, heads = c.weekHeads || [PT('head1', '一'), PT('head2', '二'), PT('head3', '三'), PT('head4', '四'), PT('head5', '五'), PT('head6', '六'), PT('head0', '日')];
     var events = (c.events || []).filter(function (ev) { return eventToday(ev, pd) && (!window.GAME || window.GAME.unlocked(ev)); });   // from = 那天起才出現
     // 日程的特殊事件（data.js 的 schedule.special）：只顯示名稱，不說要選哪個活動
     function gameDayOf(date) { return window.GAME ? Math.round((date - window.GAME.date(1)) / 864e5) + 1 : 0; }
@@ -432,7 +433,7 @@
       if (links[m]) return '<a class="ig-mention" href="' + esc(links[m]) + '" target="_blank" rel="noopener">' + m + '</a>';
       var acc = profileByName(m.slice(1));
       if (acc) return '<a class="ig-mention" href="' + (acc === currentAccount() ? '#/ig' : '#/ig/u/' + encodeURIComponent(acc.username)) + '">' + m + '</a>';
-      return '<span class="ig-mention" data-na>' + m + '</span>';
+      return '<span class="ig-mention" data-nouser>' + m + '</span>';   // 沒有這個帳號：點了跳「找不到這個用戶」
     });
   }
 
@@ -441,10 +442,10 @@
   function loginSheet(opt) {
     var host = document.getElementById('phone') || document.body, w = document.createElement('div');
     w.className = 'acc-login-wrap';
-    w.innerHTML = '<form class="acc-login" autocomplete="off"><b>' + esc(opt.title || '登入') + '</b>' +
+    w.innerHTML = '<form class="acc-login" autocomplete="off"><b>' + esc(opt.title || PT('loginTitle', '登入')) + '</b>' +
       '<input name="u" placeholder="帳號" autocapitalize="off" spellcheck="false"><input name="p" type="password" placeholder="密碼">' +
-      '<small class="acc-login-err" hidden>帳號或密碼不對</small><small class="acc-login-hint" hidden></small>' +
-      '<button type="submit">登入</button><button type="button" class="acc-login-forgot">忘記密碼？</button><button type="button" class="acc-login-x">取消</button></form>';
+      '<small class="acc-login-err" hidden>' + esc(PT('loginWrong', '帳號或密碼不對')) + '</small><small class="acc-login-hint" hidden></small>' +
+      '<button type="submit">' + esc(PT('loginBtn', '登入')) + '</button><button type="button" class="acc-login-forgot">' + esc(PT('loginForgot', '忘記密碼？')) + '</button><button type="button" class="acc-login-x">' + esc(PT('cancel', '取消')) + '</button></form>';
     host.appendChild(w);
     var f = w.querySelector('form'), find = function (u) { u = String(u || '').trim().replace(/^@/, '').toLowerCase(); return Object.keys(opt.logins || {}).filter(function (k) { return k.toLowerCase() === u; })[0]; };
     f.u.focus();
@@ -456,7 +457,7 @@
     });
     w.querySelector('.acc-login-forgot').onclick = function () {
       var k = find(f.u.value), h = w.querySelector('.acc-login-hint'), hs = opt.hints || {};
-      h.textContent = k && hs[k] ? hs[k] : (k ? '沒有提示' : '先輸入帳號'); h.hidden = false;
+      h.textContent = k && hs[k] ? hs[k] : (k ? PT('loginNoHint', '沒有提示') : PT('loginNeedUser', '先輸入帳號')); h.hidden = false;
     };
     w.querySelector('.acc-login-x').onclick = function () { w.remove(); };
     w.addEventListener('click', function (e) { if (e.target === w) w.remove(); });
@@ -656,7 +657,6 @@
     // 精選裡的內容全部看不到（都是摯友限時、又不是摯友）就不顯示這個精選
     var highlights = (g.highlights || []).map(function (h, i) { return { h: h, i: i }; })
       .filter(function (x) { return unlocked(x.h) && visibleHighlight(g, x.h).length; });
-    var na = ' data-na';   // 標記：點擊後跳出「尚未更新」
 
     $('#ig-scroll').innerHTML =
       (visitor
@@ -677,9 +677,9 @@
         // 有限時動態 → 點頭像進入；沒有 → 尚未更新。看過的限時動態外框變淺灰色
         (vis.length
           ? '<a class="ig-avatar' + ring + '" href="' + base + '/story/me">'
-          : '<button class="ig-avatar' + ring + '" type="button">') +
+          : (visitor ? '<span class="ig-avatar' + ring + '">' : '<button class="ig-avatar' + ring + '" type="button" data-ig-newstory>')) +
           '<img src="' + esc(g.avatar) + '" alt="">' +
-        (vis.length ? '</a>' : '</button>') +
+        (vis.length ? '</a>' : visitor ? '</span>' : '</button>') +
         '<div class="ig-right">' +
           '<div class="ig-name">' + esc(g.name || g.username) + '</div>' +
           '<div class="ig-stats">' +
@@ -697,8 +697,9 @@
       (bio.length ? '<div class="ig-bio">' + bio.map(function (l) { return '<div>' + bioLine(l, g) + '</div>'; }).join('') + '</div>' : '') +
 
       (g.music && g.music.title ?
-        '<button class="ig-music' + (music && music.src.indexOf(g.music.file) !== -1 && !music.paused ? ' playing' : '') + '"' + (g.music.file ? ' data-music="' + esc(g.music.file) + '"' : na) + '>' + ICON.play + ICON.pause +
-          '<b>' + esc(g.music.title) + '</b><span> · ' + esc(g.music.artist) + '</span></button>' : '') +
+        (g.music.file ? '<button class="ig-music' + (music && music.src.indexOf(g.music.file) !== -1 && !music.paused ? ' playing' : '') + '" data-music="' + esc(g.music.file) + '">' + ICON.play + ICON.pause +
+          '<b>' + esc(g.music.title) + '</b><span> · ' + esc(g.music.artist) + '</span></button>'
+          : '<span class="ig-music">' + '<b>' + esc(g.music.title) + '</b><span> · ' + esc(g.music.artist) + '</span></span>') : '') +   // 沒有音樂檔 = 只顯示歌名（不會有點了沒反應的播放鍵）
 
       (visitor
         ? '<div class="ig-btns ig-btns-visit">' +
@@ -795,7 +796,7 @@
 
   // IG 互動用的固定文字（data.js 的 instagram.text，沒寫就用預設）
   var T_DEFAULT = {
-    storyCommentsTitle: '為你推薦', storyCommentAuthor: '作者',
+    storyCommentsTitle: '為你推薦', storyCommentAuthor: '作者', userNotFound: '找不到這個用戶',
     commentsTitle: '留言', commentPlaceholder: '為 {user} 新增留言……', postButton: '發佈', reply: '回覆', viewReplies: '查看另外 {n} 則回覆', hideReplies: '隱藏回覆',
     noComments: '還沒有留言', justNow: '剛剛',
     linkCopied: '已複製連結',
@@ -939,7 +940,8 @@
             var links = { saved: '#/ig/saved', archive: '#/ig/archive', star: '#/ig/closefriends', lock: '#/ig/privacy' };
             return links[it.icon]
               ? '<a class="ig-set-row" href="' + links[it.icon] + '">' + inner + '</a>'
-              : '<button class="ig-set-row" data-na>' + inner + '</button>';
+              : it.link ? '<a class="ig-set-row" href="' + esc(it.link) + '">' + inner + '</a>'   // 自己設的連結（跨 App 連結）
+              : '<div class="ig-set-row ig-set-static">' + inner.replace(/<span class="ig-set-arrow">[\s\S]*?<\/span>$/, '') + '</div>';   // 沒有連到哪裡：只是一行字（沒有箭頭、不會假裝可以點）
           }).join('') +
         '</section>';
       }).join('');
@@ -1808,6 +1810,7 @@
     }
     else if (e.target.closest('[data-sheet]')) $('#ig-sheet').classList.add('show');
     else if (e.target.closest('[data-close-sheet]')) { if (!forcedCmt) $('#ig-sheet').classList.remove('show'); }
+    else if (e.target.closest('[data-nouser]')) toast(T().userNotFound);
     else if (e.target.closest('[data-na]')) toast();
   });
   $('#ig-scroll').addEventListener('submit', function (e) {
@@ -1981,15 +1984,15 @@
   // ago = true：貼文的時間（「3小時前」，和 IG 一樣）；限動、通知 = 「3 小時」
   function relTime(day, hm, ago) {
     var t = relTime0(day, hm);
-    return ago && /\d/.test(t) && !/月/.test(t) ? t.replace(/\s+/g, '') + '前' : t;
+    return ago && /\d/.test(t) && !/月/.test(t) ? t.replace(/\s+/g, '') + PT('ago', '前') : t;
   }
   function relTime0(day, hm) {
     var n = nowDH(), d = n.day - day;
     if (d <= 0) {
       var mins = (+n.hm.slice(0, 2) * 60 + +n.hm.slice(3)) - (+hm.slice(0, 2) * 60 + +hm.slice(3));
-      return mins < 1 ? T().justNow : mins < 60 ? mins + ' 分鐘' : Math.floor(mins / 60) + ' 小時';
+      return mins < 1 ? T().justNow : mins < 60 ? mins + PT('minutes', ' 分鐘') : Math.floor(mins / 60) + PT('hours', ' 小時');
     }
-    if (d < 7) return d + ' 天';
+    if (d < 7) return d + PT('days', ' 天');
     var g = window.GAME ? window.GAME.date(day) : new Date();
     return window.GAME && window.GAME.shortDate ? window.GAME.shortDate(g) : (g.getMonth() + 1) + '月' + g.getDate() + '日';   // 不是今年的加年份
   }

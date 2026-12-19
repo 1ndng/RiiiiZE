@@ -1,6 +1,7 @@
 /* KakaoTalk：聊天列表（#/kakao）、聊天室（#/kakao/chat/好友id） */
 (function () {
   'use strict';
+  function PT(k, d) { var t = (window.SITE_DATA || {}).phoneText || {}; return t[k] != null ? t[k] : d; }   // 手機共用的字（SORT 設定 → 遊戲裡所有的字）
 
   var KEY = 'riiiize-kakao';    // { msgs: { 好友id: [玩家傳的訊息＋自動回覆] }, unread: { 好友id: 數字 } }
   var openChatId = null;      // 目前開著的聊天室
@@ -144,7 +145,7 @@
     return st.unread[f.id] != null ? st.unread[f.id] : (f.unread || 0);
   }
   function nowTime() {
-    var d = (window.GAME && window.GAME.clock ? window.GAME.clock() : new Date()), h = d.getHours(), ap = TX().ampm || ['上午', '下午'];
+    var d = (window.GAME && window.GAME.clock ? window.GAME.clock() : new Date()), h = d.getHours(), ap = [PT('am', '上午'), PT('pm', '下午')];   // 手機共用的字（SORT → 遊戲裡所有的字 → 手機共用）
     return ap[h < 12 ? 0 : 1] + ' ' + (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0');
   }
 

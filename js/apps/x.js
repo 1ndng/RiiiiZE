@@ -5,6 +5,7 @@
  * 玩家按的讚、轉推、回覆、發的貼文、追蹤存在瀏覽器（riiiize-x），重新開始會清掉 */
 (function () {
   'use strict';
+  function PT(k, d) { var t = (window.SITE_DATA || {}).phoneText || {}; return t[k] != null ? t[k] : d; }   // 手機共用的字（SORT 設定 → 遊戲裡所有的字）
 
   var KEY = 'riiiize-x';
   var ICON = {
@@ -78,7 +79,7 @@
     w.innerHTML = '<div class="acc-login">' + list.map(function (h) { var a = acc(h) || { handle: h, avatar: '' };
       return '<button type="button" class="x-acc-row" data-xas="' + esc(h) + '"><img src="' + esc(a.avatar) + '" alt=""><span><b>' + esc(a.name || h) + '</b><small>@' + esc(h) + '</small></span>' + (h === cur ? '<i>✓</i>' : '') + '</button>'; }).join('') +
       (Object.keys(X().altLogins || {}).some(function (h) { return !(st.altOk || {})[h]; }) ? '<button type="button" data-xlogin>' + esc(T().addAccount || '登入其他帳號') + '</button>' : '') +
-      '<button type="button" class="acc-login-x">取消</button></div>';
+      '<button type="button" class="acc-login-x">' + esc(PT('cancel', '取消')) + '</button></div>';
     (document.getElementById('phone') || document.body).appendChild(w);
     w.addEventListener('click', function (e) {
       var r = e.target.closest('[data-xas]');
@@ -95,7 +96,7 @@
 
   function nowTime() {
     var d = (window.GAME && window.GAME.clock ? window.GAME.clock() : new Date()), h = d.getHours(), g = window.GAME ? window.GAME.date() : d;   // 日期 = 遊戲裡的今天
-    return (h < 12 ? '上午 ' : '下午 ') + (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + g.getFullYear() + '/' + (g.getMonth() + 1) + '/' + g.getDate();
+    return (h < 12 ? PT('am', '上午') : PT('pm', '下午')) + ' ' + (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + g.getFullYear() + '/' + (g.getMonth() + 1) + '/' + g.getDate();
   }
   // 全部貼文：玩家發的（新的在前）＋ data.js 的
   // 每支手機的 X 紀錄（玩家自己的＋拿著成員的手機時用成員帳號做的）：成員帳號發的文，回到自己手機也看得到

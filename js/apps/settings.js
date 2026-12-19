@@ -11,6 +11,7 @@
  * 存檔放在 riiiizeSaves，「重新開始」不會清掉 */
 (function () {
   'use strict';
+  function PT(k, d) { var t = (window.SITE_DATA || {}).phoneText || {}; return t[k] != null ? t[k] : d; }   // 手機共用的字（SORT 設定 → 遊戲裡所有的字）
 
   var ICON = {
     info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="1.8" fill="none"/><path d="M12 11v6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="#fff"/></svg>',
@@ -36,7 +37,7 @@
   var T_DEFAULT = {
     title: '設定', progress: '遊戲進度', today: '今天', savesTitle: '存檔與讀檔', language: '語言', restart: '重新開始',
     back: '設定', autoSave: '自動存檔', autoNote: '每天早上自動存一次，只能讀取。', manual: '手動存檔', slot: '存檔 {n}', empty: '空的',
-    saveHere: '存到這裡', loadThis: '讀取這個存檔', deleteThis: '刪除這個存檔', cancel: '取消', saved: '已存檔',
+    saveHere: '存到這裡', loadThis: '讀取這個存檔', deleteThis: '刪除這個存檔', cancel: '取消', ok: '好', saved: '已存檔',
     overwriteTitle: '要覆蓋這個存檔嗎？', overwriteText: '原本的存檔會被取代。', overwrite: '覆蓋',
     loadTitle: '要讀取這個存檔嗎？', loadText: '目前還沒存的進度會不見。', load: '讀取',
     deleteTitle: '要刪除這個存檔嗎？', deleteText: '刪除之後就沒辦法復原。', del: '刪除',
@@ -61,6 +62,7 @@
     people: '人物資訊', pBirthday: '生日', pMeetMe: '遇到你的地點', pMeetWith: '一起出現的成員', pNone: '—',
     pAff: '好感度', pStage: '關係階段', pYou: '你', pStory: '？？？', pTodo: '（還沒寫）',
     stFriend: '友好', stCrush: '心動', stFlirt: '曖昧', stConfess: '告白',
+    awoke: '已覺醒', varsTitle: '自訂數值', birthdayOf: '{name}生日', giftAsk: '請{a}送給{b}', nthTime: '第 {n} 次', selfTalk: '跟自己對話', meLabel: '我', nthStage: '第 {n} 段', blockCount: '{n} 組',
     resetStats: '數值全部歸零', resetTitle: '要把數值全部歸零嗎？', resetText: '好感度、關係、覺醒度都會變回 0（旗標和天數不變）。', reset: '歸零'
   };
   function T() {
@@ -175,6 +177,19 @@
     });
   }
 
+  // 手機裡的輸入框（iPhone 的提示框＋文字欄；不用瀏覽器的 prompt）
+  function askText(title, value, onOk) {
+    var t = T(), w = document.createElement('div');
+    w.className = 'ios-alert-wrap';
+    w.innerHTML = '<form class="ios-alert" autocomplete="off"><b>' + esc(title) + '</b>' +
+      '<input class="st-ask" name="v" value="' + esc(value || '') + '" autocapitalize="off" style="display:block;width:calc(100% - 32px);margin:10px 16px 14px;padding:7px 8px;border:1px solid rgba(0,0,0,.15);border-radius:7px;font-size:15px;box-sizing:border-box">' +
+      '<div class="ios-alert-btns"><button type="button" data-alert-no>' + esc(t.cancel) + '</button><button type="submit">' + esc(t.ok) + '</button></div></form>';
+    S().$('#settings-overlay').appendChild(w);
+    var f = w.querySelector('form'); setTimeout(function () { f.v.focus(); }, 50);
+    w.addEventListener('click', function (e) { if (e.target.closest('[data-alert-no]')) w.remove(); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); var v = f.v.value; w.remove(); onOk(v); });
+  }
+
   var pickedSlot = null;
   function openSlot(id) {
     var t = T(), s = G().saves(), fixed = id === 'auto' || id === 'loop', has = id === 'auto' ? !!s.auto : id === 'loop' ? !!s.loop : !!s.slots[id];
@@ -218,7 +233,7 @@
       '<div class="st-sec">' + esc(t.aff) + '</div>' +
       '<div class="st-group">' + cast.map(function (c) { return stepper('aff', c.id, '<img class="st-av" src="' + esc(c.avatar || 'images/default_avatar.png') + '" alt="">' + esc(c.name)); }).join('') + '</div>' +
       '<div class="st-sec">' + esc(t.awake) + '</div>' +
-      '<div class="st-group">' + cast.map(function (c) { return stepper('awake', c.id, '<img class="st-av" src="' + esc(c.avatar || 'images/default_avatar.png') + '" alt="">' + esc(c.name) + (g.isAwake && g.isAwake(c.id) ? '<small class="st-awoke">已覺醒</small>' : '')); }).join('') + '</div>' +
+      '<div class="st-group">' + cast.map(function (c) { return stepper('awake', c.id, '<img class="st-av" src="' + esc(c.avatar || 'images/default_avatar.png') + '" alt="">' + esc(c.name) + (g.isAwake && g.isAwake(c.id) ? '<small class="st-awoke">' + esc(T().awoke) + '</small>' : '')); }).join('') + '</div>' +
       '<div class="st-sec">' + esc(t.pair) + '</div>' +
       '<div class="st-group">' + g.pairs().map(function (k) {
         var ab = k.split('-');
@@ -226,7 +241,7 @@
       }).join('') + '</div>' +
       '<div class="st-sec">' + esc(t.visits) + '</div>' +
       '<div class="st-group">' + ((D().plan || {}).activities || []).map(function (a) { return stepper('visits', a.id, esc(a.label)); }).join('') + '</div>' +
-      ((D().vars || []).length ? '<div class="st-sec">自訂數值</div><div class="st-group">' + D().vars.map(function (v) { return stepper('vars', v.id, esc(v.name || v.id)); }).join('') + '</div>' : '') +
+      ((D().vars || []).length ? '<div class="st-sec">' + esc(T().varsTitle) + '</div><div class="st-group">' + D().vars.map(function (v) { return stepper('vars', v.id, esc(v.name || v.id)); }).join('') + '</div>' : '') +
       '<div class="st-sec">' + esc(t.flags) + '</div>' +
       '<div class="st-group st-flags">' + (flags.length ? flags.map(function (f) { return '<i>' + esc(f) + '</i>'; }).join('') : '<small>' + esc(t.noFlags) + '</small>') + '</div>' +
       (window.PLAN ? '<div class="st-group">' + row('', '', esc(t.planNow), '', 'data-st-plan', true) + '</div>' : '') +
@@ -258,7 +273,7 @@
     if (sc.final_choice) main.push({ id: 'final_choice', label: '8/31', sub: '', anon: true });
     groups.push({ title: '主線', items: main });
     var hb = (plan.holidays || []).filter(function (h) { return sc[h.scene]; }).map(function (h) { return { o: ord(h.date), id: h.scene, label: md(h.date), sub: h.title, anon: true }; })
-      .concat(cast.filter(function (c) { return sc['birthday_' + c.id]; }).map(function (c) { return { o: ord(c.birthday), id: 'birthday_' + c.id, label: md(c.birthday), sub: nameOf(c) + '生日', anon: true }; }))
+      .concat(cast.filter(function (c) { return sc['birthday_' + c.id]; }).map(function (c) { return { o: ord(c.birthday), id: 'birthday_' + c.id, label: md(c.birthday), sub: T().birthdayOf.replace('{name}', nameOf(c)), anon: true }; }))
       .sort(function (a, b) { return a.o - b.o; });
     if (sc.birthday_me) hb.push({ id: 'birthday_me', label: '', sub: '我的生日', anon: true });
     groups.push({ title: '節日與生日', items: hb });
@@ -267,17 +282,17 @@
     Object.keys(sc).forEach(function (k) {
       var m = /^gift_(m\d)$/.exec(k), n = /^gift_by_(m\d)_(m\d)$/.exec(k);
       if (m) gf.push({ o: +m[1].slice(1), id: k, label: '', sub: '送給' + nameOf(byId[m[1]]), who: nameOf(byId[m[1]]) });
-      if (n) gf.push({ o: 100 + (+n[1].slice(1)) * 10 + (+n[2].slice(1)), id: k, label: '', sub: '請' + nameOf(byId[n[1]]) + '送給' + nameOf(byId[n[2]]), who: nameOf(byId[n[1]]) + '→' + nameOf(byId[n[2]]) });
+      if (n) gf.push({ o: 100 + (+n[1].slice(1)) * 10 + (+n[2].slice(1)), id: k, label: '', sub: T().giftAsk.replace('{a}', nameOf(byId[n[1]])).replace('{b}', nameOf(byId[n[2]])), who: nameOf(byId[n[1]]) + '→' + nameOf(byId[n[2]]) });
     });
     groups.push({ title: '送禮', items: gf.sort(function (a, b) { return a.o - b.o; }) });
     var actOrder = (plan.activities || []).map(function (a) { return a.id; }).concat(['home']);
     var fixed = [], rand = [];
     Object.keys(sc).forEach(function (k) {
       var m = /^act_(\w+?)_(\d+)$/.exec(k), r = /^rand_(\w+?)_(\w+)$/.exec(k);
-      if (m && acts[m[1]]) fixed.push({ o: actOrder.indexOf(m[1]) * 1000 + (+m[2]), id: k, label: acts[m[1]].label, sub: '第 ' + m[2] + ' 次', bg: acts[m[1]].bg, who: acts[m[1]].label });   // 鎖住：只顯示地點（不顯示第幾次）
+      if (m && acts[m[1]]) fixed.push({ o: actOrder.indexOf(m[1]) * 1000 + (+m[2]), id: k, label: acts[m[1]].label, sub: T().nthTime.replace('{n}', m[2]), bg: acts[m[1]].bg, who: acts[m[1]].label });   // 鎖住：只顯示地點（不顯示第幾次）
       if (r && acts[r[1]] && ((plan.random || {})[r[1]] || []).map(String).indexOf(r[2]) >= 0) rand.push({ o: actOrder.indexOf(r[1]) * 1000 + (r[2] === 'me' ? 999 : r[2].length * 100 + (+r[2])), id: k, label: acts[r[1]].label,
-        sub: r[2] === 'me' ? '跟自己對話' : r[2].split('').map(function (n) { var c = byNo[+n]; return c ? (c.emoji || nameOf(c)) : n; }).join(''), bg: acts[r[1]].bg,
-        who: acts[r[1]].label + '　' + (r[2] === 'me' ? '我' : r[2].split('').map(function (n) { return nameOf(byNo[+n]); }).join('×')) });
+        sub: r[2] === 'me' ? T().selfTalk : r[2].split('').map(function (n) { var c = byNo[+n]; return c ? (c.emoji || nameOf(c)) : n; }).join(''), bg: acts[r[1]].bg,
+        who: acts[r[1]].label + '　' + (r[2] === 'me' ? T().meLabel : r[2].split('').map(function (n) { return nameOf(byNo[+n]); }).join('×')) });
     });
     var by = function (a, b) { return a.o - b.o; };
     // 日程特殊劇情（plan.specials）：地點＋相關的人
@@ -292,9 +307,9 @@
     var lv = [], cp = [], LV = { 1: '心動', 2: '曖昧' }, CPL = { 1: '心動', 2: '曖昧', 3: '告白' };
     Object.keys(sc).forEach(function (k) {
       var l = /^love_(m\d)_(\d)$/.exec(k), c = /^confess_(m\d)$/.exec(k), p = /^cp_(m\d)_(m\d)_(\d)$/.exec(k);
-      if (l) lv.push({ o: (+l[1].slice(1)) * 10 + (+l[2]), id: k, label: nameOf(byId[l[1]]), sub: LV[l[2]] || ('第 ' + l[2] + ' 段') });
+      if (l) lv.push({ o: (+l[1].slice(1)) * 10 + (+l[2]), id: k, label: nameOf(byId[l[1]]), sub: LV[l[2]] || T().nthStage.replace('{n}', l[2]) });
       if (c) lv.push({ o: (+c[1].slice(1)) * 10 + 9, id: k, label: nameOf(byId[c[1]]), sub: '告白' });
-      if (p) cp.push({ o: (+p[1].slice(1)) * 100 + (+p[2].slice(1)) * 10 + (+p[3]), id: k, label: nameOf(byId[p[1]]) + '×' + nameOf(byId[p[2]]), sub: CPL[p[3]] || ('第 ' + p[3] + ' 段') });
+      if (p) cp.push({ o: (+p[1].slice(1)) * 100 + (+p[2].slice(1)) * 10 + (+p[3]), id: k, label: nameOf(byId[p[1]]) + '×' + nameOf(byId[p[2]]), sub: CPL[p[3]] || T().nthStage.replace('{n}', p[3]) });
     });
     groups.push({ title: '愛情線', items: lv.sort(by) });
     groups.push({ title: 'CP 線', items: cp.sort(by) });
@@ -437,7 +452,7 @@
   }
 
   /* ---- 不想配對的組合 ---- */
-  function blockCount() { var b = G().block(), n = b.me.length + b.pairs.length; return n ? n + ' 組' : T().blockNone; }
+  function blockCount() { var b = G().block(), n = b.me.length + b.pairs.length; return n ? T().blockCount.replace('{n}', n) : T().blockNone; }
   function renderBlock() {
     var t = T();
     S().$('#settings-overlay').innerHTML = '';
@@ -709,18 +724,15 @@
     if ((el = e.target.closest('[data-rp]'))) { window.STORY.replay(el.dataset.rp, null, el.dataset.rpbg || ''); return; }   // 劇情回想
     if ((el = e.target.closest('[data-st-scene]'))) { window.STORY.play(el.dataset.stScene, renderStats); return; }
     if (e.target.closest('[data-st-myname]')) {
-      var n1 = prompt(t.renameTitle, window.STORY.playerName());
-      if (n1 && n1.trim()) { window.STORY.setName(n1.trim()); if (window.INTRO && window.INTRO.applyAvatar) window.INTRO.applyAvatar(); renderMain(); }
+      askText(t.renameTitle, window.STORY.playerName(), function (n1) { if (n1 && n1.trim()) { window.STORY.setName(n1.trim()); if (window.INTRO && window.INTRO.applyAvatar) window.INTRO.applyAvatar(); renderMain(); } });
       return;
     }
     if (e.target.closest('[data-st-nick]')) {
-      var n2 = prompt(t.nickTitle, window.STORY.playerNick());
-      if (n2 !== null) { window.STORY.setNick(n2); renderMain(); }
+      askText(t.nickTitle, window.STORY.playerNick(), function (n2) { window.STORY.setNick(n2); renderMain(); });
       return;
     }
     if (e.target.closest('[data-st-rename]')) {
-      var n = prompt(t.renameTitle, window.STORY.playerName());
-      if (n && n.trim()) { window.STORY.setName(n.trim()); renderStats(); }
+      askText(t.renameTitle, window.STORY.playerName(), function (n) { if (n && n.trim()) { window.STORY.setName(n.trim()); renderStats(); } });
       return;
     }
     if (e.target.closest('[data-st-reset]')) {

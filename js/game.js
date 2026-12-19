@@ -9,6 +9,7 @@
  * ========================================================= */
 (function () {
   'use strict';
+  function PT(k, d) { var t = (window.SITE_DATA || {}).phoneText || {}; return t[k] != null ? t[k] : d; }   // 手機共用的字（SORT 設定 → 遊戲裡所有的字）
 
   var D = window.SITE_DATA || {}, G = D.game || {};
   /* ---- 遊戲類型開關（data.js 的 game.features；沒寫 = 開）：同一套程式做很簡單或很複雜的遊戲
@@ -71,7 +72,8 @@
     } catch (e) { console.error(e); }
   })();
   var PHASES = ['morning', 'afterschool', 'night'];
-  var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  var WEEK = [PT('week0', '星期日'), PT('week1', '星期一'), PT('week2', '星期二'), PT('week3', '星期三'), PT('week4', '星期四'), PT('week5', '星期五'), PT('week6', '星期六')];
+  var WEEK_S = [PT('weekS0', '日'), PT('weekS1', '一'), PT('weekS2', '二'), PT('weekS3', '三'), PT('weekS4', '四'), PT('weekS5', '五'), PT('weekS6', '六')];   // 短的（9/21（日））
 
   function load(k, def) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -439,6 +441,7 @@
     date: function (day) { return dateOf(day); },
     dateText: function (day, withWeek) { return fmt(dateOf(day), withWeek); },
     weekday: function (d) { return WEEK[(d || dateOf()).getDay()]; },
+    weekdayShort: function (d) { return WEEK_S[(d || dateOf()).getDay()]; },
     onChange: function (fn) { listeners.push(fn); },
     onNight: function (fn) { nightFns.push(fn); },
     onPhase: function (phase, fn, first) { var h = (handlers[phase] = handlers[phase] || []); if (first) h.unshift(fn); else h.push(fn); },   // first = 排在最前面

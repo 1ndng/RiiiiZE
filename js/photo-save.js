@@ -6,6 +6,7 @@
  *   相簿程式（js/engine/photos.js）是 SORT 的複本，這裡只往相簿資料加照片，不改它 */
 (function () {
   'use strict';
+  function PT(k, d) { var t = (window.SITE_DATA || {}).phoneText || {}; return t[k] != null ? t[k] : d; }   // 手機共用的字（SORT 設定 → 遊戲裡所有的字）
   var KEY = 'riiiize-savedphotos';
   // 哪些照片、影片可以存（限時動態不行）；KakaoTalk 的影片泡泡是 .kk-video（網址在 data-video）
   var TARGETS = [
@@ -33,7 +34,7 @@
     var G = window.GAME, d = G && G.date ? G.date(G.day) : new Date(), c = G && G.clock ? G.clock() : new Date(), h = c.getHours();
     return {
       date: d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日',
-      time: (h < 12 ? '上午' : '下午') + ' ' + (h % 12 || 12) + ':' + String(c.getMinutes()).padStart(2, '0')
+      time: (h < 12 ? PT('am', '上午') : PT('pm', '下午')) + ' ' + (h % 12 || 12) + ':' + String(c.getMinutes()).padStart(2, '0')
     };
   }
   function save(src) {

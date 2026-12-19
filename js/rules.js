@@ -34,6 +34,7 @@
  * ========================================================= */
 (function () {
   'use strict';
+  function PT(k, d) { var t = (window.SITE_DATA || {}).phoneText || {}; return t[k] != null ? t[k] : d; }   // 手機共用的字（SORT 設定 → 遊戲裡所有的字）
   var KEY = 'riiiize-rules';
   function S() { return window.SOSHO; }
   function D() { return (S() && S().data) || window.SITE_DATA || {}; }
@@ -187,7 +188,7 @@
       var th = ((D().sms || {}).threads || []).filter(function (t) { return String(t.id) === String(m.thread); })[0] || {};
       if (S().buzzMessage) S().buzzMessage();
       if (location.hash.indexOf('#/sms') === 0) rerender('sms');
-      else banner({ title: th.name || th.number || '', text: m.text || '照片', icon: appIcon('sms'), go: '#/sms/t/' + encodeURIComponent(m.thread) }, true);
+      else banner({ title: th.name || th.number || '', text: m.text || PT('photo', '照片'), icon: appIcon('sms'), go: '#/sms/t/' + encodeURIComponent(m.thread) }, true);
     });
     arr(fx.recent).forEach(function (r) {
       if (!r || !r.who || !PK || !PK.phoneRecent || !H) return;
@@ -221,7 +222,7 @@
     var old = document.getElementById('rl-banner'); if (old) old.remove();
     var esc = S().esc, el = document.createElement('a');
     el.id = 'rl-banner'; el.className = 'kk-banner'; el.href = n.go || '#';
-    el.innerHTML = (n.icon ? '<img class="kk-banner-av" src="' + esc(n.icon) + '" alt="">' : '') + '<small class="kk-banner-now">現在</small>' +
+    el.innerHTML = (n.icon ? '<img class="kk-banner-av" src="' + esc(n.icon) + '" alt="">' : '') + '<small class="kk-banner-now">' + esc(PT('now', '現在')) + '</small>' +
       '<span class="kk-banner-txt"><b>' + esc(n.title || '') + '</b><span>' + esc(n.text || '') + '</span></span>';
     phone.appendChild(el); void el.offsetWidth; el.classList.add('show');
     var hide = function () { el.classList.remove('show'); setTimeout(function () { el.remove(); }, 400); };

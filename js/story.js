@@ -33,6 +33,7 @@
  * ========================================================= */
 (function () {
   'use strict';
+  function PT(k, d) { var t = (window.SITE_DATA || {}).phoneText || {}; return t[k] != null ? t[k] : d; }   // 手機共用的字（SORT 設定 → 遊戲裡所有的字）
 
   var PKEY = 'riiiize-player';
   function S() { return window.SOSHO; }
@@ -456,7 +457,7 @@
       if (now && nowMin > want && window.GAME.phase === 'night') {
         want = Math.min(nowMin + 2, 23 * 60 + 58);
         var h = Math.floor(want / 60), mi = ('0' + want % 60).slice(-2);
-        before.forEach(function (m) { m.time = (h < 12 ? '上午 ' : '下午 ') + (h % 12 || 12) + ':' + mi; });
+        before.forEach(function (m) { m.time = (h < 12 ? PT('am', '上午') : PT('pm', '下午')) + ' ' + (h % 12 || 12) + ':' + mi; });
       }
       window.GAME.setClock(Math.floor(want / 60) + ':' + ('0' + want % 60).slice(-2));
     }
