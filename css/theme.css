@@ -336,7 +336,6 @@
 .title-gload .title-load span { font-size: 13px; font-weight: 400; letter-spacing: 3px; color: var(--gl-ink, #3d3340); text-shadow: 0 0 4px #fff, 0 0 8px #fff; }
 .title-gload .title-load b { font-weight: 400; }
 
-/* 標題圖完整顯示（title.contain = true）：照圖的比例整張放進螢幕，不裁切，外面補白 */
-.title-contain { background: #fff; }
-.title-contain .title-blur { display: none; }
-.title-contain .title-art { top: 50%; transform: translate(-50%, -50%); width: min(100cqw, 100cqh * var(--tr, 9 / 16)); }
+/* 標題圖填滿＋螢幕不夠高時往上移（title.keepBottom = 圖最下面最多裁掉幾 %）：下面的內容不會被切，多的從上面裁 */
+.title-keepb { background: #fff; }
+.title-keepb .title-art { --tw: max(100cqw, 100cqh * var(--tr, 9 / 16)); top: min(0px, calc(100cqh - var(--tw) / (var(--tr, 9 / 16)) * var(--tkb, 1))); }

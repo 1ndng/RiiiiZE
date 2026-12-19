@@ -276,6 +276,7 @@
       '<div class="hub-sec">' + esc(t.secOther) + '</div><div class="hub-list">' +
         (dev.name ? '<div class="hub-row"><span>' + esc(t.dev) + '</span><em>' + esc(dev.name) + '</em></div>' : '') +
         (dev.version ? '<div class="hub-row"><span>' + esc(t.version) + '</span><em>' + esc(dev.version) + '</em></div>' : '') +
+        ((D().game || {}).links || []).filter(function (l) { return l && l.url; }).map(function (l) { return '<a class="hub-row" href="' + esc(l.url) + '" target="_blank" rel="noopener"><span>' + esc(l.label || '') + '</span><em>' + esc(l.text || '') + ' ›</em></a>'; }).join('') +   // game.links: [{ label: "前作", text: "sosho", url }]
         '<button type="button" class="hub-row hub-red" data-hub-set="restart"><span>' + esc(t.restart) + '</span></button>' +
       '</div>', 'hub-tall');
     w.addEventListener('click', function (e) {
