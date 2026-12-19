@@ -333,5 +333,5 @@
   box-shadow: 0 0 12px 3px rgba(255,255,255,.65); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 .title-gload .title-load-track i { position: relative; background: linear-gradient(90deg, #c9f5e6, var(--gl-line, #8fe6cc)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
 .title-gload .title-load-track i::after { content: "★"; position: absolute; right: -9px; top: 50%; transform: translateY(-52%); font-size: 17px; line-height: 1; color: var(--gl-star, #79f2cc); text-shadow: 0 0 4px #fff, 0 0 8px #fff; }
-.title-gload .title-load span { font-size: 13px; font-weight: 400; letter-spacing: 3px; color: var(--gl-ink, #3d3340); padding: 3px 14px; border-radius: 999px; background: rgba(255,255,255,.78); border: 1px solid var(--gl-line, #8fe6cc); text-shadow: none; }
+.title-gload .title-load span { font-size: 13px; font-weight: 400; letter-spacing: 3px; color: var(--gl-ink, #3d3340); text-shadow: 0 0 4px #fff, 0 0 8px #fff; }
 .title-gload .title-load b { font-weight: 400; }
