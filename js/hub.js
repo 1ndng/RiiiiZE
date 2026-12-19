@@ -11,10 +11,12 @@
  *                say: "手機好像有新訊息……" 或 [{ text, if }],   // 形象下面的一句話（第一個條件成立的）
  *                alert: 條件,                                    // 成立 = 型態轉換、三選一的方塊上出現小紅點
  *                acts: [ { label: "查看手機", sub: "訊息・照片・社群", do: "phone" } ] } ],
- *        act 的 do：phone = 打開手機；app = 打開手機的某個 App（app: "map"）；
+ *        act 的 do：phone = 打開手機；app = 打開手機的某個 App（app: "map"）；map = 風格方塊裡的地圖（hub.map）；
  *                   scene = 播劇情（scenes: [{ id, if }]，播第一個條件成立、還沒看過的；都看過 = 顯示 empty）；
  *                   wish = 傾聽祈願（hub.wishes）；people = 人物資訊
  *     tasks: [ { id, title, hint, if: 條件, done: 條件 } ],   // 當前任務 = 第一個 if 成立、done 還不成立的
+ *     talk: "一行一句" 或 [{ text, if }], talkName: "將太郎",   // 點主畫面背景 → 上面跳出一句（隨機）
+ *     map: { places: { p1: { … } } },               // 瀏覽地圖（見 openMap 上面）
  *     people: { m1: { … } },                        // 人物資訊卡＋詳情頁（見 openPeople 上面）
  *     wishes: [ { cast: "m1", text: "希望……", if: 條件, scene: "劇情 id" } ],
  *     text: { … }                                  // 介面上的字（見下面 T()）
@@ -39,7 +41,7 @@
       task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
       pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
       taskNow: '當前任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
-      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。',
+      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
       saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
       setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
       sound: '音效', buzz: '震動', lang: '文字', langTw: '繁體', langCn: '简体', name: '玩家名字', rename: '改名字',
@@ -364,6 +366,7 @@
     var t = T();
     if (a.do === 'phone') { openPhone('#/home'); return; }
     if (a.do === 'app') { openPhone('#/' + (a.app || 'home')); return; }
+    if (a.do === 'map') { openMap(); return; }
     if (a.do === 'wish') { openWish(); return; }
     if (a.do === 'people') { openPeople(); return; }
     if (a.do === 'scene') {
@@ -376,13 +379,79 @@
   function onClick(e) {
     var b;
     if ((b = e.target.closest('[data-hub-act]'))) { var f = form(); act((f.acts || [])[+b.dataset.hubAct] || {}); return; }
-    if (!(b = e.target.closest('[data-hub]'))) return;
+    if (!(b = e.target.closest('[data-hub]'))) { if (e.target === el || e.target.classList.contains('hub-talk')) talk(); return; }
     var k = b.dataset.hub;
     if (k === 'change') openChange();
     else if (k === 'task') openTask();
     else if (k === 'people') openPeople();
     else if (k === 'save') openSave();
     else if (k === 'settings') openSettings();
+  }
+
+  /* ---- 點主畫面的背景人物：上面跳出他說的話（hub.talk：一行一句，或 [{ text, if }]；隨機、不連續重複） ---- */
+  var lastTalk = -1, talkTimer = null;
+  function talkLines() {
+    var t = H().talk; if (!t) return [];
+    if (typeof t === 'string') t = t.split(/\n+/);
+    return t.map(function (x) { return typeof x === 'string' ? { text: x } : x; }).filter(function (x) { return x && String(x.text || '').trim() && ok(x.if); });
+  }
+  function talk() {
+    var L = talkLines(); if (!L.length) return;
+    var i = Math.floor(Math.random() * L.length); if (L.length > 1 && i === lastTalk) i = (i + 1) % L.length; lastTalk = i;
+    var b = el.querySelector('.hub-talk');
+    if (!b) { b = document.createElement('div'); b.className = 'hub-talk'; el.appendChild(b); }
+    var who = H().talkName;
+    b.innerHTML = (who ? '<span class="hub-talk-who">' + esc(who) + '</span>' : '') + esc(window.STORY && window.STORY.fill ? window.STORY.fill(L[i].text) : L[i].text);
+    b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+    clearTimeout(talkTimer); talkTimer = setTimeout(function () { b.classList.remove('on'); }, 3800);
+  }
+
+  /* ---- 瀏覽地圖（act do: "map"）：風格方塊裡的地圖 ----
+   *   map: { image: "地圖圖（沒放 = 簡單的色塊地圖）", empty: "這裡沒有人。",
+   *          places: { p1: { name, x: 50, y: 16（%）, text: "一句描述", if: 條件（不成立 = 不出現）,
+   *                          scenes: ["劇情 id" 或 { id, if, repeat }], empty: "沒有劇情時的一句" } } }
+   *   紅點 = 那裡有還沒看過、條件成立的劇情；過去看看 → 播第一個；都沒有 → 跳一句 empty */
+  var MAPBG = '<svg class="hub-map-svg" viewBox="0 0 320 520" preserveAspectRatio="xMidYMid slice"><rect width="320" height="520" fill="#f4eff1"/><path d="M-10 380 C 60 350, 120 420, 200 390 S 300 340, 340 360 L340 420 C 280 400, 220 450, 150 440 S 40 410, -10 440 Z" fill="#cfe9f1"/><rect x="20" y="40" width="120" height="90" rx="14" fill="#e3f3ea"/><rect x="190" y="60" width="110" height="80" rx="14" fill="#f6e3ea"/><rect x="30" y="200" width="100" height="110" rx="14" fill="#e3f3ea"/><rect x="180" y="210" width="120" height="90" rx="14" fill="#efe8f6"/><path d="M0 170 H320 M160 0 V520 M0 330 H320" stroke="#fff" stroke-width="14"/><path d="M0 170 H320 M160 0 V520 M0 330 H320" stroke="#e2d8de" stroke-width="1.5" stroke-dasharray="6 6"/><g fill="#cfe6d5"><circle cx="60" cy="250" r="14"/><circle cx="90" cy="270" r="11"/><circle cx="70" cy="285" r="9"/></g></svg>';
+  function mapPlaces() {
+    var P = (H().map || {}).places || [];
+    var list = Array.isArray(P) ? P : Object.keys(P).sort(function (a, b) { return a.localeCompare(b, 'en', { numeric: true }); }).map(function (k) { var x = P[k]; if (x && !x.id) x.id = k; return x; });
+    return list.filter(function (x) { return x && x.name && ok(x.if); });
+  }
+  function placeScene(p) {
+    return [].concat(p.scenes || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
+      .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && (x.repeat || !seen(x.id)); })[0] || null;
+  }
+  function openMap() {
+    var t = T(), M = H().map || {}, st = load(), list = mapPlaces();
+    var at = list.filter(function (p) { return p.id === st.mapAt; })[0];
+    var me = (forms().filter(function (f) { return f.id === 'dog'; })[0] || form()).image;
+    var w = pop('<h3>' + esc(t.map) + '</h3><div class="hub-map">' + (M.image ? '<img class="hub-map-img" src="' + esc(M.image) + '" alt="">' : MAPBG) +
+      list.map(function (p, i) {
+        return '<button type="button" class="hub-pin" data-hub-pin="' + i + '" style="left:' + (+p.x || 50) + '%;top:' + (+p.y || 50) + '%"><i></i><span>' + esc(p.name) + '</span>' + (placeScene(p) ? '<em class="hub-dot"></em>' : '') + '</button>';
+      }).join('') +
+      (me ? '<img class="hub-map-me" src="' + esc(me) + '" alt="" style="left:' + (at ? (+at.x || 50) + ((+at.x || 50) > 80 ? -12 : 12) : 50) + '%;top:' + (at ? (+at.y || 50) - 5 : 46) + '%">' : '') +
+      '<div class="hub-map-sheet" hidden></div><div class="hub-map-toast" hidden></div></div>', 'hub-tall hub-mappop');
+    var sheet = w.querySelector('.hub-map-sheet'), toast = w.querySelector('.hub-map-toast'), dog = w.querySelector('.hub-map-me'), cur = null;
+    w.addEventListener('click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-hub-pin]'))) {
+        cur = list[+b.dataset.hubPin];
+        [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.toggle('on', x === b); });
+        sheet.innerHTML = '<b>' + esc(cur.name) + '</b>' + (cur.text ? '<p>' + esc(cur.text) + '</p>' : '') + '<button type="button" class="hub-map-go" data-hub-go>' + esc(t.mapGo) + '</button>';
+        sheet.hidden = false; toast.hidden = true; return;
+      }
+      if (e.target.closest('[data-hub-go]') && cur) {
+        var p = cur, sc = placeScene(p), s2 = load(); s2.mapAt = p.id; store(s2);
+        sheet.hidden = true;
+        if (dog) { dog.style.left = ((+p.x || 50) + ((+p.x || 50) > 80 ? -12 : 12)) + '%'; dog.style.top = ((+p.y || 50) - 5) + '%'; }
+        setTimeout(function () {
+          if (sc) { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); openMap(); }); return; }
+          toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
+        }, dog ? 650 : 0);
+        return;
+      }
+      if (e.target.closest('.hub-map') && !e.target.closest('.hub-map-sheet')) { sheet.hidden = true; toast.hidden = true; [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.remove('on'); }); }
+    });
   }
 
   /* ---- 開始：填資料 → 開場劇情 → 主畫面 ---- */
