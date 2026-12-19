@@ -446,7 +446,10 @@
         var ph = w.querySelector('.vn-card-photo');
         ph.querySelector('img').src = c.photo; ph.hidden = false; viewed = true; return;
       }
-      if (c.mustPhoto && c.photo && !viewed) return;   // mustPhoto: true = 一定要先點開照片才能繼續
+      if (c.mustPhoto && c.photo && !viewed) {   // mustPhoto: true = 一定要先點開照片才能繼續（點別處時照片連結會晃一下提示）
+        var lk = w.querySelector('.vn-card-link'); if (lk) { lk.classList.remove('nudge'); void lk.offsetWidth; lk.classList.add('nudge'); }
+        return;
+      }
       end();
     });
     setTimeout(function () { ready = true; }, 450);   // 剛跳出來不要被連點關掉

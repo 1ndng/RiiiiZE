@@ -186,3 +186,6 @@
 /* 置中台詞後面一條上下漸層的暗帶（背景很亮時也看得清楚） */
 .vn .vn-box.vn-center .vn-text::before { content: ""; position: absolute; z-index: -1; left: -300px; right: -300px; top: -56px; bottom: -56px; pointer-events: none;
   background: linear-gradient(transparent, rgba(16,20,28,.62) 56px, rgba(16,20,28,.62) calc(100% - 56px), transparent); }
+
+.vn-card-link.nudge { animation: vnNudge .5s ease; }
+@keyframes vnNudge { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
