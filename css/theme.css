@@ -324,3 +324,4 @@
 .title-load b { font-weight: 700; letter-spacing: 0; }
 /* 作者疊甲（intro.notice） */
 .ob-notice { margin: 14px 0 4px; font-size: 14px; line-height: 1.75; text-align: left; white-space: normal; }
+.title-credit-scr { z-index: 1; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); color: rgba(255, 255, 255, .7); text-shadow: 0 1px 3px rgba(0, 0, 0, .25); }

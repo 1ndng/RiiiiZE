@@ -11,6 +11,13 @@
   var SKIP = 'riiiizeSkipTitle';
   function D() { return window.SITE_DATA || {}; }
   function G() { return window.GAME; }
+  // 小字的位置和顏色：creditBottom（離圖片底部 %）、creditColor（#色碼）
+  function creditStyle(t, inArt) {
+    var c = [];
+    if (inArt && t.creditBottom != null && isFinite(+t.creditBottom)) c.push('bottom:' + (+t.creditBottom) + '%');
+    if (/^#[0-9a-f]{3,8}$/i.test(t.creditColor || '')) c.push('color:' + t.creditColor);
+    return c.length ? ' style="' + c.join(';') + '"' : '';
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function T() {
     var t = D().title || {}, d = {
@@ -114,8 +121,9 @@
       '<div class="title-art" style="background-image:url(\'' + esc(bg) + '\')">' +
         (t.fill ? '<img class="title-ratio" alt="" src="' + esc(bg) + '">' : '') +   // 讀圖的長寬比，框才會對在圖上同一個地方
         (bx ? '<div class="title-box" style="left:' + bx.left + '%;top:' + bx.top + '%;width:' + bx.width + '%;height:' + bx.height + '%"></div>' : '') +
-        (t.credit ? '<div class="title-credit">' + esc(t.credit) + '</div>' : '') +   // 最下面粉色花邊上方的小字（比照 SOSHO 論壇頁面底部）
-      '</div><div class="title-layer"></div>';
+        (t.credit && (!t.fill || t.creditBottom != null) ? '<div class="title-credit"' + creditStyle(t, true) + '>' + esc(t.credit) + '</div>' : '') +   // 最下面粉色花邊上方的小字（creditBottom = 離圖片底部幾 %，放在圖上）
+      '</div>' + (t.credit && t.fill && t.creditBottom == null ? '<div class="title-credit title-credit-scr"' + creditStyle(t) + '>' + esc(t.credit) + '</div>' : '') +   // 填滿螢幕：圖會被裁，小字改放在螢幕最下面
+      '<div class="title-layer"></div>';
     var box = el.querySelector('.title-box'), layer = el.querySelector('.title-layer');
     var rimg = el.querySelector('.title-ratio');
     if (rimg) { var setR = function () { if (rimg.naturalWidth) rimg.parentNode.style.setProperty('--tr', rimg.naturalWidth + ' / ' + rimg.naturalHeight); }; if (rimg.complete) setR(); else rimg.onload = setR; }
