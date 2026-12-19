@@ -325,13 +325,12 @@ img { display: block; max-width: 100%; }
 .ig-cmt-row em { font-style: normal; font-size: 13px; color: rgba(255,255,255,.7); }
 .ig-cmt-row p { margin: 3px 0 6px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
 .ig-cmt-row small { font-size: 13px; color: rgba(255,255,255,.7); }
-.ig-story-msg { flex: 1; height: 44px; border: 1px solid rgba(255,255,255,.6); border-radius: 22px; text-align: left; padding: 0 18px; color: #fff; font-size: 14px; }
 /* ---------- 下方功能列 ---------- */
 
 
 /* 別人的個人頁：追蹤按鈕是藍色 */
 .ig-btns-visit button { cursor: pointer; }
-.ig-btns-visit .ig-follow { background: #0095f6; color: #fff; }
+.ig-btns-visit .ig-follow { background: var(--pk-blue,#0095f6); color: #fff; }
 .ig-following { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .ig-following svg { width: 16px; height: 16px; }
 /* ---------- 粉絲／追蹤中名單 ---------- */
@@ -376,12 +375,10 @@ img { display: block; max-width: 100%; }
 .ig-cmt-form { display: flex; align-items: center; gap: 10px; padding: 10px 0 0; border-top: 1px solid #efefef; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 .ig-cmt-form img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
 .ig-cmt-form input { flex: 1; min-width: 0; height: 40px; border: 1px solid #dbdbdb; border-radius: 20px; padding: 0 14px; font: inherit; font-size: 16px; outline: none; }
-.ig-cmt-form button { color: #0095f6; font-weight: 600; font-size: 14px; }
+.ig-cmt-form button { color: var(--pk-blue,#0095f6); font-weight: 600; font-size: 14px; }
 .ig-cmt-form button:disabled { opacity: .35; }
 
 
-input.ig-story-msg { background: none; outline: none; font: inherit; font-size: 15px; }
-input.ig-story-msg::placeholder { color: rgba(255,255,255,.9); }
 #ig-story-like.on-like { color: #ff3040; }
 
 /* ---------- 摯友、典藏、名單 ---------- */
@@ -463,11 +460,11 @@ div.ig-frow-main { cursor: default; }
 .ig-edit-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 50px; padding: 0 16px; border-bottom: 1px solid #efefef; }
 .ig-edit-head a { font-size: 15px; }
 .ig-edit-head b { font-size: 16px; }
-.ig-edit-head button { justify-self: end; color: #0095f6; font-weight: 700; font-size: 15px; }
+.ig-edit-head button { justify-self: end; color: var(--pk-blue,#0095f6); font-weight: 700; font-size: 15px; }
 .ig-edit-av { display: flex; justify-content: center; padding: 20px 0 10px; }
 .ig-edit-av { flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
 .ig-edit-av img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
-.ig-edit-av span { color: #0095f6; font-size: 14px; font-weight: 600; }
+.ig-edit-av span { color: var(--pk-blue,#0095f6); font-size: 14px; font-weight: 600; }
 .ig-edit-err { padding: 10px 16px; color: #ed4956; font-size: 13px; }
 .ig-edit-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #efefef; }
 .ig-edit-row span { width: 72px; flex: none; font-size: 15px; padding-top: 4px; }
@@ -502,7 +499,7 @@ div.ig-frow-main { cursor: default; }
 .ios-alert b { display: block; padding: 19px 16px 2px; font-size: 17px; }
 .ios-alert p { margin: 2px 16px 18px; font-size: 13px; line-height: 1.4; color: #3a3a3c; }
 .ios-alert-btns { display: grid; grid-template-columns: 1fr 1fr; border-top: .5px solid #c7c7cc; }
-.ios-alert-btns button { height: 44px; color: #007aff; font: inherit; font-size: 17px; }
+.ios-alert-btns button { height: 44px; color: var(--pk-blue,#007aff); font: inherit; font-size: 17px; }
 .ios-alert-btns button + button { border-left: .5px solid #c7c7cc; font-weight: 600; }
 .ios-alert-btns .st-red { color: #ff3b30; }
 
@@ -569,9 +566,8 @@ div.ig-frow-main { cursor: default; }
 .ig-sr { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 72px; color: #000; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; }
 .ig-sr .ig-avatar { width: 68px; height: 68px; }
 .ig-sr small { max-width: 72px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ig-sr-plus { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; border-radius: 50%; background: #0095f6; color: #fff; border: 2.5px solid #fff; font-style: normal; font-weight: 700; font-size: 16px; line-height: 16px; text-align: center; }
+.ig-sr-plus { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--pk-blue,#0095f6); color: #fff; border: 2.5px solid #fff; font-style: normal; font-weight: 700; font-size: 16px; line-height: 16px; text-align: center; }
 .ig-feed-post { border-bottom: .5px solid #efefef; padding-bottom: 10px; }
-.ig-feed-cmts { display: block; padding: 2px 14px; color: #737373; text-decoration: none; }
 .ig-acts { padding: 4px 0; }
 .ig-act { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #000; text-decoration: none; }
 .ig-act.new { background: #f0f7ff; }
@@ -585,7 +581,7 @@ div.ig-frow-main { cursor: default; }
 .ig-new-opt { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 20px; font-size: 16px; background: none; border: 0; color: #000; text-align: left; }
 .ig-new-opt svg { width: 26px; height: 26px; }
 .ig-compose { position: absolute; inset: 0; z-index: 30; background: #fff; overflow-y: auto; padding-top: 44px; }
-.ig-share-btn { color: #0095f6; font-weight: 600; font-size: 15px; background: none; border: 0; padding: 0 14px; }
+.ig-share-btn { color: var(--pk-blue,#0095f6); font-weight: 600; font-size: 15px; background: none; border: 0; padding: 0 14px; }
 .ig-compose-car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
 .ig-compose-car img { flex: none; width: 100%; aspect-ratio: 1; object-fit: cover; scroll-snap-align: start; }
 .ig-compose-cap { display: block; width: calc(100% - 28px); margin: 12px 14px; min-height: 90px; border: 0; outline: none; resize: none; font: inherit; font-size: 15px; }
@@ -612,14 +608,14 @@ div.ig-frow-main { cursor: default; }
 .ig-compose-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 44px; padding: 0 6px; border-bottom: .5px solid #efefef; }
 .ig-compose-head b { font-size: 16px; }
 .ig-compose-head > button { justify-self: start; white-space: nowrap; background: none; border: 0; font: inherit; font-size: 15px; padding: 0 8px; color: #000; }
-.ig-compose-head > .ig-share-btn, .ig-compose-head > span { justify-self: end; color: #0095f6; font-weight: 600; }
+.ig-compose-head > .ig-share-btn, .ig-compose-head > span { justify-self: end; color: var(--pk-blue,#0095f6); font-weight: 600; }
 
 /* 限動「⋯」→ 加到精選 */
 .ig-hl-pick-t { font-weight: 600; font-size: 15px; text-align: center; padding: 4px 0 10px; }
 .ig-sheet-act[disabled] { opacity: .5; }
 .ig-hl-new { display: flex; gap: 8px; padding: 10px 16px 4px; }
 .ig-hl-new input { flex: 1; height: 40px; border: 1px solid #dbdbdb; border-radius: 10px; padding: 0 12px; font-size: 15px; color: #000; background: #fff; }
-.ig-hl-new button { border: 0; border-radius: 10px; padding: 0 16px; background: #0095f6; color: #fff; font-weight: 600; font-size: 15px; }
+.ig-hl-new button { border: 0; border-radius: 10px; padding: 0 16px; background: var(--pk-blue,#0095f6); color: #fff; font-weight: 600; font-size: 15px; }
 
 /* ---------- IG 首頁：大小、間距照真的 IG（390 寬的手機） ---------- */
 .ig-home-top { display: grid; grid-template-columns: 44px 1fr 44px; height: 52px; padding: 0 6px; }
@@ -665,7 +661,7 @@ div.ig-frow-main { cursor: default; }
 #phone.clue-lock .pt-sheet-wrap .pt-act-cancel { display: none; }
 #phone.clue-lock .pt-sheet-wrap .pt-sheet-bg { pointer-events: none; }
 /* 跨 App 連結：[文字](#/map/p/p1)（js/app.js multiline、手機引擎 kit.rich） */
-.pk-link { color: #007aff; text-decoration: underline; text-underline-offset: 2px; }
+.pk-link { color: var(--pk-blue,#007aff); text-decoration: underline; text-underline-offset: 2px; }
 .kk-bubble .pk-link { color: inherit; font-weight: 600; }
 /* 單一 App 作品（game.singleApp）：沒有主畫面，回主畫面的按鈕藏起來 */
 #phone.single-app a[href="#/home"] { visibility: hidden; pointer-events: none; }
@@ -684,7 +680,7 @@ div.ig-frow-main { cursor: default; }
 .acc-login b { font-size: 17px; text-align: center; margin-bottom: 4px; }
 .acc-login input { border: 1px solid #dbdbdb; border-radius: 8px; padding: 10px 12px; font: inherit; background: #fafafa; }
 .acc-login button { border: 0; background: none; font: inherit; padding: 8px; cursor: pointer; }
-.acc-login button[type=submit] { background: #0095f6; color: #fff; border-radius: 8px; font-weight: 600; }
+.acc-login button[type=submit] { background: var(--pk-blue,#0095f6); color: #fff; border-radius: 8px; font-weight: 600; }
 .acc-login-forgot { color: #00376b; font-size: 13px !important; }
 .acc-login-x { color: #737373; }
 .acc-login-err { color: #ed4956; text-align: center; }
@@ -692,7 +688,7 @@ div.ig-frow-main { cursor: default; }
 .x-acc-row { display: flex !important; align-items: center; gap: 10px; text-align: left; }
 .x-acc-row img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #eee; }
 .x-acc-row span { flex: 1; display: flex; flex-direction: column; } .x-acc-row small { color: #6b7682; }
-.x-acc-row i { font-style: normal; color: #1d9bf0; font-weight: 700; }
+.x-acc-row i { font-style: normal; color: var(--pk-blue,#1d9bf0); font-weight: 700; }
 /* IG 登入畫面（和 SOSHO 一樣） */
 .ig-login {
   min-height: 100%; display: flex; flex-direction: column; justify-content: center;

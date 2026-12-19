@@ -400,6 +400,8 @@
   function blockOf() { var b = blockOn() ? (load('riiiize-player', {}) || {}).block || {} : {}; return { me: b.me || [], pairs: b.pairs || [] }; }
   function blockKey(a, b) { return [a, b].sort().join("-"); }
   window.GAME = {
+    // 每晚聊天（KakaoTalk 的強制聊天）還沒聊完：不能睡覺、不能離開聊天室（js/apps/kakao.js）
+    dayChatting: function () { var K = window.SOSHO_KAKAO; return !!(K && K.dayChatting && K.dayChatting()); },
     cast: cast,
     block: blockOf,
     blockOn: blockOn,

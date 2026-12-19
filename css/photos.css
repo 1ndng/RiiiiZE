@@ -1,7 +1,7 @@
 /* =========================================================
  * 相簿（iPhone 內建「照片」風格）
  * ========================================================= */
-.photos-app { --pt-blue: #007aff; --pt-red: #ff3b30; }
+.photos-app { --pt-blue: var(--pk-blue,#007aff); --pt-red: #ff3b30; }
 .photos-app .app-scroll { background: #fff; color: #000; padding-bottom: 0; display: flex; flex-direction: column; }
 .photos-app button { font: inherit; }
 /* 捲動區是 flex 直排：裡面的區塊不要被壓扁（相簿卡片列有 overflow，會被壓到看不到名字） */

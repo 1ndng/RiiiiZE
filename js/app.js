@@ -126,13 +126,13 @@
     var pst = {}, pl = {};
     try { pst = JSON.parse(localStorage.getItem('riiiize-kakao')) || {}; } catch (e) {}
     try { pl = JSON.parse(localStorage.getItem('riiiize-player')) || {}; } catch (e) {}
-    var pm = pst.msgs || {}, PL = '__player';
+    var pm = pst.msgs || {}, PL = window.PhoneKit.kit.kkPlayer;
     var plF = { id: PL, name: pl.name || ((PK.text || {}).meName) || '我', avatar: pl.avatar || 'images/default_avatar.png' };
     var mine = (PK.friends || []).filter(function (f) { return f.cast === owner; })[0];
     if (!mine) return;
-    var nofx = function (x) { var o = Object.assign({}, x); delete o.choices; delete o.effects; delete o.flag; delete o.clue; return o; };
-    function flip1(x) { if (!x || x.date || x.system) return x; var o = nofx(x); o.from = x.from === 'me' ? 'them' : 'me'; return o; }
-    function flipG(x) { if (!x || x.date || x.system) return x; var o = nofx(x); o.from = x.from === mine.id ? 'me' : x.from === 'me' ? PL : x.from; return o; }
+    var KT = window.PhoneKit.kit;   // 訊息怎麼對調：engine/kit.js 的 kkFlip（SORT 手機模擬也用這個）
+    function flip1(x) { return KT.kkFlip(x); }
+    function flipG(x) { return KT.kkFlip(x, mine.id); }
     var have = {}; (D.kakao.friends || []).concat(D.kakao.groups || []).forEach(function (r) { have[r.id] = 1; });
     if (!have[PL]) D.kakao.friends.push({ id: PL, name: plF.name, avatar: plF.avatar, linked: true, noCall: true, olderHidden: mine.olderHidden, unread: 0,
       messages: (mine.messages || []).map(flip1), linkedExtra: (pm[mine.id] || []).map(flip1), replies: [], defaultReply: [] });
@@ -261,7 +261,7 @@
   function paintSleep() {
     var b = $('#home-sleep');
     var K = window.SOSHO_KAKAO;
-    if (b) b.hidden = !window.GAME || window.GAME.phase !== 'night' || window.GAME.ended === 'explore' || !window.GAME.feature('days') || !!(K && K.dayChatting && K.dayChatting());   // 每晚聊天還沒聊完：沒有睡覺按鈕   // 不分天的遊戲沒有睡覺   // 喚醒結局之後不能再睡覺換天
+    if (b) b.hidden = !window.GAME || window.GAME.phase !== 'night' || window.GAME.ended === 'explore' || !window.GAME.feature('days') || window.GAME.dayChatting();   // 每晚聊天還沒聊完：沒有睡覺按鈕   // 不分天的遊戲沒有睡覺   // 喚醒結局之後不能再睡覺換天
   }
   if (window.GAME) window.GAME.onChange(paintSleep);
   if (window.GAME) window.GAME.onChange(function () { paintDots(); });   // 換天：新內容出現 → 紅點
@@ -2463,7 +2463,7 @@
     var zone = $('#home-gesture');
     var startY = null, dy = 0, appEl = null;
     // 強制聊天（KakaoTalk 的每日聊天）進行中：不能滑回首頁
-    function stuck() { return !!forcedCmt || !!(window.SOSHO_KAKAO && window.SOSHO_KAKAO.dayChatting && window.SOSHO_KAKAO.dayChatting()); }
+    function stuck() { return !!forcedCmt || !!(window.GAME && window.GAME.dayChatting()); }
     // 加到主畫面時（全螢幕 App）
     if (window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) {
       document.documentElement.classList.add('standalone');
@@ -2598,10 +2598,6 @@
       if (de) de.textContent = (gd.getMonth() + 1) + '月' + gd.getDate() + '日 ' + WEEKDAYS[gd.getDay()];   // 日期 = 遊戲裡的今天
     }
     // 通知：KakaoTalk 的每一則未讀訊息各一張，分開排（新的在上面）
-    function kakaoIcon() {
-      var hit = (D.home.icons || []).concat(D.home.apps || []).filter(function (a) { return a.id === 'kakao'; })[0];
-      return hit ? hit.icon : 'images/icon_kakao.png';
-    }
     function paintNotes() {
       var box = $('#lc-notes');
       if (!box || !window.SOSHO_KAKAO) return;

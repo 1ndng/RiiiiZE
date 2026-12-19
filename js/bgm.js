@@ -77,7 +77,7 @@
     if (id) { var k = byScene(id); if (k === 'awake') awakeUntil = Date.now() + 3000; return k; }
     if (Date.now() < awakeUntil) return 'awake';
     if (document.querySelector('.day-fade')) return now === undefined ? 'main' : now;   // 換天的黑畫面：不換曲
-    if (K && K.dayChatting && K.dayChatting()) return 'main';
+    if (window.GAME && window.GAME.dayChatting()) return 'main';
     if (!G) return 'main';
     if (P && P.phoneDay && G.phase === 'night' && P.phoneDay()) return 'home';   // 自由探索手機
     if (G.ended) return 'home';

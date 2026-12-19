@@ -879,7 +879,7 @@
     var key = typeof c === 'object' ? c.id : c, def = clueDef(key) || {};
     if (clueRunning[key] || (window.SOSHO && window.SOSHO.hasFlag('clue_' + key))) return;
     clueRunning[key] = true;
-    function busy() { return cur || (window.SOSHO_KAKAO && window.SOSHO_KAKAO.dayChatting && window.SOSHO_KAKAO.dayChatting()) || (window.SOSHO_KAKAO_CALL && window.SOSHO_KAKAO_CALL.busy()); }
+    function busy() { return cur || (window.GAME && window.GAME.dayChatting()) || (window.SOSHO_KAKAO_CALL && window.SOSHO_KAKAO_CALL.busy()); }
     function found() {
       clueRunning[key] = false;
       if (!window.GAME.findClue(key)) return;

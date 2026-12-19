@@ -1,7 +1,7 @@
 /* =========================================================
  * X
  * ========================================================= */
-.x-app { --x-blue: #1d9bf0; --x-gray: #536471; --x-line: #eff3f4; }
+.x-app { --x-blue: var(--pk-blue,#1d9bf0); --x-gray: #536471; --x-line: #eff3f4; }
 .x-app .app-scroll { background: #fff; color: #0f1419; font-size: 15px; font-family: -apple-system, "Helvetica Neue", "PingFang TC", sans-serif; padding-bottom: 90px; }
 .x-app .app-scroll:has(.x-replybox) { padding-bottom: 0; }
 .x-app button { font: inherit; }
@@ -119,7 +119,7 @@ a.x-follow { display: inline-block; }
 .x-edit-banner { position: relative; top: auto; margin-top: 0; height: 110px; z-index: 0; }
 .x-edit .x-prof-top { margin-top: -34px; }
 .x-edit-av { display: flex; align-items: flex-end; gap: 10px; cursor: pointer; }
-.x-edit-av span { margin-bottom: 4px; color: #1d9bf0; font-size: 14px; font-weight: 600; }
+.x-edit-av span { margin-bottom: 4px; color: var(--pk-blue,#1d9bf0); font-size: 14px; font-weight: 600; }
 .x-edit-err { padding: 8px 16px; color: #f4212e; font-size: 13px; }
 .x-field { display: block; width: 100%; padding: 12px 14px; border-bottom: 1px solid var(--x-line); text-align: left; }
 .x-field > span { display: block; font-size: 13px; color: var(--x-gray); margin-bottom: 4px; }

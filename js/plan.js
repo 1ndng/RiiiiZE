@@ -54,7 +54,6 @@
   function F(k) { return !G() || !G().feature || G().feature(k); }   // 遊戲類型開關（js/game.js 的 feature）
   function acts() { return F('plan') ? C().activities || [] : []; }
   // 月曆格子裡的名字：data.js 的 cell（"|" = 換行）；沒寫就用 label
-  function cellOf(id) { var a = actOf(id); return esc(a.cell || a.label).replace(/\|/g, '<br>'); }
   function actOf(id) { return acts().filter(function (a) { return a.id === id; })[0] || { id: id, label: id }; }
   function dateOf(day) { return G().date(day); }
   // 只有星期日是假日（星期六可以排日程）
@@ -744,7 +743,7 @@
   var chaining = false;
   function go() {
     if (going) return;
-    if (trialLast(G().day) && !(window.SOSHO_KAKAO && window.SOSHO_KAKAO.dayChatting && window.SOSHO_KAKAO.dayChatting())) {   // 試玩版：最後一天按睡覺 → （星期日：先出這週的卡片）→ 前方施工中
+    if (trialLast(G().day) && !G().dayChatting()) {   // 試玩版：最後一天按睡覺 → （星期日：先出這週的卡片）→ 前方施工中
       var wl = dateOf(G().day).getDay() === 0 ? weekLog() : [];
       dropHeld();
       if (wl.length && !going) { going = true; try { localStorage.removeItem(WKEY); } catch (e) {} stage(wl[wl.length - 1].day); showWeekCard(wl, function () { going = false; stage(null); trialBlock(true); }); }   // 卡片的黑底拿掉，「回到手機畫面」才看得到手機
@@ -752,7 +751,7 @@
       return;
     }
     // 每日聊天還沒聊完（包括兩段之間的空檔）：不能睡覺
-    if (chaining || (window.SOSHO_KAKAO && window.SOSHO_KAKAO.dayChatting && window.SOSHO_KAKAO.dayChatting())) return;
+    if (chaining || G().dayChatting()) return;
     // 8/31 晚上睡覺 = 一年結束 → 時間循環，回到 9/1（例如讀了「循環前的存檔」之後）
     if (G().day >= G().totalDays() && !G().ended) { dropHeld(); going = true; G().newLoop(); return; }
     going = true;

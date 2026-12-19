@@ -91,7 +91,7 @@
       sec(t.secGame) +
       '<div class="st-group">' +
         row(ICON.calendar, '#ff3b30', esc(t.progress), esc(g.dateText(null, true)), 'data-st-na disabled', false) +
-        row(ICON.save, '#007aff', esc(t.savesTitle), '', 'data-st-go="#/settings/saves"', true) +
+        row(ICON.save, 'var(--pk-blue,#007aff)', esc(t.savesTitle), '', 'data-st-go="#/settings/saves"', true) +
         row(ICON.person, '#ff6fae', esc(t.people), '', 'data-st-go="#/settings/people"', true) +
       '</div>' +
       // 收集：小標寫總收集率（劇情回想＋CG＋結局＋線索），下面各項顯示收集了幾個
@@ -107,7 +107,7 @@
       // 個人化：名字（旁白、你說的話、App 的個人資料）／稱呼（成員說的話、傳的訊息）／愛情線選擇／背景圖片
       sec(t.secMe) +
       '<div class="st-group">' +
-        row(ICON.person, '#007aff', esc(t.myName), esc(window.STORY ? window.STORY.playerName() || '—' : '—'), 'data-st-myname', true) +
+        row(ICON.person, 'var(--pk-blue,#007aff)', esc(t.myName), esc(window.STORY ? window.STORY.playerName() || '—' : '—'), 'data-st-myname', true) +
         row(ICON.chat, '#34c759', esc(t.nickName), esc(window.STORY ? window.STORY.playerNick() : '—'), 'data-st-nick', true) +
         (window.INTRO && window.INTRO.blockUI && G().blockOn() ? row(ICON.person, '#ff9500', esc(t.block), esc(blockCount()), 'data-st-go="#/settings/block"', true) : '') +
         row(ICON.image, '#30b0c7', esc(t.wallpaper), '', 'data-st-go="#/settings/wallpaper"', true) +

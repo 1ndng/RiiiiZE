@@ -25,7 +25,7 @@
   font-weight: 400 700;   /* 跟 Kaisei Decol 一樣：粗體時不另外加粗 */
   font-display: swap;
 }
-.vn, .vn-name, .sch, .pl, .pl-ghost, .end-card, .day-stage, .day-fade {
+.vn, .vn-name, .sch, .pl, .end-card, .day-stage, .day-fade {
   font-family: var(--pk-font, "Kaisei Decol", "UoqMunThenKhung", "JiangChengJieXingTi", "Noto Serif TC", "Songti TC", "PMingLiU", serif);
 }
 .vn button, .vn input, .vn select, .vn-name button, .vn-name input, .vn-name select, .sch button, .pl button { font-family: inherit; }
@@ -83,13 +83,13 @@
 
 /* ---------- 共用：粉紅名字牌風格的按鈕 ---------- */
 .vn-choices button, .vn-name button, .sch-col button, .sch-cast button, .sch-actions button,
-.pl-blk, .pl-actions button {
+.pl-actions button {
   background: var(--pk-plate) !important; color: var(--pk-name) !important;
   border: 2px solid var(--pk-plate-line) !important;
   box-shadow: 0 4px 10px rgba(185, 114, 159, .3), inset 0 -5px 8px rgba(201, 139, 179, .16) !important;
   font-weight: 700;
 }
-.vn-choices button:active, .sch-col button:active, .sch-cast button:active, .pl-blk:active { filter: brightness(.96); transform: scale(.98); }
+.vn-choices button:active, .sch-col button:active, .sch-cast button:active { filter: brightness(.96); transform: scale(.98); }
 
 /* 選項：畫面變淡粉，選項像名字牌 */
 .vn-choices { background: rgba(120, 50, 95, .22); padding: 0 30px 150px; gap: 14px; }
@@ -134,15 +134,7 @@
 .pl { background: var(--pk-gingham), var(--pk-page); color: var(--pk-text); }
 .pl-title { color: var(--pk-name); }
 .pl-in > p { color: var(--pk-text); opacity: .8; }
-.pl-head span { color: var(--pk-text); opacity: .75; }
-.pl-day { background: var(--pk-soft); color: var(--pk-text); }
-.pl-day.we, .pl-day.past, .pl-day.forced { background: rgba(255, 240, 248, .35); }
-.pl-day.forced i { color: var(--pk-accent); }
-.pl-day .blk { background: var(--pk-plate); color: var(--pk-name); border: 1.5px solid var(--pk-plate-line); }
-.pl-day.over { outline-color: var(--pk-accent); }
-.pl-blk.on { outline: 3px solid var(--pk-accent); }
 .pl-clear { background: rgba(255, 240, 248, .75) !important; }
-.pl-ghost { background: var(--pk-plate); color: var(--pk-name); border: 2px solid var(--pk-plate-line); }
 
 /* ---------- 第一次遊玩：上傳照片、是否開始 ---------- */
 .ob-photo { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
@@ -164,9 +156,6 @@
 .sch-cast button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 
 /* 每月安排：日程框框不超出格子，兩行字也放得下 */
-.pl-day { height: 58px; padding: 4px 2px; }
-.pl-day .blk, .pl-day i { box-sizing: border-box; max-width: 100%; }
-.pl-day .blk { padding: 2px 1px; line-height: 1.15; border-radius: 6px; }
 /* 上傳照片：「移除」是小小的文字按鈕（不是大按鈕） */
 .vn-name .ob-remove { display: block; width: auto !important; margin: 8px auto 0 !important; padding: 4px 10px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--pk-accent) !important; font-size: 13px; font-weight: 700; text-decoration: underline; }
 .vn-name .ob-remove[hidden] { display: none; }
@@ -257,12 +246,6 @@
   .pl { padding: 24px 10px 12px; }
   .pl-title { font-size: 18px; }
   .pl-in > p { margin: 2px 0 6px; font-size: 11.5px; }
-  .pl-head span { padding-bottom: 2px; }
-  .pl-head, .pl-grid { gap: 3px; }
-  .pl-day { height: 44px; padding: 3px 2px; }
-  .pl-day .blk { font-size: 9.5px; line-height: 1.1; }
-  .pl-blocks { margin-top: 8px; gap: 6px; }
-  .pl-blk { padding: 6px 10px; font-size: 13px; }
   .pl-actions { margin-top: 10px; }
   .pl-actions button { height: 40px; }
   .wk-in { padding-top: 14px; padding-bottom: 12px; }

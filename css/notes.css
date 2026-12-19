@@ -47,6 +47,6 @@
 .nt-alert p { margin: 2px 16px 12px; font-size: 13px; color: #3a3a3c; }
 .nt-alert input { width: calc(100% - 32px); margin: 0 16px 16px; padding: 7px 8px; border: .5px solid #c7c7cc; border-radius: 7px; font: inherit; font-size: 15px; background: #fff; outline: none; }
 .nt-alert-btns { display: grid; grid-template-columns: 1fr 1fr; border-top: .5px solid #c7c7cc; }
-.nt-alert-btns button { height: 44px; color: #007aff; font-size: 17px; }
+.nt-alert-btns button { height: 44px; color: var(--pk-blue,#007aff); font-size: 17px; }
 .nt-alert-btns button + button { border-left: .5px solid #c7c7cc; font-weight: 600; }
 .nt-alert.shake { animation: lockshake .4s; }

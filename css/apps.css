@@ -298,14 +298,14 @@ button.kk-mem { width: 100%; background: none; border: 0; font: inherit; text-al
 .ps-sheet-wrap.show .ps-sheet-bg { background: rgba(0,0,0,.35); }
 .ps-sheet-wrap.show .ps-sheet { transform: none; }
 .ps-grp { border-radius: 14px; overflow: hidden; background: rgba(250,250,252,.96); }
-.ps-grp button, .ps-cancel { display: block; width: 100%; height: 56px; font-size: 19px; color: #007aff; background: none; border: 0; }
+.ps-grp button, .ps-cancel { display: block; width: 100%; height: 56px; font-size: 19px; color: var(--pk-blue,#007aff); background: none; border: 0; }
 .ps-cancel { margin-top: 8px; border-radius: 14px; background: #fff; font-weight: 600; }
 /* 聊天室傳照片（kakao.chatPhotos） */
 .kk-attach { border: 0; background: none; color: #9aa3ad; padding: 4px; display: grid; place-items: center; cursor: pointer; }
 .kk-attach svg { width: 24px; height: 24px; }
 .kk-pick { position: absolute; inset: 0; z-index: 60; background: #fff; display: flex; flex-direction: column; }
 .kk-pick-bar { display: flex; align-items: center; justify-content: space-between; padding: 54px 14px 10px; border-bottom: 1px solid #eee; }
-.kk-pick-bar button { border: 0; background: none; font: inherit; color: #3478f6; cursor: pointer; }
+.kk-pick-bar button { border: 0; background: none; font: inherit; color: var(--pk-blue,#3478f6); cursor: pointer; }
 .kk-pick-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; align-content: start; }
 .kk-pick-grid button { border: 0; padding: 0; aspect-ratio: 1; overflow: hidden; background: #eee; cursor: pointer; }
 .kk-pick-grid img, .kk-pick-grid video { width: 100%; height: 100%; object-fit: cover; display: block; }
