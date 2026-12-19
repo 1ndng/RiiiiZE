@@ -201,7 +201,8 @@
     var w = card((n.title ? '<b>' + esc(n.title) + '</b>' : '') + '<div class="ob-notice">' + esc(n.text || '').replace(/\n/g, '<br>') + '</div>' +
       '<div class="ob-btns"><button type="button" data-ob-back>' + esc(T().back) + '</button><button type="submit">' + esc(n.ok || '確定') + '</button></div>');
     w.classList.add('vn-name-wide', 'ob-notice-card');
-    w.querySelector('[data-ob-back]').addEventListener('click', function () { w.remove(); back(); });
+    if (n.back === false) w.querySelector('[data-ob-back]').remove();   // back: false = 只有確定按鈕
+    else w.querySelector('[data-ob-back]').addEventListener('click', function () { w.remove(); back(); });
     w.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); w.remove(); done(); });
   }
   function askStart(back, go) {
@@ -223,11 +224,13 @@
     function toTitle() {
       try { localStorage.removeItem(PKEY); } catch (e) {}
       applyAvatar();
-      if (window.TITLE) window.TITLE.show(name); else name();
+      if (window.TITLE) window.TITLE.show(first); else first();
     }
     // intro.skip：["birthday", "photo"] = 不問生日／不上傳照片（跳過那一頁，上一步也跳過）
     var noB = skips('birthday'), noP = skips('photo');
-    function name() { window.STORY.askName(noB ? afterB : bday, toTitle, t.back); }
+    // intro.skip 加 "name" = 不問名字（劇情裡的 me 用預設名字，之後可以在設定改）；加 "start" = 不問「準備好遊玩了嗎？」
+    function first() { if (skips('name')) (noB ? afterB : bday)(); else name(); }
+    function name() { if (skips('name')) { toTitle(); return; } window.STORY.askName(noB ? afterB : bday, toTitle, t.back); }
     function bday() { window.STORY.askBirthday(afterB, name, t.back); }
     function afterB() { if (noP) block(); else photo(); }
     function beforeP() { if (noB) name(); else bday(); }
@@ -236,13 +239,13 @@
     // 作者疊甲（有寫才出現）→ 準備好遊玩了嗎？
     function start(back) {
       var n = (D().intro || {}).notice, has = n && (n.title || n.text);
-      askNotice(function () { askStart(function () { if (has) start(back); else back(); }, done); }, back);
+      askNotice(function () { if (skips('start')) { done(); return; } askStart(function () { if (has) start(back); else back(); }, done); }, back);
     }
     function block() {   // 照片 → 不想配對的組合 → 準備好遊玩了嗎？（配對禁止先不用：照片 → 準備好遊玩了嗎？）
       if (window.GAME && window.GAME.blockOn && !window.GAME.blockOn()) { start(beforeBlock); return; }
       askBlock(function () { start(block); }, beforeBlock);
     }
-    name();
+    first();
   }
 
   /* ---- 解鎖之後的開場 ---- */

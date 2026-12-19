@@ -14,7 +14,7 @@
  *        act 的 do：phone = 打開手機；app = 打開手機的某個 App（app: "map"）；map = 風格方塊裡的地圖（hub.map）；
  *                   scene = 播劇情（scenes: [{ id, if }]，播第一個條件成立、還沒看過的；都看過 = 顯示 empty）；
  *                   wish = 傾聽祈願（hub.wishes）；people = 人物資訊
- *     tasks: [ { id, title, hint, if: 條件, done: 條件 } ],   // 當前任務 = 第一個 if 成立、done 還不成立的
+ *     tasks: [ { id, title, hint, if: 條件, done: 條件, pin: true = 核心任務（一直置頂） } ],   // 當前任務 = 第一個 if 成立、done 還不成立的
  *     talk: "一行一句" 或 [{ text, if }], talkName: "將太郎",   // 點主畫面背景 → 上面跳出一句（隨機）
  *     map: { places: { p1: { … } } },               // 瀏覽地圖（見 openMap 上面）
  *     people: { m1: { … } },                        // 人物資訊卡＋詳情頁（見 openPeople 上面）
@@ -40,7 +40,7 @@
     var d = {
       task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
       pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
-      taskNow: '當前任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
+      taskNow: '當前任務', taskCore: '核心任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
       wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
       saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
       setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
@@ -60,7 +60,9 @@
     if (Array.isArray(s)) { var x = s.filter(function (y) { return ok(y.if); })[0]; return x ? x.text : ''; }
     return s || '';
   }
-  function task() { return (H().tasks || []).filter(function (x) { return ok(x.if) && !(x.done != null && ok(x.done)); })[0] || null; }
+  function live(x) { return ok(x.if) && !(x.done != null && ok(x.done)); }
+  function task() { return (H().tasks || []).filter(function (x) { return !x.pin && live(x); })[0] || null; }
+  function pinned() { return (H().tasks || []).filter(function (x) { return x.pin && live(x); }); }   // pin: true = 核心任務，一直置頂
   function doneTasks() { return (H().tasks || []).filter(function (x) { return x.done != null && ok(x.if) && ok(x.done); }); }
   function wishes() { return (H().wishes || []).filter(function (x) { return ok(x.if); }); }
   function castOf(id) { return (D().cast || []).filter(function (c) { return c.id === id; })[0]; }
@@ -145,6 +147,7 @@
     var t = T(), tk = task(), dn = doneTasks(), st = load();
     if (tk) { st.seenTask = tk.id; store(st); render(); }
     pop('<h3>' + esc(t.task) + '</h3>' +
+      pinned().map(function (x) { return '<div class="hub-tk hub-tk-pin"><small>' + esc(t.taskCore) + '</small><b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('') +
       (tk ? '<div class="hub-tk"><small>' + esc(t.taskNow) + '</small><b>' + esc(tk.title) + '</b>' + (tk.hint ? '<p>' + esc(t.hint + tk.hint) + '</p>' : '') + '</div>'
           : '<p class="hub-none">' + esc(t.taskNone) + '</p>') +
       (dn.length ? '<div class="hub-sec">' + esc(t.taskDone) + '</div><div class="hub-done">' + dn.map(function (x) { return '<div><span>✓</span>' + esc(x.title) + '</div>'; }).join('') + '</div>' : ''));

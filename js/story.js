@@ -286,6 +286,7 @@
       if (s.intro) { if (introVideo(s.intro)) return; continue; }
       if (s.media) { if (showMedia(s)) return; continue; }
       if (s.puzzle && !cur.replay) { if (showPuzzle(s)) return; continue; }
+      if (s.card) { if (showCard(s.card)) return; continue; }
       // 玩家生日許願：選單蓋在劇情上，選完接著往下；{wish} = 許願的對象（例如「元彬」「將太郎和恩奭」）
       if (s.wish && window.PLAN && window.PLAN.wish) {
         var mine = cur; cur.waiting = true; cur.el.classList.add('vn-hold');
@@ -301,6 +302,7 @@
       if (s.choices) { showChoices(s.choices, s.title); return; }
       if (s.shake) shake();
       if (s.headache) headache();
+      cur.center = !!s.center;   // center: true = 這句不用對話框，文字放在畫面正中間（例如黑屏的獨白）
       if (s.text != null) { say(s.who, s.text, resumed); return; }
     }
     finish();
@@ -382,6 +384,43 @@
       m.src = src;
       if (auto) setTimeout(function () { if (!done) end(); }, 3000); else w.classList.add('over');
     }
+    void w.offsetWidth; w.classList.add('show');
+    return true;
+  }
+  /* 方塊（{ card: { title, lines: [...], photo, photoLabel } }）：對話框收起來，畫面中間跳出一個方塊（跟主畫面任務方塊同一種樣子）
+   *   photo = 方塊裡加一行可以點的字（photoLabel，沒寫 = 「照片」），點了跳出那張圖；點其他任何地方 → 圖和方塊一起消失，接下一句 */
+  function showCard(c) {
+    if (mode === 'skip') setMode(null);
+    var mine = cur, box = cur.el.querySelector('#vn-box'), done = false, ready = false;
+    cur.waiting = true; if (box) box.classList.add('hide');
+    var w = document.createElement('div');
+    w.className = 'vn-card';
+    w.innerHTML = '<div class="vn-card-box">' + (c.title ? '<h3>' + esc(fill(c.title)) + '</h3>' : '') +
+      '<div class="vn-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(fill(l)) + '</p>'; }).join('') +
+      (c.photo ? '<p><button type="button" class="vn-card-link">' + esc(fill(c.photoLabel || '照片')) + '</button></p>' : '') + '</div></div>' +
+      (c.photo ? '<div class="vn-card-photo" hidden><img alt=""></div>' : '');
+    cur.el.appendChild(w);
+    if (c.photo) markCG('media:' + c.photo);
+    function end() {
+      if (done) return; done = true;
+      w.classList.remove('show');
+      setTimeout(function () {
+        w.remove();
+        if (cur !== mine) return;
+        cur.waiting = false; if (box) box.classList.remove('hide');
+        step();
+      }, 300);
+    }
+    w.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!ready) return;
+      if (e.target.closest('.vn-card-link')) {
+        var ph = w.querySelector('.vn-card-photo');
+        ph.querySelector('img').src = c.photo; ph.hidden = false; return;
+      }
+      end();
+    });
+    setTimeout(function () { ready = true; }, 450);   // 剛跳出來不要被連點關掉
     void w.offsetWidth; w.classList.add('show');
     return true;
   }
@@ -619,6 +658,7 @@
     if (mode === 'skip' && !cur.seen) setMode(null);   // 快轉遇到沒看過的台詞：停下來
     var box = cur.el.querySelector('#vn-box'), w = cur.el.querySelector('#vn-who'), tx = cur.el.querySelector('#vn-text');
     box.classList.toggle('narration', !name);
+    box.classList.toggle('vn-center', !!cur.center);
     box.classList.remove('done');
     w.textContent = name;
     w.hidden = !name;

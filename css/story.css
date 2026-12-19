@@ -155,3 +155,24 @@
 /* 成員的手機上鎖（劇情「拿手機查」） */
 .member-lock .ml-hint { margin-top: 22px; max-width: 80%; min-height: 1.4em; font-size: 14px; line-height: 1.5; text-align: center; color: rgba(255,255,255,.9); }
 .member-lock .lock-del:empty { visibility: hidden; }
+/* center: true 的台詞：不用對話框，文字放在畫面正中間 */
+.vn .vn-box.vn-center { aspect-ratio: auto; height: auto; top: 0; bottom: 0; left: 28px; right: 28px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; background: none !important; box-shadow: none !important; border: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.vn-box.vn-center::before, .vn-box.vn-center::after, .vn-box.vn-center .vn-who, .vn-box.vn-center .vn-face { display: none !important; }
+.vn .vn-box.vn-center .vn-text { position: static; height: auto; overflow: visible; color: #fff !important; font-size: 16px; line-height: 1.9; letter-spacing: 1px; text-shadow: 0 0 8px rgba(0,0,0,.55); }
+.vn-box.vn-center .vn-next { display: none; }
+/* { card } 方塊：跟主畫面任務方塊同一種玻璃樣子 */
+.vn-card { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 24px 22px; background: rgba(60,56,72,.38); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; transition: opacity .3s; }
+.vn-card.show { opacity: 1; }
+.vn-card-box { position: relative; width: 100%; border-radius: 24px; padding: 22px 18px 20px; color: var(--gl-ink, #3d3340); background-color: var(--gl-bg, rgba(222,222,222,.86));
+  background-image: linear-gradient(rgba(255,255,255,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px); background-size: 10px 10px;
+  border: 1.5px solid var(--gl-line, #8fe6cc); box-shadow: 0 0 14px 3px rgba(255,255,255,.6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.vn-card-box::after { content: "\2605"; position: absolute; right: -8px; top: -12px; font-size: 20px; line-height: 1; color: var(--gl-star, #79f2cc); text-shadow: 0 0 6px #fff; }
+.vn-card-box::before { content: "\2605"; position: absolute; left: -6px; bottom: -9px; font-size: 13px; line-height: 1; color: #fff; text-shadow: 0 0 6px #fff; }
+.vn-card-box h3 { text-align: center; font-size: 18px; font-weight: 600; letter-spacing: 3px; margin: 0; }
+.vn-card-lines { margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.65); border: 1.2px solid var(--gl-line, #8fe6cc); }
+.vn-card-lines p { margin: 0; font-size: 14px; line-height: 1.9; }
+.vn-card-link { font: inherit; color: #3aa889; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vn-card-photo { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 30px; background: rgba(20,16,32,.6); animation: vnIn .25s; }
+.vn-card-photo[hidden] { display: none; }
+.vn-card-photo img { max-width: 100%; max-height: 100%; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.ob-btns:has(> :only-child) { grid-template-columns: 1fr; }   /* 只有一個按鈕（疊甲 back: false）：置中 */
