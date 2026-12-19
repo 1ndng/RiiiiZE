@@ -9,7 +9,8 @@
  *     intro: "op_01" 或 ["op_01", "op_02"],       // 第一次進主畫面前播的劇情（播過一次就不再播）
  *     introCards: [ { title, lines: [], ok: "OK", toTitle: true = 按完回標題頁 } ],   // 開場劇情播完、第一次進主畫面時依序跳出的說明方塊（按 OK 才換下一張）
  *     forms: [ { id: "human", name: "人類", image: "images/hub/form-human.png",
- *                say: "手機好像有新訊息……" 或 [{ text, if }],   // 形象下面的一句話（第一個條件成立的）
+ *                label: "★ 天使 ★",                              // 形象上面的字（沒寫 = ★ {name}型態）
+ *                say: "手機好像有新訊息……" 或 [{ text, if, when: wish|talk|map|phone }],   // 形象下面的一句話（第一個條件成立的）
  *                alert: 條件,                                    // 成立 = 型態轉換、三選一的方塊上出現小紅點
  *                acts: [ { label: "查看手機", sub: "訊息・照片・社群", do: "phone" } ] } ],
  *        act 的 do：phone = 打開手機；app = 打開手機的某個 App（app: "map"）；map = 風格方塊裡的地圖（hub.map）；
@@ -58,8 +59,16 @@
   function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
   function sayOf(f) {
     var s = f.say;
-    if (Array.isArray(s)) { var x = s.filter(function (y) { return ok(y.if); })[0]; return x ? x.text : ''; }
+    if (Array.isArray(s)) { var x = s.filter(function (y) { return y && ok(y.if) && (!y.when || when(y.when, f)); })[0]; return x ? x.text : ''; }
     return s || '';
+  }
+  /* say 的 when（可不寫）：wish = 有人在祈禱；talk = 這個型態的「播劇情」按鈕有還沒看過的劇情；map = 地圖上有紅點；phone = 手機有未讀訊息 */
+  function when(k, f) {
+    if (k === 'wish') return wishes().length > 0;
+    if (k === 'talk') return (f.acts || []).some(function (a) { return a.do === 'scene' && actScenes(a).length; });
+    if (k === 'map') return mapPlaces().some(function (p) { return !!placeScene(p); });
+    if (k === 'phone') { var K = window.SOSHO_KAKAO; return !!(K && K.unreadList && K.unreadList().length); }
+    return true;
   }
   function live(x) { return ok(x.if) && !(x.done != null && ok(x.done)); }
   function task() { return (H().tasks || []).filter(function (x) { return !x.pin && live(x); })[0] || null; }
@@ -93,7 +102,7 @@
           return '<button type="button" class="hub-rb" data-hub="' + b[0] + '">' + ICON[b[0]] + '<span>' + esc(b[1]) + '</span>' + (b[2] ? '<i class="hub-dot"></i>' : '') + '</button>';
         }).join('') +
       '</div>' +
-      '<div class="hub-me"><div class="hub-lb"><i>★</i> ' + esc(fmt(t.form, { name: f.name || '' })) + '</div>' +
+      '<div class="hub-me"><div class="hub-lb">' + (f.label ? esc(f.label).replace(/★/g, '<i>★</i>') : '<i>★</i> ' + esc(fmt(t.form, { name: f.name || '' }))) + '</div>' +
         '<div class="hub-pic">' + (f.image ? '<img src="' + esc(f.image) + '" alt="">' : '') + '</div>' +
         (say ? '<div class="hub-say">' + esc(say) + '</div>' : '') + '</div>' +
       '<div class="hub-acts">' +
@@ -377,6 +386,10 @@
     window.STORY.play(id, function () { show(); });
   }
   function seen(id) { var s = window.STORY && window.STORY.seenScenes ? window.STORY.seenScenes() : []; return (s.indexOf ? s.indexOf(id) >= 0 : !!s[id]); }
+  function actScenes(a) {
+    return [].concat(a.scenes || a.scene || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
+      .filter(function (x) { return x && x.id && ok(x.if) && (D().scenes || {})[x.id] && (x.repeat || !seen(x.id)); });
+  }
   function act(a) {
     var t = T();
     if (a.do === 'phone') { openPhone('#/home'); return; }
@@ -385,8 +398,7 @@
     if (a.do === 'wish') { openWish(); return; }
     if (a.do === 'people') { openPeople(); return; }
     if (a.do === 'scene') {
-      var list = [].concat(a.scenes || a.scene || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
-        .filter(function (x) { return x.id && ok(x.if) && (D().scenes || {})[x.id] && (x.repeat || !seen(x.id)); });
+      var list = actScenes(a);
       if (list.length) { playScene(list[0].id); return; }
       pop('<p class="hub-none">' + esc(a.empty || t.empty2) + '</p>');
     }
@@ -482,14 +494,23 @@
   /* 開場劇情播完、第一次進主畫面：依序跳出說明方塊（hub.introCards: [ { title, lines: [...] } ]），點一下換下一張 */
   function cards() {
     var list = [].concat(H().introCards || []), i = 0;
-    if (!list.length || S().hasFlag('hub_cards')) return;
+    if (!list.length) return;
+    if (S().hasFlag('hub_cards')) { againCards(); return; }
     (function next() {
       if (i >= list.length) { S().setFlag('hub_cards'); return; }
-      var c = list[i++], w = pop((c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
-        '<button type="button" class="hub-card-ok" data-hub-ok>' + esc(c.ok || 'OK') + '</button>', 'hub-card');
-      var x = w.querySelector('.hub-x'); if (x) x.remove();
-      w.addEventListener('click', function (e) { e.stopImmediatePropagation(); if (e.target.closest('[data-hub-ok]')) { w.remove(); if (c.toTitle && window.TITLE) { S().setFlag('hub_cards'); hide(); window.TITLE.show(function () { show(); }); return; } next(); } }, true);   // toTitle: true = 按 OK 後回到標題頁   // 一定要按 OK（ok: 按鈕文字）
+      popCard(list[i++], next);
     })();
+  }
+  // again: true = 說明方塊跑完之後，每次進主畫面都再跳出這張（例如「施工中」：按 OK 回標題頁，按「繼續」又回到這張）
+  function againCards() {
+    var list = [].concat(H().introCards || []).filter(function (c) { return c && c.again; }), i = 0;
+    (function next() { if (i < list.length) popCard(list[i++], next); })();
+  }
+  function popCard(c, next) {
+    var w = pop((c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
+      '<button type="button" class="hub-card-ok" data-hub-ok>' + esc(c.ok || 'OK') + '</button>', 'hub-card');
+    var x = w.querySelector('.hub-x'); if (x) x.remove();
+    w.addEventListener('click', function (e) { e.stopImmediatePropagation(); if (e.target.closest('[data-hub-ok]')) { w.remove(); if (c.toTitle && window.TITLE) { S().setFlag('hub_cards'); hide(); window.TITLE.show(function () { show(); againCards(); }); return; } next(); } }, true);   // toTitle: true = 按 OK 後回到標題頁   // 一定要按 OK（ok: 按鈕文字）
   }
 
   /* ---- 開始：填資料 → 開場劇情 → 主畫面 ---- */
@@ -499,7 +520,7 @@
     if (G() && G().setClock) G().setClock((D().intro || {}).dayTime || null);
     function intro() {
       var list = [].concat(H().intro || []).filter(function (id) { return (D().scenes || {})[id]; });
-      if (S().hasFlag('hub_intro') || !list.length) { S().setFlag('hub_intro'); show(); return; }
+      if (S().hasFlag('hub_intro') || !list.length) { S().setFlag('hub_intro'); show(); againCards(); return; }
       var i = 0;
       (function next() {
         if (i >= list.length) { S().setFlag('hub_intro'); show(); cards(); return; }
