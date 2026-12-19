@@ -556,7 +556,7 @@
     var f = castById(P.focus); if (!f) return '';
     var num = function (label, v) { return '<div class="pf-line"><span>' + esc(label) + '</span><b>' + esc(String(v)) + '</b></div>'; };
     var two = function (x) { return num(P.aff || '好感度', G().stat('aff', x.id)) + num(P.pair || '親密度', G().stat('pair', pairKey(P.focus, x.id))); };
-    if (c.id !== P.focus) return '<div class="st-sec">' + esc(P.note || ('對' + (f.short || f.name))) + '</div><div class="st-group pf-info">' + two(c) + '</div>';
+    if (c.id !== P.focus) return '<div class="st-sec">' + esc(P.note || f.short || f.name) + '</div><div class="st-group pf-info">' + two(c) + '</div>';
     var out = P.close ? '<div class="st-group pf-info">' + num(P.closeLabel || '親近值', G().stat('vars', P.close)) + '</div>' : '';
     (D().cast || []).forEach(function (x) { if (x.id !== P.focus) out += '<div class="st-sec">' + esc(x.short || x.name) + '</div><div class="st-group pf-info">' + two(x) + '</div>'; });
     return out;
