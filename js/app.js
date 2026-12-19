@@ -433,7 +433,7 @@
       if (links[m]) return '<a class="ig-mention" href="' + esc(links[m]) + '" target="_blank" rel="noopener">' + m + '</a>';
       var acc = profileByName(m.slice(1));
       if (acc) return '<a class="ig-mention" href="' + (acc === currentAccount() ? '#/ig' : '#/ig/u/' + encodeURIComponent(acc.username)) + '">' + m + '</a>';
-      return '<span class="ig-mention" data-nouser>' + m + '</span>';   // 沒有這個帳號：點了跳「找不到這個用戶」
+      return m;   // 沒有這個帳號：純文字
     });
   }
 
@@ -796,7 +796,7 @@
 
   // IG 互動用的固定文字（data.js 的 instagram.text，沒寫就用預設）
   var T_DEFAULT = {
-    storyCommentsTitle: '為你推薦', storyCommentAuthor: '作者', userNotFound: '找不到這個用戶',
+    storyCommentsTitle: '為你推薦', storyCommentAuthor: '作者',
     commentsTitle: '留言', commentPlaceholder: '為 {user} 新增留言……', postButton: '發佈', reply: '回覆', viewReplies: '查看另外 {n} 則回覆', hideReplies: '隱藏回覆',
     noComments: '還沒有留言', justNow: '剛剛',
     linkCopied: '已複製連結',
@@ -1810,7 +1810,6 @@
     }
     else if (e.target.closest('[data-sheet]')) $('#ig-sheet').classList.add('show');
     else if (e.target.closest('[data-close-sheet]')) { if (!forcedCmt) $('#ig-sheet').classList.remove('show'); }
-    else if (e.target.closest('[data-nouser]')) toast(T().userNotFound);
     else if (e.target.closest('[data-na]')) toast();
   });
   $('#ig-scroll').addEventListener('submit', function (e) {
