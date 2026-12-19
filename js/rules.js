@@ -216,7 +216,7 @@
   // 橫幅通知（樣式和 KakaoTalk 的一樣）；手機鎖著、劇情進行中就不跳（還是會在通知中心）
   var bTimer = null;
   function banner(n, transient) {
-    if (document.getElementById('lock') || (window.STORY && window.STORY.playing())) return;
+    if (document.getElementById('lock') || (window.STORY && window.STORY.playing() && !(window.STORY.lookup && window.STORY.lookup()))) return;
     var phone = document.getElementById('phone'); if (!phone) return;
     var old = document.getElementById('rl-banner'); if (old) old.remove();
     var esc = S().esc, el = document.createElement('a');

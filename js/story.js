@@ -485,6 +485,7 @@
   }
   /* ---- 拿手機查：{ lookup: { hint: "上方提示", apps: ["ig", "photos"]（只開這些；不寫 = 全部）, owner: "m1"（成員的手機；不寫 = 自己的）,
        open: "#/ig"（一開始打開哪裡，選填）, until: 條件（成立了才能回到劇情；不寫 = 隨時可以回）, button: "回到劇情" } } ---- */
+  var lookingUp = false;   // 劇情「拿手機查」中：玩家自由用手機（通知、來電照常跳出來）
   function lookupScene(o) {
     var mine = cur, ph = document.getElementById('phone'), t = T();
     cur.waiting = true; cur.el.classList.add('vn-away');
@@ -499,13 +500,25 @@
     ph.appendChild(bar);
     var btn = bar.querySelector('.lk-back');
     memberLock(o.owner, ph, bar);
+    // 查的時候發生的事（events: [{ after: 秒, do: { kakao, sms, call, notify, buzz… } }]）：時間從拿到手機（解開密碼）開始算
+    lookingUp = true;
+    var evTimers = (o.events || []).map(function (ev) {
+      return setTimeout(function fire() {
+        if (cur !== mine || !lookingUp) return;
+        if (ph.querySelector('.member-lock')) { evTimers.push(setTimeout(fire, 1000)); return; }   // 還沒解開密碼：解開後才算
+        var fx = Object.assign({}, ev['do'] || {}), c = fx.call; delete fx.call;
+        if (window.GAME && window.GAME.apply) window.GAME.apply(fx);
+        if (c && window.SOSHO_KAKAO_CALL) window.SOSHO_KAKAO_CALL.ring(c);
+      }, Math.max(0, +ev.after || 0) * 1000);
+    });
     function can() { return ok(o.until); }
     function paint() { btn.classList.toggle('off', !can()); }
     paint();
     var tick = setInterval(paint, 800);
     btn.onclick = function () {
+      if (window.SOSHO_KAKAO_CALL && window.SOSHO_KAKAO_CALL.busy()) { if (S().toast) S().toast(t.lookupInCall || '先講完電話'); return; }
       if (!can()) { if (S().toast) S().toast(o.notYet || t.lookupNotYet || '還沒找到要找的東西'); return; }
-      clearInterval(tick); bar.remove();
+      clearInterval(tick); bar.remove(); lookingUp = false; evTimers.forEach(clearTimeout);
       var ml = ph.querySelector('.member-lock'); if (ml) ml.remove();
       if (S().phoneMode) S().phoneMode(null);
       ph.classList.remove('phone-scene', 'phone-lookup');
@@ -931,6 +944,7 @@
     markCG: markCG,
     playerBirthday: function () { return (load(PKEY, {}) || {}).birthday || ''; },
     // 劇情、輸入名字、日程選單、結局畫面進行中（KakaoTalk 橫幅、來電會等這些結束）
+    lookup: function () { return lookingUp; },
     playing: function () { return !!cur || waitingPlay || !!document.querySelector('.vn-name, .sch, .end-card, .day-stage, .pl, .alarm, .wk, .title-scr'); },
     setName: function (n) { var pl = load(PKEY, {}) || {}; pl.name = n; store(PKEY, pl); },
     // 這個時段有沒有主線劇情（日程用：放學有主線就不能選日程）

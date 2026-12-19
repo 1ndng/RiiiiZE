@@ -99,14 +99,18 @@
   function setPhoneMode(m) {
     if (phoneSaved) { Object.keys(phoneSaved).forEach(function (k) { D[k] = phoneSaved[k]; }); phoneSaved = null; }
     phoneMode = m || null;
-    var ph = (m && m.owner && (D.phones || {})[m.owner]) || null;
+    var ph = m && m.owner ? ((D.phones || {})[m.owner] || {}) : null;   // 成員的手機（SORT 還沒設定 = 一支空的手機，不會拿到玩家的內容）
     if (ph) {
-      phoneSaved = { kakao: D.kakao, photos: D.photos, notes: D.notes };
-      var k0 = D.kakao || {}, kk = ph.kakao || {};
-      D.kakao = Object.assign({}, kk, { text: k0.text, castAvatar: k0.castAvatar, friends: (kk.friends || []).map(function (f) { return Object.assign({ olderHidden: false }, f); }), groups: kk.groups || [], live: [], dayChats: [], me: kk.me || null, shareReplies: {}, chatPhotos: false });
-      D.photos = Object.assign({}, D.photos || {}, { photos: (ph.photos || {}).photos || [], albums: [], hiddenPasscode: undefined });
-      D.notes = Object.assign({}, D.notes || {}, { notes: (ph.notes || {}).notes || [] });
-      phoneMode.apps = phoneMode.apps && phoneMode.apps.length ? phoneMode.apps : ph.apps;
+      // 個人的 App（KakaoTalk、相簿、備忘錄、電話、簡訊）換成他自己的；其他 App（IG、X、論壇、地圖…）和玩家同一份
+      // SORT 的 js/app.js 的 phoneView 是一樣的規則（改一邊要改另一邊）
+      phoneSaved = { kakao: D.kakao, photos: D.photos, notes: D.notes, phone: D.phone, sms: D.sms };
+      var kk = ph.kakao || {};
+      D.kakao = Object.assign({}, phoneSaved.kakao || {}, { friends: [], groups: [], live: [], dayChats: [], incoming: [], me: null, photoReplies: {}, shareReplies: {}, chatPhotos: false }, kk);
+      D.kakao.friends = (D.kakao.friends || []).map(function (f) { return Object.assign({ olderHidden: false }, f); });
+      D.photos = Object.assign({}, phoneSaved.photos || {}, { photos: [], albums: [], hiddenPasscode: undefined }, ph.photos || {});
+      D.notes = Object.assign({}, phoneSaved.notes || {}, { notes: [] }, ph.notes || {});
+      ['phone', 'sms'].forEach(function (k) { D[k] = Object.assign({ text: (phoneSaved[k] || {}).text }, ph[k] || {}); });
+      phoneMode.apps = phoneMode.apps && phoneMode.apps.length ? phoneMode.apps : (ph.apps && ph.apps.length ? ph.apps : ['kakao', 'photos', 'notes', 'phone', 'sms', 'ig', 'x']);
       phoneMode.wallpaper = phoneMode.wallpaper || ph.wallpaper;
       phoneMode.ig = ph.ig; phoneMode.x = ph.x;
     }
@@ -114,7 +118,9 @@
     try { if (typeof applyMine === 'function' && D.instagram) applyMine(); } catch (e) {}   // IG：成員帳號自己發的貼文、限動
     if ($('#home')) renderHome();
   }
-  function modeKey(k) { return phoneMode && phoneMode.owner ? k + '@' + phoneMode.owner : k; }
+  // 拿著成員的手機：App 的紀錄（已讀、按讚、看過…）分開存；遊戲本身的進度（事件規則、旗標、背包、謎題、來電排程）不分
+  var SHARED_KEYS = { 'riiiize-rules': 1, 'riiiize-flags': 1, 'riiiize-items': 1, 'riiiize-puzzles': 1, 'riiiize-kakao-calls': 1 };
+  function modeKey(k) { return phoneMode && phoneMode.owner && !SHARED_KEYS[k] ? k + '@' + phoneMode.owner : k; }
   // 拿著成員的手機做的事（按讚、留言、發文、追蹤…）→ 記號 act_成員_動作（劇情、條件用）
   function actFlag(kind) { if (phoneMode && phoneMode.owner) setFlag('act_' + phoneMode.owner + '_' + kind); }
   function setWallpaper(kind, url) {

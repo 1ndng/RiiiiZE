@@ -879,7 +879,7 @@
   function banner(f, ev) {
     if (!f) return;
     if (document.getElementById('lock')) return;   // 手機鎖著：不跳橫幅，直接變成鎖定畫面上的通知
-    if (window.STORY && window.STORY.playing()) return;   // 劇情進行中：不打斷（訊息照樣收到，變成未讀）
+    if (window.STORY && window.STORY.playing() && !(window.STORY.lookup && window.STORY.lookup())) return;   // 劇情進行中：不打斷（訊息照樣收到，變成未讀）
     var phone = document.getElementById('phone'), old = document.getElementById('kk-banner');
     if (!phone) return;
     if (old) old.remove();
