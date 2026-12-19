@@ -257,6 +257,7 @@
       // 劇情中換音樂：{ music: "anotherlife" }（data.js 的 game.music 裡的名字）；{ music: null } = 換回原本的背景音樂（劇情結束也會自動換回）
       if ('music' in s) { cur.music = s.music; if (s.text == null && !s.choices && !s.bg && !s.wait) continue; }
       // 劇情中畫面中間淡入一張圖（{ figure: "圖", figureGlow: true = 用主畫面型態圖的描邊效果 }；{ figure: null } = 淡出）
+      if (s.cg) markCG(s.cg);   // cg: "cg1" = 看到這裡就把 data.js 的 cg 裡那張解鎖進 CG 圖鑑
       if ('figure' in s) { setFigure(s.figure, s.figureGlow); if (s.text == null && !s.choices && !s.wait && !s.pickForm) continue; }
       // 劇情中跳出型態轉換（主畫面 js/hub.js）：{ pickForm: { only: ["angel"] } }，選完接下一句
       if (s.pickForm && window.HUB && window.HUB.pickForm && !cur.replay) {

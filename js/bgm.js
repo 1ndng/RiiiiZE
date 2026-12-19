@@ -129,6 +129,8 @@
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!ctx && AC) { try { ctx = new AC(); } catch (e) {} }
     if (ctx && ctx.state !== 'running' && ctx.resume) { var r = ctx.resume(); if (r && r.catch) r.catch(function () {}); }
+    var cs = ((window.SITE_DATA || {}).game || {}).sounds || {};
+    if (cs.click) loadBuf('click', cs.click);
     if (unlocked) return;
     unlocked = true;
     decks.concat([fx]).forEach(function (d) {
@@ -144,11 +146,24 @@
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, { capture: true, passive: true }); });
   setInterval(tick, 100);
   // 音效：用固定的音效播放器，每次從頭放
-  var lastSfx = {};
+  var lastSfx = {}, bufs = {};
+  function loadBuf(k, src) {
+    if (!ctx || bufs[k] || !window.fetch) return;
+    bufs[k] = 1;   // 載入中
+    fetch(src).then(function (r) { return r.arrayBuffer(); }).then(function (a) {
+      return new Promise(function (ok, no) { var p = ctx.decodeAudioData(a, ok, no); if (p && p.then) p.then(ok, no); });
+    }).then(function (buf) { bufs[k] = buf; }, function () { bufs[k] = 0; });
+  }
   function sfx(k, gap) {
     var S = ((window.SITE_DATA || {}).game || {}).sounds || {}, src = S[k];
     if (!src || !soundOn() || !unlocked) return;
     var t = Date.now(); if (gap && t - (lastSfx[k] || 0) < gap) return; lastSfx[k] = t;
+    // 短音效改用 Web Audio 直接播（解碼好的聲音每次新開一個來源）：連點、手機上都不會時有時無
+    var vol = (S.volume || {})[k] != null ? S.volume[k] : .7, b = bufs[k];
+    if (ctx && b && b !== 1) {
+      try { var bs = ctx.createBufferSource(), g = ctx.createGain(); bs.buffer = b; g.gain.value = vol; bs.connect(g); g.connect(ctx.destination); bs.start(0); return; } catch (e) {}
+    }
+    loadBuf(k, src);
     if (fx.k !== k) { fx.k = k; fx.el.src = src; }
     setV(fx, (S.volume || {})[k] != null ? S.volume[k] : .7);
     try { fx.el.currentTime = 0; } catch (e) {}
