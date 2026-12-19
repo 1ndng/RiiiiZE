@@ -107,10 +107,9 @@
     if (skip) { done(); return; }
     var t = T(), el = document.createElement('div'), phone = document.getElementById('phone');
     var bg = t.bg || (D().home || {}).wallpaper || '', bx = t.box || null;
-    // 可選：keepBottom: 6.5（要和 fill 一起用）= 螢幕不夠高時圖往上移，最下面只會裁掉這麼多 %（圖下面的白邊），其餘從上面裁；
+    // 可選：center（要和 fill 一起勾）= 填滿螢幕、圖上下置中，多的從上下平均裁掉；
     // fill = 標題圖填滿螢幕（上面對齊，多的從下面／兩邊裁掉，不留模糊邊）；stack = 框裡按鈕由上往下排、字橫寫；btnImg = 按鈕用這張圖（去背 PNG）
-    el.className = 'title-scr' + (t.fill ? ' title-fill' : '') + (t.fill && t.keepBottom != null ? ' title-keepb' : '') + (t.stack ? ' title-stack' : '') + (t.loadStyle === 'glass' ? ' title-gload' : '');   // loadStyle: "glass" = 讀取條用方格玻璃風（和主畫面一樣）
-    if (t.keepBottom != null) el.style.setProperty('--tkb', String(1 - (+t.keepBottom || 0) / 100));
+    el.className = 'title-scr' + (t.fill ? ' title-fill' : '') + (t.fill && t.center ? ' title-center' : '') + (t.stack ? ' title-stack' : '') + (t.loadStyle === 'glass' ? ' title-gload' : '');   // loadStyle: "glass" = 讀取條用方格玻璃風（和主畫面一樣）
     if (t.btnImg) {
       // 寫成完整網址：CSS 變數裡的相對路徑會被當成 css/ 資料夾底下
       var bAbs = String(t.btnImg); try { bAbs = new URL(bAbs, location.href).href; } catch (e) {}
