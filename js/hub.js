@@ -43,7 +43,7 @@
       task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
       pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
       taskNow: '當前任務', taskCore: '核心任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
-      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
+      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', toTitleRow: '回到標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
       saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
       setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
       sound: '音效', buzz: '震動', lang: '文字', langTw: '繁體', langCn: '简体', name: '玩家名字', rename: '改名字',
@@ -70,6 +70,7 @@
     if (k === 'phone') { var K = window.SOSHO_KAKAO; return !!(K && K.unreadList && K.unreadList().length); }
     return true;
   }
+  function inSet(k) { return [].concat(H().inSettings || []).indexOf(k) >= 0; }   // hub.inSettings: ["save", "title"] = 這些按鈕不放右邊，改放在設定裡
   function live(x) { return ok(x.if) && !(x.done != null && ok(x.done)); }
   function task() { return (H().tasks || []).filter(function (x) { return !x.pin && live(x); })[0] || null; }
   function pinned() { return (H().tasks || []).filter(function (x) { return x.pin && live(x); }); }   // pin: true = 核心任務，一直置頂
@@ -98,7 +99,7 @@
     var say = sayOf(f);
     el.innerHTML =
       '<div class="hub-side">' +
-        [['task', t.task, tk && st.seenTask !== tk.id], ['people', t.people], ['save', t.save], ['settings', t.settings]].concat(H().titleBtn && window.TITLE ? [['title', t.toTitle]] : []).map(function (b) {
+        [['task', t.task, tk && st.seenTask !== tk.id], ['people', t.people], ['save', t.save], ['settings', t.settings]].concat(H().titleBtn && window.TITLE ? [['title', t.toTitle]] : []).filter(function (b) { return !inSet(b[0]); }).map(function (b) {
           return '<button type="button" class="hub-rb" data-hub="' + b[0] + '">' + ICON[b[0]] + '<span>' + esc(b[1]) + '</span>' + (b[2] ? '<i class="hub-dot"></i>' : '') + '</button>';
         }).join('') +
       '</div>' +
@@ -290,6 +291,7 @@
     var go = function (k, label, val) { return '<button type="button" class="hub-row" data-hub-set="' + k + '"><span>' + esc(label) + '</span><em>' + esc(val || '') + ' ›</em></button>'; };
     var w = pop('<h3>' + esc(t.setTitle) + '</h3>' +
       '<div class="hub-sec">' + esc(t.secGame) + '</div><div class="hub-list">' +
+        (inSet('save') ? go('save', t.save) : '') +
         '<div class="hub-row"><span>' + esc(t.sound) + '</span>' + tg('sound', !snd || snd.on()) + '</div>' +
         '<div class="hub-row"><span>' + esc(t.buzz) + '</span>' + tg('buzz', buzz) + '</div>' +
         (lang ? '<div class="hub-row"><span>' + esc(t.lang) + '</span><span class="hub-seg" data-noconv><button type="button" class="' + (lang.lang !== 'cn' ? 'on' : '') + '" data-hub-set="tw">' + esc(t.langTw) + '</button><button type="button" class="' + (lang.lang === 'cn' ? 'on' : '') + '" data-hub-set="cn">' + esc(t.langCn) + '</button></span></div>' : '') +
@@ -300,6 +302,7 @@
         (dev.name ? '<div class="hub-row"><span>' + esc(t.dev) + '</span><em>' + esc(dev.name) + '</em></div>' : '') +
         (dev.version ? '<div class="hub-row"><span>' + esc(t.version) + '</span><em>' + esc(dev.version) + '</em></div>' : '') +
         ((D().game || {}).links || []).filter(function (l) { return l && l.url; }).map(function (l) { return '<a class="hub-row" href="' + esc(l.url) + '" target="_blank" rel="noopener"><span>' + esc(l.label || '') + '</span><em>' + esc(l.text || '') + ' ›</em></a>'; }).join('') +   // game.links: [{ label: "前作", text: "sosho", url }]
+        (inSet('title') && window.TITLE ? go('title', t.toTitleRow) : '') +
         '<button type="button" class="hub-row hub-red" data-hub-set="restart"><span>' + esc(t.restart) + '</span></button>' +
       '</div>', 'hub-tall');
     w.addEventListener('click', function (e) {
@@ -310,11 +313,23 @@
       if ((k === 'tw' || k === 'cn') && lang) { if ((lang.lang === 'cn') !== (k === 'cn')) lang.toggle(); return; }
       if (k === 'name' && window.STORY) { w.remove(); window.STORY.askName(function () { openSettings(); }, function () { openSettings(); }, T().close); return; }
       if (k === 'replay' || k === 'cg' || k === 'gallery') { w.remove(); openCollect(k); return; }
+      if (k === 'save') { w.remove(); openSave(); return; }
+      if (k === 'title') { w.remove(); hide(); window.TITLE.show(function () { show(); againCards(); }); return; }
       if (k === 'restart' && confirm(t.restartAsk)) {
         try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf('riiiize-') === 0) localStorage.removeItem(x); }); } catch (er) {}
         location.href = location.pathname;
       }
     });
+  }
+
+  // hub.cgGlass: true = 圖鑑的 CG 用跟劇情「委託人照片」一樣的玻璃框打開，點任意處關掉
+  function cgGlass(c) {
+    if (!c || !c.image) return;
+    var v = document.createElement('div');
+    v.className = 'vn-card-photo hub-cgview';
+    v.innerHTML = '<div class="vn-card-box vn-card-pic"><img src="' + esc(c.image) + '" alt=""></div>';
+    v.addEventListener('click', function (e) { e.stopPropagation(); v.remove(); });
+    phone().appendChild(v);
   }
 
   /* ---- 收藏：劇情回想、CG、結局（同風格的面板；「‹ 設定」回到設定，不會跑去手機） ---- */
@@ -362,7 +377,7 @@
         var id = b.dataset.hubRp, bg = b.dataset.hubRpbg || '';
         w.remove(); hide(); window.STORY.replay(id, function () { show(); openCollect(k, cat); }, bg); return;
       }
-      if ((b = e.target.closest('[data-hub-cg]')) && C) { C.viewCG(C.cgList()[+b.dataset.hubCg]); }
+      if ((b = e.target.closest('[data-hub-cg]')) && C) { var cg = C.cgList()[+b.dataset.hubCg]; if (H().cgGlass) cgGlass(cg); else C.viewCG(cg); }
     });
   }
 
