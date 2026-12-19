@@ -7,6 +7,7 @@
  *     bg: "images/hub/home.jpg",
  *     btnImg: "images/ui/title-btn.png",          // 按鈕圖（照原本比例，不拉長）；沒寫 = 用標題畫面的按鈕圖
  *     intro: "op_01" 或 ["op_01", "op_02"],       // 第一次進主畫面前播的劇情（播過一次就不再播）
+ *     introCards: [ { title, lines: [] } ],      // 開場劇情播完、第一次進主畫面時依序跳出的說明方塊
  *     forms: [ { id: "human", name: "人類", image: "images/hub/form-human.png",
  *                say: "手機好像有新訊息……" 或 [{ text, if }],   // 形象下面的一句話（第一個條件成立的）
  *                alert: 條件,                                    // 成立 = 型態轉換、三選一的方塊上出現小紅點
@@ -120,6 +121,15 @@
   function hide() { if (el) el.hidden = true; phone().classList.remove('hub-on'); }
 
   /* ---- 彈出的方塊 ---- */
+  // 劇情裡跳出的方塊（蓋在劇情上，沒有關閉按鈕）：host = 外層 .hub.hub-float
+  function floatPop(html, cls) {
+    var host = phone().lastElementChild, w = document.createElement('div');
+    w.className = 'hub-pop-wrap';
+    w.innerHTML = '<div class="hub-pop ' + (cls || '') + '">' + html + '</div>';
+    w.addEventListener('click', function (e) { e.stopPropagation(); });
+    host.appendChild(w);
+    return w;
+  }
   function pop(html, cls) {
     var w = document.createElement('div');
     w.className = 'hub-pop-wrap';
@@ -427,11 +437,18 @@
     return [].concat(p.scenes || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
       .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && (x.repeat || !seen(x.id)); })[0] || null;
   }
-  function openMap() {
+  /* o（劇情裡用，story.js 的 { pickPlace: { only: ["p7"] } }）：只顯示這些地點（不看 if）、不能關掉，按「過去看看」就回到劇情（o.done） */
+  function openMap(o) {
     var t = T(), M = H().map || {}, st = load(), list = mapPlaces();
-    var at = list.filter(function (p) { return p.id === st.mapAt; })[0];
-    var me = (forms().filter(function (f) { return f.id === 'dog'; })[0] || form()).image;
-    var w = pop('<h3>' + esc(t.map) + '</h3><div class="hub-map">' + (M.image ? '<img class="hub-map-img" src="' + esc(M.image) + '" alt="">' : MAPBG) +
+    if (o && o.only) {
+      var P = (H().map || {}).places || {}, ids = [].concat(o.only);
+      list = ids.map(function (id) { var x = Array.isArray(P) ? P.filter(function (y) { return y.id === id; })[0] : P[id]; if (x && !x.id) x.id = id; return x; }).filter(Boolean);
+    }
+    var at = o ? null : list.filter(function (p) { return p.id === st.mapAt; })[0];
+    var me = o ? form().image : (forms().filter(function (f) { return f.id === 'dog'; })[0] || form()).image;
+    var host = null;
+    if (o) { host = document.createElement('div'); host.className = 'hub hub-float'; phone().appendChild(host); }
+    var w = (o ? floatPop : pop)('<h3>' + esc(t.map) + '</h3><div class="hub-map">' + (M.image ? '<img class="hub-map-img" src="' + esc(M.image) + '" alt="">' : MAPBG) +
       list.map(function (p, i) {
         return '<button type="button" class="hub-pin" data-hub-pin="' + i + '" style="left:' + (+p.x || 50) + '%;top:' + (+p.y || 50) + '%"><i></i><span>' + esc(p.name) + '</span>' + (placeScene(p) ? '<em class="hub-dot"></em>' : '') + '</button>';
       }).join('') +
@@ -447,10 +464,12 @@
         sheet.hidden = false; toast.hidden = true; return;
       }
       if (e.target.closest('[data-hub-go]') && cur) {
-        var p = cur, sc = placeScene(p), s2 = load(); s2.mapAt = p.id; store(s2);
+        var p = cur, sc = placeScene(p), s2 = load();
+        if (!o) { s2.mapAt = p.id; store(s2); }
         sheet.hidden = true;
         if (dog) { dog.style.left = ((+p.x || 50) + ((+p.x || 50) > 80 ? -12 : 12)) + '%'; dog.style.top = ((+p.y || 50) - 5) + '%'; }
         setTimeout(function () {
+          if (o) { host.remove(); if (o.done) o.done(p.id); return; }
           if (sc) { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); openMap(); }); return; }
           toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
         }, dog ? 650 : 0);
@@ -458,6 +477,18 @@
       }
       if (e.target.closest('.hub-map') && !e.target.closest('.hub-map-sheet')) { sheet.hidden = true; toast.hidden = true; [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.remove('on'); }); }
     });
+  }
+
+  /* 開場劇情播完、第一次進主畫面：依序跳出說明方塊（hub.introCards: [ { title, lines: [...] } ]），點一下換下一張 */
+  function cards() {
+    var list = [].concat(H().introCards || []), i = 0;
+    if (!list.length || S().hasFlag('hub_cards')) return;
+    (function next() {
+      if (i >= list.length) { S().setFlag('hub_cards'); return; }
+      var c = list[i++], w = pop((c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>', 'hub-card');
+      var x = w.querySelector('.hub-x'); if (x) x.remove();
+      setTimeout(function () { w.addEventListener('click', function () { w.remove(); next(); }); }, 450);
+    })();
   }
 
   /* ---- 開始：填資料 → 開場劇情 → 主畫面 ---- */
@@ -470,7 +501,7 @@
       if (S().hasFlag('hub_intro') || !list.length) { S().setFlag('hub_intro'); show(); return; }
       var i = 0;
       (function next() {
-        if (i >= list.length) { S().setFlag('hub_intro'); show(); return; }
+        if (i >= list.length) { S().setFlag('hub_intro'); show(); cards(); return; }
         window.STORY.play(list[i++], next);
       })();
     }
@@ -506,5 +537,5 @@
     });
   }
 
-  window.HUB = { on: on, boot: boot, show: show, hide: hide, render: render, pickForm: pickForm };
+  window.HUB = { on: on, boot: boot, show: show, hide: hide, render: render, pickForm: pickForm, pickPlace: function (o, done) { o = o || {}; o.done = done; openMap(o); } };
 })();

@@ -266,6 +266,14 @@
         window.HUB.pickForm(s.pickForm === true ? {} : s.pickForm, function () { if (cur !== mp) return; cur.waiting = false; if (pb) pb.classList.remove('hide'); step(); });
         return;
       }
+      // 劇情中跳出地圖（主畫面的地圖方塊）：{ pickPlace: { only: ["p7"] } }，按「過去看看」接下一句
+      if (s.pickPlace && window.HUB && window.HUB.pickPlace && !cur.replay) {
+        var mq = cur, qb = cur.el.querySelector('#vn-box');
+        if (mode) setMode(null);
+        cur.waiting = true; if (qb) qb.classList.add('hide');
+        window.HUB.pickPlace(s.pickPlace === true ? {} : s.pickPlace, function () { if (cur !== mq) return; cur.waiting = false; if (qb) qb.classList.remove('hide'); step(); });
+        return;
+      }
       if (s.tools != null) cur.el.classList.toggle('vn-notools', !s.tools);   // tools: false = 先藏起右上角的按鈕（自動、快轉…）；tools: true = 再出現
       if (s.bg != null) {
         // 劇情中途換場景：先漸黑（對話框收起來）→ 換背景 → 再漸亮，接著出現下一句（約 1 秒）
