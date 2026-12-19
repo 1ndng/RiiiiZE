@@ -31,8 +31,9 @@
     Object.keys(t).forEach(function (k) { d[k] = t[k]; });
     return d;
   }
+  // 有進度：遊戲、玩家資料，或旗標、主畫面狀態（不問名字的遊戲，玩過開場就只有旗標）
   function hasProgress() {
-    try { return !!(localStorage.getItem('riiiize-game') || localStorage.getItem('riiiize-player')); } catch (e) { return false; }
+    try { return !!(localStorage.getItem('riiiize-game') || localStorage.getItem('riiiize-player') || localStorage.getItem('riiiize-flags') || localStorage.getItem('riiiize-hub')); } catch (e) { return false; }
   }
   /* ---------- 進遊戲前先把要用到的檔案載好（標題畫面的進度條） ----------
    * 載：字型、遊戲裡的圖（頭像、背景、圖示…）、音樂、開場影片
