@@ -419,7 +419,7 @@
    *   photo = 方塊裡加一行可以點的字（photoLabel，沒寫 = 「照片」），點了跳出那張圖；點其他任何地方 → 圖和方塊一起消失，接下一句 */
   function showCard(c) {
     if (mode === 'skip') setMode(null);
-    var mine = cur, box = cur.el.querySelector('#vn-box'), done = false, ready = false;
+    var mine = cur, box = cur.el.querySelector('#vn-box'), done = false, ready = false, viewed = false;
     cur.waiting = true; if (box) box.classList.add('hide');
     var w = document.createElement('div');
     w.className = 'vn-card';
@@ -444,8 +444,9 @@
       if (!ready) return;
       if (e.target.closest('.vn-card-link')) {
         var ph = w.querySelector('.vn-card-photo');
-        ph.querySelector('img').src = c.photo; ph.hidden = false; return;
+        ph.querySelector('img').src = c.photo; ph.hidden = false; viewed = true; return;
       }
+      if (c.mustPhoto && c.photo && !viewed) return;   // mustPhoto: true = 一定要先點開照片才能繼續
       end();
     });
     setTimeout(function () { ready = true; }, 450);   // 剛跳出來不要被連點關掉

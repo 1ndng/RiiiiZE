@@ -7,7 +7,7 @@
  *     bg: "images/hub/home.jpg",
  *     btnImg: "images/ui/title-btn.png",          // 按鈕圖（照原本比例，不拉長）；沒寫 = 用標題畫面的按鈕圖
  *     intro: "op_01" 或 ["op_01", "op_02"],       // 第一次進主畫面前播的劇情（播過一次就不再播）
- *     introCards: [ { title, lines: [] } ],      // 開場劇情播完、第一次進主畫面時依序跳出的說明方塊
+ *     introCards: [ { title, lines: [], ok: "OK" } ],   // 開場劇情播完、第一次進主畫面時依序跳出的說明方塊（按 OK 才換下一張）
  *     forms: [ { id: "human", name: "人類", image: "images/hub/form-human.png",
  *                say: "手機好像有新訊息……" 或 [{ text, if }],   // 形象下面的一句話（第一個條件成立的）
  *                alert: 條件,                                    // 成立 = 型態轉換、三選一的方塊上出現小紅點
@@ -485,9 +485,10 @@
     if (!list.length || S().hasFlag('hub_cards')) return;
     (function next() {
       if (i >= list.length) { S().setFlag('hub_cards'); return; }
-      var c = list[i++], w = pop((c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>', 'hub-card');
+      var c = list[i++], w = pop((c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
+        '<button type="button" class="hub-card-ok" data-hub-ok>' + esc(c.ok || 'OK') + '</button>', 'hub-card');
       var x = w.querySelector('.hub-x'); if (x) x.remove();
-      setTimeout(function () { w.addEventListener('click', function () { w.remove(); next(); }); }, 450);
+      w.addEventListener('click', function (e) { e.stopImmediatePropagation(); if (e.target.closest('[data-hub-ok]')) { w.remove(); next(); } }, true);   // 一定要按 OK（ok: 按鈕文字）
     })();
   }
 

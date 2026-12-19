@@ -177,3 +177,4 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 .hub-ch.off { opacity: .4; filter: grayscale(1); cursor: default; }
 .hub-card-lines p { margin: 0; font-size: 14px; line-height: 1.85; }
 .hub-card-lines p + p { margin-top: 6px; }
+.hub-card-ok { display: block; margin: 16px auto 0; min-width: 120px; padding: 9px 28px !important; border-radius: 99px !important; background: var(--hl) !important; color: var(--hink); font-size: 15px; letter-spacing: 2px; box-shadow: 0 0 10px 2px rgba(255,255,255,.7); }
