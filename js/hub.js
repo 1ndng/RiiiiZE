@@ -66,7 +66,7 @@
   function when(k, f) {
     if (k === 'wish') return wishes().length > 0;
     if (k === 'talk') return (f.acts || []).some(function (a) { return a.do === 'scene' && actScenes(a).length; });
-    if (k === 'map') return mapPlaces().some(function (p) { return !!placeScene(p); });
+    if (k === 'map') return mapPlaces().some(placeNew);
     if (k === 'phone') { var K = window.SOSHO_KAKAO; return !!(K && K.unreadList && K.unreadList().length); }
     return true;
   }
@@ -465,6 +465,8 @@
     var list = Array.isArray(P) ? P : Object.keys(P).sort(function (a, b) { return a.localeCompare(b, 'en', { numeric: true }); }).map(function (k) { var x = P[k]; if (x && !x.id) x.id = k; return x; });
     return list.filter(function (x) { return x && x.name && ok(x.if); });
   }
+  // 地點有還沒看過的東西：條件成立、沒看過的劇情，或還沒打開過的 card
+  function placeNew(p) { return !!placeScene(p) || !!(p.card && !(load().cardSeen || {})[p.id]); }
   function placeScene(p) {
     return [].concat(p.scenes || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
       .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && (x.repeat || !seen(x.id)); })[0] || null;
@@ -483,7 +485,7 @@
     if (o) { host = document.createElement('div'); host.className = 'hub hub-float'; phone().appendChild(host); }
     var w = (o ? floatPop : pop)('<h3>' + esc(t.map) + '</h3><div class="hub-map">' + (M.image ? '<img class="hub-map-img" src="' + esc(M.image) + '" alt="">' : MAPBG) +
       list.map(function (p, i) {
-        return '<button type="button" class="hub-pin" data-hub-pin="' + i + '" style="left:' + (+p.x || 50) + '%;top:' + (+p.y || 50) + '%"><i></i><span>' + esc(p.name) + '</span>' + (placeScene(p) ? '<em class="hub-dot"></em>' : '') + '</button>';
+        return '<button type="button" class="hub-pin" data-hub-pin="' + i + '" style="left:' + (+p.x || 50) + '%;top:' + (+p.y || 50) + '%"><i></i><span>' + esc(p.name) + '</span>' + (placeNew(p) ? '<em class="hub-dot"></em>' : '') + '</button>';
       }).join('') +
       (me ? '<img class="hub-map-me" src="' + esc(me) + '" alt="" style="left:' + (at ? (+at.x || 50) + ((+at.x || 50) > 80 ? -12 : 12) : 50) + '%;top:' + (at ? (+at.y || 50) - 5 : 46) + '%">' : '') +
       '<div class="hub-map-sheet" hidden></div><div class="hub-map-toast" hidden></div></div>', 'hub-tall hub-mappop');
@@ -504,7 +506,7 @@
         setTimeout(function () {
           if (o) { host.remove(); if (o.done) o.done(p.id); return; }
           if (sc) { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); openMap(); }); return; }
-          if (p.card) { w.remove(); popCard(p.card, function () {}); return; }   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
+          if (p.card) { var s3 = load(); s3.cardSeen = s3.cardSeen || {}; s3.cardSeen[p.id] = 1; store(s3); w.remove(); render(); popCard(p.card, function () {}); return; }   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
           toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
         }, dog ? 650 : 0);
         return;
