@@ -13,7 +13,7 @@
  *   { wait: 1000 }                           停頓（毫秒）：對話框先收起來，時間到自動接下一句
  *   { choices: [ { text, effects, flag, goto, if }, … ] }   選項；goto = 跳到哪個 label（不寫 = 接著往下）
  *   { text: "…", sfx: "message" }          這句出現時播音效（data.js 的 game.sounds）
- *   { music: "anotherlife" } / { music: null }   劇情中換音樂（data.js 的 game.music）／換回原本的
+ *   { music: "anotherlife" } / { music: null }   劇情中換音樂（data.js 的 game.music）／換回原本的；{ music: "none" } = 先不放音樂
  *   { phone: { id, room, time, before, steps } }   回到手機主畫面收到訊息（只能點 KakaoTalk），聊完才往下
  *   { call: { room, from, forced, start, nodes } }   KakaoTalk 來電（格式同 kakao.incoming；forced = 一定要接），講完才往下
  *     keep: true = 講完不掛斷，通話畫面留在後面（配 { bg: "phone" }），之後 { endCall: true } 默認掛斷
