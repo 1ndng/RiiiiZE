@@ -256,6 +256,16 @@
       if (s.label != null && s.text == null) continue;
       // 劇情中換音樂：{ music: "anotherlife" }（data.js 的 game.music 裡的名字）；{ music: null } = 換回原本的背景音樂（劇情結束也會自動換回）
       if ('music' in s) { cur.music = s.music; if (s.text == null && !s.choices && !s.bg && !s.wait) continue; }
+      // 劇情中畫面中間淡入一張圖（{ figure: "圖", figureGlow: true = 用主畫面型態圖的描邊效果 }；{ figure: null } = 淡出）
+      if ('figure' in s) { setFigure(s.figure, s.figureGlow); if (s.text == null && !s.choices && !s.wait && !s.pickForm) continue; }
+      // 劇情中跳出型態轉換（主畫面 js/hub.js）：{ pickForm: { only: ["angel"] } }，選完接下一句
+      if (s.pickForm && window.HUB && window.HUB.pickForm && !cur.replay) {
+        var mp = cur, pb = cur.el.querySelector('#vn-box');
+        if (mode) setMode(null);
+        cur.waiting = true; if (pb) pb.classList.add('hide');
+        window.HUB.pickForm(s.pickForm === true ? {} : s.pickForm, function () { if (cur !== mp) return; cur.waiting = false; if (pb) pb.classList.remove('hide'); step(); });
+        return;
+      }
       if (s.tools != null) cur.el.classList.toggle('vn-notools', !s.tools);   // tools: false = 先藏起右上角的按鈕（自動、快轉…）；tools: true = 再出現
       if (s.bg != null) {
         // 劇情中途換場景：先漸黑（對話框收起來）→ 換背景 → 再漸亮，接著出現下一句（約 1 秒）
@@ -640,6 +650,17 @@
         step();
       }, 500);
     }, 550);
+  }
+  function setFigure(src, glow) {
+    var f = cur.el.querySelector('.vn-fig');
+    if (!src) { if (f) { f.classList.remove('show'); setTimeout(function () { f.remove(); }, 800); } return; }
+    if (f) f.remove();
+    f = document.createElement('div');
+    f.className = 'vn-fig' + (glow ? ' vn-fig-glow' : '');
+    f.innerHTML = '<img alt="">';
+    f.firstChild.src = src;
+    cur.el.insertBefore(f, cur.el.querySelector('#vn-box'));
+    void f.offsetWidth; f.classList.add('show');
   }
   function setBg(src) {
     var bg = cur.el.querySelector('#vn-bg'), orig = src;

@@ -173,3 +173,5 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 .hub-pre { position: absolute; inset: 0; z-index: 90; background: #fff center / cover no-repeat; }
 .hub-preon .vn-name { background: rgba(255,255,255,.12) !important; }
 .hub-tk-pin small::before { content: "\2605  "; }
+.hub.hub-float { z-index: 60; background: none; animation: none; }
+.hub-ch.off { opacity: .4; filter: grayscale(1); cursor: default; }

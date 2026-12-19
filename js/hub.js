@@ -484,5 +484,27 @@
     else { S().setFlag('hub_start'); intro(); }
   }
 
-  window.HUB = { on: on, boot: boot, show: show, hide: hide, render: render };
+  /* 劇情裡跳出型態轉換（story.js 的 { pickForm: { only: ["angel"] } }）：only = 只有這些型態能選，其他變灰；不能關掉，選了才接下一句 */
+  function pickForm(o, done) {
+    o = o || {};
+    var t = T(), cur = form(), only = o.only ? [].concat(o.only) : null, host = document.createElement('div');
+    host.className = 'hub hub-float';
+    host.innerHTML = '<div class="hub-pop-wrap"><div class="hub-pop hub-pick"><h3>' + esc(o.title || t.pick) + '</h3>' + (o.hint ? '<p class="hub-h">' + esc(o.hint) + '</p>' : '') + '<div class="hub-chs">' +
+      forms().map(function (f) {
+        var off = only && only.indexOf(f.id) < 0;
+        return '<button type="button" class="hub-ch' + (f === cur ? ' on' : '') + (off ? ' off' : '') + '" data-hub-form="' + esc(f.id) + '"' + (off ? ' disabled' : '') + '>' +
+          (f === cur ? '<span class="hub-now">' + esc(t.now) + '</span>' : '') +
+          '<div>' + (f.image ? '<img src="' + esc(f.image) + '" alt="">' : '') + '</div><b>' + esc(f.name) + '</b></button>';
+      }).join('') + '</div></div></div>';
+    phone().appendChild(host);
+    host.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target.closest('[data-hub-form]'); if (!b || b.disabled) return;
+      var st = load(); st.form = b.dataset.hubForm; store(st);
+      host.remove(); render();
+      if (done) done(st.form);
+    });
+  }
+
+  window.HUB = { on: on, boot: boot, show: show, hide: hide, render: render, pickForm: pickForm };
 })();

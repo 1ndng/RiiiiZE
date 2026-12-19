@@ -178,3 +178,8 @@
 .vn-card-pic img { display: block; max-width: 100%; max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); border-radius: 14px; border: 1.2px solid var(--gl-line, #8fe6cc); object-fit: contain; }
 .ob-btns:has(> :only-child) { grid-template-columns: 1fr; }   /* 只有一個按鈕（疊甲 back: false）：置中 */
 .vn.vn-notools .vn-tools { visibility: hidden; }
+/* { figure } 劇情中畫面中間淡入的圖（在對話框上面那塊空間置中） */
+.vn-fig { position: absolute; left: 0; right: 0; top: 13%; bottom: 260px; z-index: 1; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .8s; }
+.vn-fig.show { opacity: 1; }
+.vn-fig img { max-width: 72%; max-height: 100%; object-fit: contain; }
+.vn-fig-glow img { filter: brightness(.72) saturate(1.8) drop-shadow(0 0 1.5px rgba(40,120,100,.6)) drop-shadow(0 0 4px #fff); }
