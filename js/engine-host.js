@@ -12,6 +12,8 @@
     load: function (k, d) { return S().load(k, d); },
     save: function (k, v) { return S().save(k, v); },
     setFlag: function (f) { return S().setFlag(f); },
+    // 手機主人做的事（去地圖的地點、買東西）：拿著成員的手機 → 記號 act_成員_…（算成員做的）
+    ownFlag: function (f) { var m = S().phoneMode && S().phoneMode(); return S().setFlag(m && m.owner ? 'act_' + m.owner + '_' + f : f); },
     touch: function (n) { return S().touch && S().touch(n); },   // 條件「看了幾次、停多久」（js/app.js）
     hasFlag: function (f) { return S().hasFlag(f); },
     replaceHash: function (h) { return S().replaceHash(h); },

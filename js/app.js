@@ -101,15 +101,15 @@
     phoneMode = m || null;
     var ph = m && m.owner ? ((D.phones || {})[m.owner] || {}) : null;   // 成員的手機（SORT 還沒設定 = 一支空的手機，不會拿到玩家的內容）
     if (ph) {
-      // 個人的 App（KakaoTalk、相簿、備忘錄、電話、簡訊）換成他自己的；其他 App（IG、X、論壇、地圖…）和玩家同一份
+      // 個人的 App（KakaoTalk、相簿、備忘錄、電話、簡訊、音樂、購物）換成他自己的；其他 App（IG、X、論壇、地圖…）和玩家同一份
       // SORT 的 js/app.js 的 phoneView 是一樣的規則（改一邊要改另一邊）
-      phoneSaved = { kakao: D.kakao, photos: D.photos, notes: D.notes, phone: D.phone, sms: D.sms };
+      phoneSaved = { kakao: D.kakao, photos: D.photos, notes: D.notes, phone: D.phone, sms: D.sms, music: D.music, shop: D.shop };
       var kk = ph.kakao || {};
       D.kakao = Object.assign({}, phoneSaved.kakao || {}, { friends: [], groups: [], live: [], dayChats: [], incoming: [], me: null, photoReplies: {}, shareReplies: {}, chatPhotos: false }, kk);
       D.kakao.friends = (D.kakao.friends || []).map(function (f) { return Object.assign({ olderHidden: false }, f); });
       D.photos = Object.assign({}, phoneSaved.photos || {}, { photos: [], albums: [], hiddenPasscode: undefined }, ph.photos || {});
       D.notes = Object.assign({}, phoneSaved.notes || {}, { notes: [] }, ph.notes || {});
-      ['phone', 'sms'].forEach(function (k) { D[k] = Object.assign({ text: (phoneSaved[k] || {}).text }, ph[k] || {}); });
+      ['phone', 'sms', 'music', 'shop'].forEach(function (k) { var x = phoneSaved[k] || {}; D[k] = Object.assign({ text: x.text }, k === 'music' || k === 'shop' ? { name: x.name, sub: x.sub, currency: x.currency } : {}, ph[k] || {}); });
       phoneMode.apps = phoneMode.apps && phoneMode.apps.length ? phoneMode.apps : (ph.apps && ph.apps.length ? ph.apps : ['kakao', 'photos', 'notes', 'phone', 'sms', 'ig', 'x']);
       phoneMode.wallpaper = phoneMode.wallpaper || ph.wallpaper;
       phoneMode.ig = ph.ig; phoneMode.x = ph.x;
