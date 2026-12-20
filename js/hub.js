@@ -157,7 +157,7 @@
     el.appendChild(w);
     return w;
   }
-  // fade: 數字（毫秒）= 進入地圖、進入地點劇情時，畫面先慢慢暗下再亮起（沒寫 = 直接切換）
+  // fade: 數字（毫秒）= 從地圖進入地點劇情時，畫面先慢慢暗下再亮起（沒寫 = 直接切換）
   function fade(fn) {
     var ms = +H().fade || 0; if (!ms) { fn(); return; }
     var c = document.createElement('div'); c.className = 'hub-fade';
@@ -438,7 +438,7 @@
     if (a.open && !ok(a.open)) { pop('<p class="hub-none">' + esc(a.closed || '尚未開放') + '</p>'); return; }   // open: 條件（旗標）沒成立前按了只跳 closed 的字
     if (a.do === 'phone') { openPhone('#/home'); return; }
     if (a.do === 'app') { openPhone('#/' + (a.app || 'home')); return; }
-    if (a.do === 'map') { fade(function () { openMap(); }); return; }
+    if (a.do === 'map') { openMap(); return; }
     if (a.do === 'wish') { openWish(); return; }
     if (a.do === 'people') { openPeople(); return; }
     if (a.do === 'scene') {
