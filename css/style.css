@@ -592,7 +592,7 @@ div.ig-frow-main { cursor: default; }
 
 /* ============ 通知中心（從最上面往下拉） ============ */
 .nc-pull { position: absolute; left: 0; right: 0; top: 0; height: 22px; z-index: 52; }
-.phone.locked .nc-pull, #phone:has(.vn) .nc-pull, #phone:has(.day-stage) .nc-pull, #phone:has(.pl) .nc-pull, #phone:has(.vn-name) .nc-pull, #phone:has(.kc) .nc-pull { display: none; }
+.phone.locked .nc-pull, #phone:has(.vn) .nc-pull, #phone:has(.day-stage) .nc-pull, #phone:has(.pl) .nc-pull, #phone:has(.vn-name) .nc-pull, #phone:has(.kc) .nc-pull, .phone.hub-on.hub-nopull .nc-pull { display: none; }
 .nc { position: absolute; inset: 0; z-index: 95; background: #222 center / cover no-repeat; color: #fff; transform: translateY(-100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 .nc.show { transform: none; }
 .nc::before { content: ""; position: absolute; inset: 0; background: rgba(20,14,34,.45); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }

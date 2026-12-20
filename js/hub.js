@@ -129,6 +129,7 @@
     var lk = document.getElementById('lock'); if (lk) lk.remove();
     phone().classList.remove('locked');
     phone().classList.add('hub-on');
+    phone().classList.toggle('hub-nopull', !!H().noPull);   // noPull: true = 主畫面上往下滑不會拉出手機的通知中心
     el.hidden = false;
     var bk = phone().querySelector('.hub-back'); if (bk) bk.remove();
     render();
@@ -148,6 +149,7 @@
   function pop(html, cls) {
     var w = document.createElement('div');
     w.className = 'hub-pop-wrap';
+    if (H().noneCenter && /^<p class="hub-none">[^<]*<\/p>$/.test(html)) cls = (cls || '') + ' hub-solo';   // noneCenter: true = 只有一句話的方塊（例：將太郎睡著了。）字放在方塊正中間
     var xb = '<button type="button" class="hub-x" data-hub-x aria-label="' + esc(T().close) + '">✕</button>';
     if (H().closeBelow) { w.classList.add('hub-xbelow'); w.innerHTML = '<div class="hub-pop ' + (cls || '') + '">' + html + '</div>' + xb; }   // closeBelow: true = 叉叉放在方塊下方（不擋到右上角的星星）
     else w.innerHTML = '<div class="hub-pop ' + (cls || '') + '">' + xb + html + '</div>';

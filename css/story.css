@@ -181,7 +181,7 @@
 /* { figure } 劇情中畫面中間淡入的圖（在對話框上面那塊空間置中） */
 .vn-fig { position: absolute; left: 0; right: 0; top: 13%; bottom: 260px; z-index: 1; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .8s; }
 .vn-fig.show { opacity: 1; }
-.vn-fig img { max-width: 72%; max-height: 100%; object-fit: contain; }
+.vn-fig img { max-width: 72%; max-height: 100%; object-fit: contain; transform: translate(16px, 28px); }
 .vn-fig-glow img { filter: brightness(.72) saturate(1.8) drop-shadow(0 0 1.5px rgba(40,120,100,.6)) drop-shadow(0 0 4px #fff); }
 /* 置中台詞後面一條上下漸層的暗帶（背景很亮時也看得清楚） */
 .vn .vn-box.vn-center .vn-text::before { content: ""; position: absolute; z-index: -1; left: -300px; right: -300px; top: -56px; bottom: -56px; pointer-events: none;
