@@ -13,6 +13,7 @@
  *                say: "手機好像有新訊息……" 或 [{ text, if, when: wish|talk|map|phone }],   // 形象下面的一句話（第一個條件成立的）
  *                alert: 條件,                                    // 成立 = 型態轉換、三選一的方塊上出現小紅點
  *                acts: [ { label: "查看手機", sub: "訊息・照片・社群", do: "phone" } ] } ],
+ *        act 可加 open: "旗標"（沒成立前按了只跳 closed: "尚未開放"）
  *        act 的 do：phone = 打開手機；app = 打開手機的某個 App（app: "map"）；map = 風格方塊裡的地圖（hub.map）；
  *                   scene = 播劇情（scenes: [{ id, if }]，播第一個條件成立、還沒看過的；都看過 = 顯示 empty）；
  *                   wish = 傾聽祈願（hub.wishes）；people = 人物資訊
@@ -424,6 +425,7 @@
   }
   function act(a) {
     var t = T();
+    if (a.open && !ok(a.open)) { pop('<p class="hub-none">' + esc(a.closed || '尚未開放') + '</p>'); return; }   // open: 條件（旗標）沒成立前按了只跳 closed 的字
     if (a.do === 'phone') { openPhone('#/home'); return; }
     if (a.do === 'app') { openPhone('#/' + (a.app || 'home')); return; }
     if (a.do === 'map') { openMap(); return; }
