@@ -145,7 +145,9 @@
   function pop(html, cls) {
     var w = document.createElement('div');
     w.className = 'hub-pop-wrap';
-    w.innerHTML = '<div class="hub-pop ' + (cls || '') + '"><button type="button" class="hub-x" data-hub-x aria-label="' + esc(T().close) + '">✕</button>' + html + '</div>';
+    var xb = '<button type="button" class="hub-x" data-hub-x aria-label="' + esc(T().close) + '">✕</button>';
+    if (H().closeBelow) { w.classList.add('hub-xbelow'); w.innerHTML = '<div class="hub-pop ' + (cls || '') + '">' + html + '</div>' + xb; }   // closeBelow: true = 叉叉放在方塊下方（不擋到右上角的星星）
+    else w.innerHTML = '<div class="hub-pop ' + (cls || '') + '">' + xb + html + '</div>';
     w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('[data-hub-x]')) w.remove(); });
     el.appendChild(w);
     return w;
