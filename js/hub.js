@@ -506,7 +506,7 @@
         if (dog) { dog.style.left = ((+p.x || 50) + ((+p.x || 50) > 80 ? -12 : 12)) + '%'; dog.style.top = ((+p.y || 50) - 5) + '%'; }
         setTimeout(function () {
           if (o) { host.remove(); if (o.done) o.done(p.id); return; }
-          if (sc) { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); openMap(); }); return; }
+          if (sc) { if (p.card) { var s4 = load(); s4.cardSeen = s4.cardSeen || {}; s4.cardSeen[p.id] = 1; store(s4); } w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); if (sc.thenCard && p.card) popCard(p.card, function () {}); else if (!sc.toHub) openMap(); }); return; }   // scenes 裡寫 toHub: true = 劇情結束回主畫面（不再打開地圖）；thenCard: true = 劇情結束跳出這個地點的 card（按 OK 回主畫面）
           if (p.card) { var s3 = load(); s3.cardSeen = s3.cardSeen || {}; s3.cardSeen[p.id] = 1; store(s3); w.remove(); render(); popCard(p.card, function () {}); return; }   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
           toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
         }, dog ? 650 : 0);
