@@ -202,3 +202,7 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 /* noneCenter：只有一句話的方塊，字上下置中 */
 .hub-pop.hub-solo { padding: 34px 16px; justify-content: center; }
 .hub-pop.hub-solo .hub-none { margin: 0; }
+
+/* fade：進地圖、進地點劇情的轉場 */
+.hub-fade { position: absolute; inset: 0; z-index: 200; background: #0e0c16; opacity: 0; pointer-events: auto; transition: opacity 400ms ease; }
+.hub-fade.on { opacity: 1; }

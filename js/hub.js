@@ -157,6 +157,14 @@
     el.appendChild(w);
     return w;
   }
+  // fade: 數字（毫秒）= 進入地圖、進入地點劇情時，畫面先慢慢暗下再亮起（沒寫 = 直接切換）
+  function fade(fn) {
+    var ms = +H().fade || 0; if (!ms) { fn(); return; }
+    var c = document.createElement('div'); c.className = 'hub-fade';
+    c.style.transitionDuration = (ms / 2) + 'ms';
+    phone().appendChild(c); void c.offsetWidth; c.classList.add('on');
+    setTimeout(function () { fn(); phone().appendChild(c); void c.offsetWidth; c.classList.remove('on'); setTimeout(function () { c.remove(); }, ms / 2 + 50); }, ms / 2);
+  }
   function openChange() {
     var t = T(), cur = form();
     var w = pop('<h3>' + esc(t.pick) + '</h3>' + (hints() ? '<p class="hub-h">' + esc(t.pickHint) + '</p>' : '') + '<div class="hub-chs">' +
@@ -430,7 +438,7 @@
     if (a.open && !ok(a.open)) { pop('<p class="hub-none">' + esc(a.closed || '尚未開放') + '</p>'); return; }   // open: 條件（旗標）沒成立前按了只跳 closed 的字
     if (a.do === 'phone') { openPhone('#/home'); return; }
     if (a.do === 'app') { openPhone('#/' + (a.app || 'home')); return; }
-    if (a.do === 'map') { openMap(); return; }
+    if (a.do === 'map') { fade(function () { openMap(); }); return; }
     if (a.do === 'wish') { openWish(); return; }
     if (a.do === 'people') { openPeople(); return; }
     if (a.do === 'scene') {
@@ -523,7 +531,7 @@
         if (dog) { dog.style.left = ((+p.x || 50) + ((+p.x || 50) > 80 ? -12 : 12)) + '%'; dog.style.top = ((+p.y || 50) - 5) + '%'; }
         setTimeout(function () {
           if (o) { host.remove(); if (o.done) o.done(p.id); return; }
-          if (sc) { if (p.card) { var s4 = load(); s4.cardSeen = s4.cardSeen || {}; s4.cardSeen[p.id] = 1; store(s4); } w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); if (sc.thenCard && p.card) popCard(p.card, function () {}); else if (!sc.toHub) openMap(); }); return; }   // scenes 裡寫 toHub: true = 劇情結束回主畫面（不再打開地圖）；thenCard: true = 劇情結束跳出這個地點的 card（按 OK 回主畫面）
+          if (sc) { if (p.card) { var s4 = load(); s4.cardSeen = s4.cardSeen || {}; s4.cardSeen[p.id] = 1; store(s4); } fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); if (sc.thenCard && p.card) popCard(p.card, function () {}); else if (!sc.toHub) openMap(); }); }); return; }   // scenes 裡寫 toHub: true = 劇情結束回主畫面（不再打開地圖）；thenCard: true = 劇情結束跳出這個地點的 card（按 OK 回主畫面）
           if (p.card) { var s3 = load(); s3.cardSeen = s3.cardSeen || {}; s3.cardSeen[p.id] = 1; store(s3); w.remove(); render(); popCard(p.card, function () { if (p.cardBack === 'map') openMap(); }); return; }   // cardBack: "map" = 按 OK 後回到地圖   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
           toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
         }, dog ? 650 : 0);
