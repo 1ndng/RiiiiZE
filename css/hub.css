@@ -182,3 +182,4 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 .vn-card-photo.hub-cgview { z-index: 90; }
 .hub-lockmsg { margin: 14px 0 0; text-align: center; font-size: 13px; color: var(--gl-ink, #3d3340); opacity: .85; }
 .hub-lockmsg.on { animation: vnNudge .5s ease; }
+.hub-pop-wrap.hub-card-bg { z-index: 30; background-color: #000; background-position: center; background-size: cover; background-repeat: no-repeat; image-rendering: pixelated; backdrop-filter: none; -webkit-backdrop-filter: none; }

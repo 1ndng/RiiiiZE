@@ -535,6 +535,7 @@
     var w = pop((c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
       '<button type="button" class="hub-card-ok" data-hub-ok>' + esc(c.ok || 'OK') + '</button>', 'hub-card');
     var x = w.querySelector('.hub-x'); if (x) x.remove();
+    if (c.bg) { w.classList.add('hub-card-bg'); w.style.backgroundImage = 'url("' + abs(c.bg) + '")'; }   // bg: 方塊後面的整頁背景（例：進到學校的畫面）
     w.addEventListener('click', function (e) { e.stopImmediatePropagation(); if (e.target.closest('[data-hub-ok]')) { w.remove(); if (c.toTitle && window.TITLE) { S().setFlag('hub_cards'); hide(); window.TITLE.show(function () { show(); againCards(); }); return; } next(); } }, true);   // toTitle: true = 按 OK 後回到標題頁   // 一定要按 OK（ok: 按鈕文字）
   }
 
