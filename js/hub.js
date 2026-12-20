@@ -97,7 +97,8 @@
     var btn = H().btnImg || (D().title || {}).btnImg;
     if (btn) el.style.setProperty('--hub-btn', 'url("' + abs(btn) + '")');
     if (H().bg) el.style.setProperty('--hub-bg', 'url("' + abs(H().bg) + '")');
-    el.classList.toggle('hub-gbar', H().barStyle === 'glass');   // barStyle: "glass" = 人物的數值條用標題頁讀取條的樣子（方格玻璃＋星星）
+    el.classList.toggle('hub-gbar', H().barStyle === 'glass');
+    el.classList.toggle('hub-numnear', !!H().barNumNear);   // barNumNear: true = 數值條後面的數字靠近條   // barStyle: "glass" = 人物的數值條用標題頁讀取條的樣子（方格玻璃＋星星）
     var alertOther = forms().some(function (x) { return x !== f && x.alert != null && ok(x.alert); });
     var say = sayOf(f);
     el.innerHTML =
