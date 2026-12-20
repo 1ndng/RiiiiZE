@@ -186,3 +186,6 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 .hub-xbelow { flex-direction: column; }
 .hub-xbelow .hub-pop { max-height: calc(100% - 76px); }
 .hub-xbelow > .hub-x { position: relative; right: auto; top: auto; flex: none; margin-top: 30px; width: 40px; height: 40px; font-size: 16px !important; box-shadow: 0 0 10px 2px rgba(255,255,255,.7); }
+.hub-ask-t { margin: 6px 0 4px; font-size: 14.5px; line-height: 1.85; text-align: center; white-space: pre-line; }
+.hub-ask-btns { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 16px; }
+.hub-ask-btns button { display: block; min-width: 120px; padding: 9px 28px !important; border-radius: 99px !important; background: var(--hl) !important; color: var(--hink); font-size: 15px; letter-spacing: 2px; box-shadow: 0 0 10px 2px rgba(255,255,255,.7); }

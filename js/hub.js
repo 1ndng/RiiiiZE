@@ -283,10 +283,11 @@
       var b;
       if ((b = e.target.closest('[data-hub-save]'))) {
         var id = +b.dataset.hubSave;
-        if (g.saves().slots[id] && !confirm(t.overwrite)) return;
-        g.save(id); if (S() && S().toast) S().toast(t.saved); paint(); return;
+        var doSave = function () { g.save(id); if (S() && S().toast) S().toast(t.saved); paint(); };
+        if (g.saves().slots[id]) ask(t.overwrite, doSave); else doSave();
+        return;
       }
-      if ((b = e.target.closest('[data-hub-load]'))) { if (confirm(t.loadAsk)) g.load(+b.dataset.hubLoad); }
+      if ((b = e.target.closest('[data-hub-load]'))) { var li = +b.dataset.hubLoad; ask(t.loadAsk, function () { g.load(li); }); }
     });
   }
   function openSettings() {
@@ -321,11 +322,19 @@
       if (k === 'replay' || k === 'cg' || k === 'gallery') { w.remove(); openCollect(k); return; }
       if (k === 'save') { w.remove(); openSave(); return; }
       if (k === 'title') { w.remove(); hide(); window.TITLE.show(function () { show(); againCards(); }); return; }
-      if (k === 'restart' && confirm(t.restartAsk)) {
+      if (k === 'restart') ask(t.restartAsk, function () {
         try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf('riiiize-') === 0) localStorage.removeItem(x); }); } catch (er) {}
         location.href = location.pathname;
-      }
+      });
     });
+  }
+  // 確認方塊：hub.askBox: true = 用遊戲裡的方塊（確定／取消），沒寫 = 瀏覽器原本的 confirm
+  function ask(text, yes) {
+    if (!H().askBox) { if (confirm(text)) yes(); return; }
+    var t = T();
+    var w = pop('<p class="hub-ask-t">' + esc(text) + '</p><div class="hub-ask-btns"><button type="button" data-hub-ask="1">' + esc(t.askYes || '確定') + '</button><button type="button" class="hub-ask-no" data-hub-ask="0">' + esc(t.askNo || '取消') + '</button></div>', 'hub-card hub-ask');
+    var x = w.querySelector('.hub-x'); if (x) x.remove();
+    w.addEventListener('click', function (e) { var b = e.target.closest('[data-hub-ask]'); if (!b) return; e.stopImmediatePropagation(); w.remove(); if (b.dataset.hubAsk === '1') yes(); }, true);
   }
 
   // hub.cgGlass: true = 圖鑑的 CG 用跟劇情「委託人照片」一樣的玻璃框打開，點任意處關掉
