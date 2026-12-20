@@ -189,3 +189,11 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 .hub-ask-t { margin: 6px 0 4px; font-size: 14.5px; line-height: 1.85; text-align: center; white-space: pre-line; }
 .hub-ask-btns { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 16px; }
 .hub-ask-btns button { display: block; min-width: 120px; padding: 9px 28px !important; border-radius: 99px !important; background: var(--hl) !important; color: var(--hink); font-size: 15px; letter-spacing: 2px; box-shadow: 0 0 10px 2px rgba(255,255,255,.7); }
+/* 數值條：標題頁讀取條的樣子（hub.barStyle = "glass"），顏色照舊 */
+.hub-gbar .hub-bar u { position: relative; box-sizing: border-box; height: 14px; padding: 3px; overflow: visible; border: 1.2px solid var(--hl); background-color: var(--hbg);
+  background-image: linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px); background-size: 6px 6px; box-shadow: 0 0 8px 2px rgba(255,255,255,.6); }
+.hub-gbar .hub-bar u::after { box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
+.hub-gbar .hub-bar u::before { content: "\2605"; position: absolute; left: calc(3px + (100% - 6px) * var(--p, 0)); top: 50%; transform: translate(-50%, -52%); font-size: 13px; line-height: 1; color: #ff7aa8; text-shadow: 0 0 4px #fff, 0 0 8px #fff; z-index: 1; }
+.hub-gbar .hub-bar.mint u::before { color: var(--hstar); }
+.hub-gbar .hub-bar.big u { height: 17px; } .hub-gbar .hub-bar.big u::before { font-size: 16px; }
+.hub-gbar .hub-bar em { width: 34px; }

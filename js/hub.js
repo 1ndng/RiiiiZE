@@ -97,6 +97,7 @@
     var btn = H().btnImg || (D().title || {}).btnImg;
     if (btn) el.style.setProperty('--hub-btn', 'url("' + abs(btn) + '")');
     if (H().bg) el.style.setProperty('--hub-bg', 'url("' + abs(H().bg) + '")');
+    el.classList.toggle('hub-gbar', H().barStyle === 'glass');   // barStyle: "glass" = 人物的數值條用標題頁讀取條的樣子（方格玻璃＋星星）
     var alertOther = forms().some(function (x) { return x !== f && x.alert != null && ok(x.alert); });
     var say = sayOf(f);
     el.innerHTML =
@@ -192,7 +193,7 @@
     var st = p.stats || []; if (!Array.isArray(st)) st = Object.keys(st).sort().map(function (k) { return st[k]; });
     return st.filter(function (x) { return x && x.label; }).map(function (x) {
       var v = G() ? G().stat(x.kind || 'aff', x.id) : 0, mx = +x.max || 100;
-      return '<div class="hub-bar' + (x.color === 'mint' ? ' mint' : '') + (cls ? ' ' + cls : '') + '"><span>' + esc(x.label) + '</span><u style="--v:' + Math.max(0, Math.min(100, v / mx * 100)) + '%"></u><em>' + v + '</em></div>';
+      return '<div class="hub-bar' + (x.color === 'mint' ? ' mint' : '') + (cls ? ' ' + cls : '') + '"><span>' + esc(x.label) + '</span><u style="--v:' + Math.max(0, Math.min(100, v / mx * 100)) + '%;--p:' + Math.max(0, Math.min(1, v / mx)) + '"></u><em>' + v + (H().barStyle === 'glass' && x.max ? '/' + mx : '') + '</em></div>';
     }).join('');
   }
   function cardBg(p) {
