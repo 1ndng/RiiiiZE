@@ -428,6 +428,7 @@
   function act(a) {
     var t = T();
     if (a.open && !ok(a.open)) { pop('<p class="hub-none">' + esc(a.closed || '尚未開放') + '</p>'); return; }   // open: 條件（旗標）沒成立前按了只跳 closed 的字
+    if (a.card && ok(a.cardIf)) { var sc0 = load(); sc0.cardSeen = sc0.cardSeen || {}; var ck = 'act:' + (a.label || a.do); if (!sc0.cardSeen[ck]) { sc0.cardSeen[ck] = 1; store(sc0); popCard(a.card, function () {}); return; } }   // card + cardIf: 條件成立後第一次按，先跳一次說明方塊（按 OK 留在主畫面），之後照常
     if (a.do === 'phone') { openPhone('#/home'); return; }
     if (a.do === 'app') { openPhone('#/' + (a.app || 'home')); return; }
     if (a.do === 'map') { openMap(); return; }
