@@ -1,6 +1,23 @@
 /* 自動產生，不用手動修改：SORT 網頁整理的內容（js/sort-merge.js 會併進遊戲） */
 window.SORT_ITEMS = [
  {
+  "id": "mxsqcto76sll",
+  "app": "ig",
+  "status": "public",
+  "images": [
+   "images/sort/mxix9xllt2m4_mxixazq06.jpg",
+   "images/sort/mxix9xllt2m4_mxixazq07.jpg",
+   "images/sort/mxix9xllt2m4_mxixazq08.jpg"
+  ],
+  "dateISO": "2026-08-31",
+  "timeHM": "22:00",
+  "account": "sungchan913",
+  "comments": [],
+  "time": "8月31日",
+  "created": 1797582748476,
+  "updated": 1797695615863
+ },
+ {
   "id": "mxsq8yrjqddz",
   "app": "lib",
   "status": "draft",
@@ -756,42 +773,6 @@ window.SORT_ITEMS = [
   "status": "draft",
   "images": [
    "images/sort/mxix9xllt2m4_mxixazq09.jpg"
-  ],
-  "dateISO": "2026-12-11",
-  "timeHM": "13:35",
-  "created": 1796989760839,
-  "updated": 1796989760839
- },
- {
-  "id": "mxixb1hjkl3d",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxix9xllt2m4_mxixazq08.jpg"
-  ],
-  "dateISO": "2026-12-11",
-  "timeHM": "13:35",
-  "created": 1796989760839,
-  "updated": 1796989760839
- },
- {
-  "id": "mxixb1hj1hkk",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxix9xllt2m4_mxixazq07.jpg"
-  ],
-  "dateISO": "2026-12-11",
-  "timeHM": "13:35",
-  "created": 1796989760839,
-  "updated": 1796989760839
- },
- {
-  "id": "mxixb1hjpsub",
-  "app": "lib",
-  "status": "draft",
-  "images": [
-   "images/sort/mxix9xllt2m4_mxixazq06.jpg"
   ],
   "dateISO": "2026-12-11",
   "timeHM": "13:35",
