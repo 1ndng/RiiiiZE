@@ -855,10 +855,10 @@ window.SITE_DATA = {
    *   who = 這個匿名其實是誰（玩家點匿名的名字猜對 → whoClue 覺醒線索） */
   forum: {
     name: "RCARD",
-    sub: "不用登入、匿名發言｜請遵守版規",
+    sub: "拉完子學院匿名論壇",
     posts: [
       { id: "rules", pin: true, author: "版主", title: "【版規】發文前請先看", text: "1. 匿名不代表可以亂說話，請互相尊重。\n2. 禁止人身攻擊、肉搜。\n3. 有問題請私訊版主。", comments: [] }
-    ]
+    ], me: "你", color: "#3b6cf6"
   },
 
   /* ---------- KakaoTalk ---------- */
