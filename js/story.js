@@ -720,7 +720,7 @@
     clearInterval(cur.timer);
     cur.timer = setInterval(function () {
       n++;
-      if (n % 2 === 1 && /\S/.test(chars[n - 1] || '')) SFX('type', 0, 0.94 + Math.random() * 0.14);   // 打字聲（game.sounds.type；每兩個字輕輕一聲）
+      if (n % 2 === 1 && /\S/.test(chars[n - 1] || '')) SFX('type');   // 打字聲（game.sounds.type；每兩個字一聲）
       tx.textContent = chars.slice(0, n).join('');
       if (n >= chars.length) finishTyping();
     }, (D().storySpeed || 38));
