@@ -22,7 +22,7 @@
 .hub-lb { font-size: 12px; letter-spacing: 2px; padding: 2px 12px; border-radius: 99px; background: rgba(255,255,255,.85); border: 1.2px solid var(--hl); white-space: nowrap; }
 .hub-lb i { font-style: normal; color: var(--hdeep); }
 .hub-pic { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: 12px 2px 2px; }
-.hub-pic img, .hub-ch img { max-width: 100%; max-height: 100%; object-fit: contain; filter: brightness(.72) saturate(1.8) drop-shadow(0 0 1.5px rgba(40,120,100,.6)) drop-shadow(0 0 4px #fff); }
+.hub-pic img, .hub-ch img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 0 1px rgba(58,168,137,.9)) drop-shadow(0 0 5px rgba(58,168,137,.45)) drop-shadow(0 0 3px #fff); }
 .hub-say { font-size: 11.5px; line-height: 1.4; text-align: center; margin-top: 8px; padding: 5px 8px; border-radius: 12px; background: rgba(255,255,255,.75); width: 100%; }
 
 /* 形象框右邊：這個型態能做的事＋型態轉換，由上往下、間距一樣 */
@@ -163,7 +163,7 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 .hub-pin span { margin-top: 3px; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.9); border: 1px solid var(--hl); white-space: nowrap; }
 .hub-pin.on i { background: var(--hl); transform: rotate(-45deg) scale(1.15); }
 .hub-pin .hub-dot { top: -4px; right: -4px; }
-.hub-map-me { position: absolute; width: 46px; transform: translate(-50%, -50%); transition: left .6s ease, top .6s ease; pointer-events: none; filter: brightness(.72) saturate(1.8) drop-shadow(0 0 3px #fff); }
+.hub-map-me { position: absolute; width: 46px; transform: translate(-50%, -50%); transition: left .6s ease, top .6s ease; pointer-events: none; filter: drop-shadow(0 0 1px rgba(58,168,137,.9)) drop-shadow(0 0 5px rgba(58,168,137,.45)) drop-shadow(0 0 3px #fff); }
 .hub-map-sheet { position: absolute; left: 10px; right: 10px; bottom: 10px; border-radius: 18px; padding: 12px 14px; background: rgba(255,255,255,.92); border: 1.5px solid var(--hl); box-shadow: 0 0 14px 3px rgba(255,255,255,.8); }
 .hub-map-sheet b { font-size: 16px; letter-spacing: 1px; }
 .hub-map-sheet p { font-size: 12.5px; margin: 4px 0 0; line-height: 1.6; opacity: .85; }
