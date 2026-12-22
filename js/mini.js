@@ -21,22 +21,22 @@
     cloud: { w: 92, h: 54, up: 66, svg: '<svg viewBox="0 0 110 64"><path d="M22 60 H86 Q106 60 104 44 Q102 30 86 32 Q84 12 64 14 Q56 2 42 6 Q26 10 26 28 Q8 28 6 42 Q4 60 22 60 Z" ' + SW + '/></svg>' }
   };
   var T_DEFAULT = {
-    me: '我', drop: '水滴', pause: '暫停中', resume: '繼續', leave: '離開', leaveAsk: '要離開嗎？這次撿到的星星會幫你存起來。', leaveOk: '離開', leaveNo: '再想想',
-    go: '開始！', short: '還差 {n} 顆', full: '已經換滿了', got: '{name} 已到手！', noYet: '現在還無法兌換喔',
-    again: '再玩一次', toMap: '回地圖', toHub: '回主畫面', thisRun: '這次', have: '持有', pick: '要換什麼？',
-    runSheet: '這裡沒有人⋯⋯要跑一圈嗎？', runBest: '最高紀錄 {n} m', runGo: '汪！出去跑跑',
-    runTitle: '★ {place} ★', runHelp: '點一下「跳」跳過長椅、點兩下跳過站牌，按住「趴」鑽過雲\n撿綠星星，撞到就結束',
-    jump: '跳', jumpSub: '點一下・點兩下跳更高', duck: '趴', duckSub: '按住', newBest: '汪！新紀錄！',
-    runEnd: '★ 撞到了 ★', runLine: '跑了 {n} m（最高紀錄 {best} m）', runStat: '將太郎親近值 +1', runStatSub: '小遊戲還能換 {n} 次',
-    runCg: '解鎖一張 CG', runCgSub: '', runAll: '獎勵都換完了，來刷新紀錄吧！',
-    hideTitle: '★ 不要被發現 ★', hideHelp: '按住往前走，放開就躲到最近的大樓後面\n他回頭時要躲好，跟到他家就成功',
-    hideSheet: '將太郎好像要回家了⋯⋯要跟上去嗎？', hideGo: '偷偷跟上去',
-    walk: '按住往前走', walkSub: '放開 = 躲到大樓後面', seen: '被發現', home: '離他家', hidden: '躲好了',
-    soon: '⋯⋯？', turn: '他回頭了！快放開躲起來！', caughtMark: '！',
-    says: '♪ 哼歌中⋯⋯\n今天晚餐吃什麼呢⋯⋯\n好想吃布丁哦。\n嗯？剛剛是不是有聲音⋯⋯\n啊，貓咪！',
-    caught: '★ 被發現了 ★', caughtLines: '將太郎：⋯⋯同學？你也住這附近嗎？\n{me}：（⋯⋯完蛋。）',
-    win: '★ 跟到家了 ★', winLines: '恭喜你成功跟蹤他回家了！',
-    catchTitle: '★ 接住祈願 ★', catchHelp: '左右拖曳卡咪撒嗎\n接住 ★，不要接到水滴，接到就結束',
+    me: '我', drop: '水滴', pause: '暫停中', resume: '繼續', leave: '離開', leaveAsk: '要離開嗎？星星不會不見。', leaveOk: '離開', leaveNo: '再想想',
+    go: '開始！', short: '還差 {n} 顆', full: '兌換完畢', got: '兌換完成！', gotOk: 'OK', noYet: '現在還無法兌換喔',
+    again: '再玩一次', toMap: '回地圖', toHub: '回主畫面', thisRun: '這次', have: '持有', runThisRun: '', runHave: '共持有', pick: '★ 兌換商店 ★',
+    runSheet: '這裡暫時沒有人。', runBest: '最高紀錄 {n} m', runGo: '汪！出去跑跑',
+    runTitle: '★ {place} ★', runHelp: '點擊「跳起」或「蹲下」避開障礙物，並收集星星。撞到就結束。',
+    jump: '跳起', jumpSub: '', duck: '蹲下', duckSub: '', newBest: '新紀錄！',
+    runEnd: '★ GAME OVER ★', runLine: '跑了 {n} m（最高紀錄 {best} m）', runStat: '與將太郎的親近值 +1', runStatSub: '小遊戲還能換 {n} 次',
+    runCg: '將太郎寫真照一張', runCgSub: '還有 {n} 張', runAll: '獎勵已兌換完畢。',
+    hideTitle: '★ 跟蹤大作戰 ★', hideHelp: '按住按鈕即可跟著他走，放開自動躲到最近的建築後方\n小心別被將太郎發現！',
+    hideSheet: '將太郎好像在這裡⋯⋯要跟蹤他嗎？', hideGo: '偷偷跟蹤他',
+    walk: '跟著他走', walkSub: '', seen: '疑心', home: '路程', hidden: '',
+    soon: '？', turn: '', caughtMark: '！',
+    says: '♪ ~\n好久沒跟成燦單獨出遊了呢。\n等等要把燦榮在我肩上睡著的照片PO出來hhh\n要陪恩奭去吃油SOBA嗎⋯⋯可是臉一定會腫⋯⋯\n是貓咪！拍給元彬看！\n等等要和炤熙玩哪個遊戲呢⋯⋯',
+    caught: '★ GAME OVER ★', caughtLines: '將太郎：⋯⋯{me}同學找我有事嗎？\n{me}：（⋯⋯完蛋。）',
+    win: '★ 跟蹤成功 ★', winLines: '將太郎完全沒發現你。',
+    catchTitle: '★ 蒐集祈願 ★', catchHelp: '左右拖曳卡咪撒嗎\n接住 ★，不要接到水滴，接到就結束',
     catchTop: '接住 ★，不要接到水滴，接到就結束', catchBottom: '左右拖曳移動卡咪撒嗎', faster: '祈願變多了！',
     catchEnd: '★ 接到水滴了 ★', catchPick: '選一個人、一個值 +1（每次 {n} ★）', catchAsk: '要讓 {name} 的 {stat} +1 嗎？', yes: '好', no: '再想想',
     catchAll: '大家的獎勵都換完了，謝謝你一直聽大家的祈願。'
@@ -92,8 +92,9 @@
     var t = document.createElement('div'); t.className = 'mg-toast mg-g'; t.textContent = s;
     L.appendChild(t); setTimeout(function () { t.remove(); }, 1600);
   }
-  function wallet(got, have) {
-    return '<div class="mg-wal"><span>' + esc(T('thisRun')) + ' <b>+' + got + '</b> <span class="mg-ic">' + STAR + '</span></span><span>' + esc(T('have')) + ' <b data-mg-have>' + have + '</b> <span class="mg-ic">' + STAR + '</span></span></div>';
+  function wallet(got, have, pre) {   // pre = 'run'：用 runThisRun／runHave（賽跑和蒐集祈願的寫法不同）
+    var a = pre ? T(pre + 'ThisRun') : T('thisRun'), h = pre ? T(pre + 'Have') : T('have');
+    return '<div class="mg-wal"><span>' + (a ? esc(a) + ' ' : '') + '<b>+' + got + '</b> <span class="mg-ic">' + STAR + '</span></span><span>' + esc(h) + ' <b data-mg-have>' + have + '</b> <span class="mg-ic">' + STAR + '</span></span></div>';
   }
   function countdown(L, title, lines, done) {
     var ui = L.querySelector('.mg-ui');
@@ -144,6 +145,12 @@
   function el(cls, html, parent) { var e = document.createElement('div'); e.className = cls; if (html) e.innerHTML = html; parent.appendChild(e); return e; }
 
   /* ---- 兌換用的列 ---- */
+  // 換完：跳出「兌換完成！」方塊，按 OK 關掉
+  function gotCard(L) {
+    SFX('buy');
+    var w = card(L, '<div class="hub-tk hub-card-lines"><p>' + esc(T('got')) + '</p></div><button type="button" class="hub-card-ok" data-mg-ok>' + esc(T('gotOk')) + '</button>');
+    w.addEventListener('click', function (e) { if (e.target.closest('[data-mg-ok]')) w.remove(); });
+  }
   function row(attr, b, s, cost, off) {
     return '<button type="button" class="hub-row' + (off ? ' mg-off' : '') + '" ' + attr + '><span><b>' + esc(b) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span><em class="mg-cost">' + cost + ' ★</em></button>';
   }
@@ -153,7 +160,7 @@
     var cfg = M().run || {}, L = layer(o.bg || cfg.bg), g = { L: L, stars: 0, dist: 0 };
     var ui = L.querySelector('.mg-ui'), world = L.querySelector('.mg-world'), Z = size(L);
     ui.innerHTML = '<div class="mg-hud"><div class="mg-pill mg-g"><span class="mg-ic">' + STAR + '</span> <span data-s>0</span></div><div class="mg-pill mg-g"><span data-d>0</span> m</div></div>' +
-      '<div class="mg-btns"><button type="button" class="mg-btn mg-g" data-jump>' + esc(T('jump')) + '<small>' + esc(T('jumpSub')) + '</small></button><button type="button" class="mg-btn mg-g" data-duck>' + esc(T('duck')) + '<small>' + esc(T('duckSub')) + '</small></button></div>';
+      '<div class="mg-btns"><button type="button" class="mg-btn mg-g" data-jump>' + esc(T('jump')) + (T('jumpSub') ? '<small>' + esc(T('jumpSub')) + '</small>' : '') + '</button><button type="button" class="mg-btn mg-g" data-duck>' + esc(T('duck')) + (T('duckSub') ? '<small>' + esc(T('duckSub')) + '</small>' : '') + '</button></div>';
     var dogW = 96, dogH = Math.round(dogW * 661 / 760);
     var dog = el('mg-pic mg-dog', '<img src="' + esc(dogImg()) + '" alt="">', world);
     dog.style.cssText = 'left:22px;width:' + dogW + 'px;bottom:' + Z.floor + 'px';
@@ -221,10 +228,15 @@
     var w = card(L, '');
     function draw() {
       var b = bag('run'), used = b.got || 0, left = max - used, have = b.stars || 0;
-      w.querySelector('.hub-pop').innerHTML = '<h3>' + esc(T('runEnd')) + '</h3><div class="hub-tk hub-card-lines"><p>' + esc(fmt(T('runLine'), { n: Math.floor(g.dist), best: b.best || 0 })) + '</p></div>' + wallet(g.stars, have) +
-        '<p class="hub-h">' + esc(T('pick')) + '</p><div class="hub-list">' +
-        row('data-mg-x="stat"', T('runStat'), left > 0 ? fmt(T('runStatSub'), { n: left }) : T('full'), cost, left <= 0 || have < cost) +
-        row('data-mg-x="cg"', T('runCg'), T('runCgSub'), cgCost, have < cgCost) + '</div>' +
+      w.querySelector('.hub-pop').innerHTML = '<h3>' + esc(T('runEnd')) + '</h3><div class="hub-tk hub-card-lines"><p>' + esc(fmt(T('runLine'), { n: Math.floor(g.dist), best: b.best || 0 })) + '</p></div>' + wallet(g.stars, have, 'run') +
+        (function () {
+          var cgLeft = cfg.cgs && cfg.cgs.length ? Math.max(0, cfg.cgs.length - (b.cg || 0)) : -1;   // cgs：可以換的 CG（還沒做好；沒寫 = 不算張數）
+          if (left <= 0 && cgLeft === 0) return '<div class="hub-tk hub-card-lines"><p>' + esc(T('runAll')) + '</p></div>';
+          var sub = function (n, ok, x) { return n <= 0 ? T('full') : !ok ? fmt(T('short'), { n: x }) : ''; };
+          return '<p class="hub-h">' + esc(T('pick')) + '</p><div class="hub-list">' +
+            row('data-mg-x="stat"', T('runStat'), sub(left, have >= cost, cost - have) || fmt(T('runStatSub'), { n: left }), cost, left <= 0 || have < cost) +
+            row('data-mg-x="cg"', T('runCg'), sub(cgLeft < 0 ? 1 : cgLeft, have >= cgCost, cgCost - have) || (cgLeft > 0 ? fmt(T('runCgSub'), { n: cgLeft }) : ''), cgCost, cgLeft === 0 || have < cgCost) + '</div>';
+        })() +
         '<div class="mg-two"><button type="button" class="hub-card-ok" data-mg-x="again">' + esc(T('again')) + '</button><button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('toMap')) + '</button></div>';
     }
     draw();
@@ -239,7 +251,7 @@
         if (have < cost) { toast(L, fmt(T('short'), { n: cost - have }), 'no'); return; }
         b.stars = have - cost; b.got = used + 1; setBag('run', b);
         if (G() && G().addStat) G().addStat(st.kind || 'vars', st.id || 'close', 1);
-        toast(L, fmt(T('got'), { name: T('runStat') }), 'buy'); draw();
+        draw(); gotCard(L);
       }
     });
   }
@@ -257,7 +269,7 @@
     var ui = L.querySelector('.mg-ui'), world = L.querySelector('.mg-world'), fx = L.querySelector('.mg-fx'), Z = size(L);
     ui.innerHTML = '<div class="mg-hud"><div class="mg-pill mg-g" style="flex:1">' + esc(T('seen')) + '<div class="mg-bar pink"><u data-seen></u></div></div></div>' +
       '<div class="mg-hud mg-hud2"><div class="mg-pill mg-g" style="flex:1;font-size:12px">' + esc(T('home')) + '<div class="mg-bar"><u data-home></u></div>⌂</div></div>' +
-      '<div class="mg-btns"><button type="button" class="mg-btn mg-g" data-walk>' + esc(T('walk')) + '<small>' + esc(T('walkSub')) + '</small></button></div>';
+      '<div class="mg-btns"><button type="button" class="mg-btn mg-g" data-walk>' + esc(T('walk')) + (T('walkSub') ? '<small>' + esc(T('walkSub')) + '</small>' : '') + '</button></div>';
     var hf = (H().forms || []).filter(function (x) { return x.id === (cfg.form || 'human'); })[0];
     var pw = 78, ph = Math.round(pw * 760 / 462), px = 40;
     var me = el('mg-pic mg-me', '<img src="' + esc(hf ? hf.image : '') + '" alt="">', world);
@@ -301,7 +313,7 @@
         me.classList.toggle('mg-walking', walking);
         var safe = covered();
         if (!walking && snap == null && safe && !wasSafe) SFX('hidein'); wasSafe = !walking && snap == null && safe;   // 躲好的那一刻
-        hid.hidden = walking || !safe || phase === 'turned' && !safe;
+        hid.hidden = !T('hidden') || walking || !safe || phase === 'turned' && !safe;
         if (!walking && safe) hid.style.left = (px + pw / 2) + 'px';
         // 將太郎：走路 → 快回頭 → 回頭
         ptime -= dt;
@@ -309,7 +321,7 @@
           sayT -= dt; if (sayT <= 0) { var ss = TL('says'); bub.textContent = ss[Math.floor(Math.random() * ss.length)]; bub.hidden = false; sayT = 3 + Math.random() * 2; setTimeout(function () { bub.hidden = true; }, 1800); }
           if (ptime <= 0) { phase = 'soon'; ptime = 0.9; bub.hidden = true; mark.textContent = T('soon'); mark.className = 'mg-big mg-mark soon'; mark.hidden = false; SFX('soon'); }
         } else if (phase === 'soon') {
-          if (ptime <= 0) { phase = 'turned'; ptime = 1.3 + Math.random() * 0.6; npc.classList.add('turned'); fx.classList.add('mg-alarm'); turnTip.hidden = false; mark.hidden = true; SFX('turn'); }
+          if (ptime <= 0) { phase = 'turned'; ptime = 1.3 + Math.random() * 0.6; npc.classList.add('turned'); fx.classList.add('mg-alarm'); turnTip.hidden = !T('turn'); mark.hidden = true; SFX('turn'); }
         } else if (phase === 'turned') {
           if (!safe) { seen = Math.min(100, seen + 85 * dt); mark.textContent = T('caughtMark'); mark.className = 'mg-big mg-mark bad'; mark.hidden = false; } else mark.hidden = true;
           if (ptime <= 0) { phase = 'walk'; ptime = 2.2 + Math.random() * 3; npc.classList.remove('turned'); fx.classList.remove('mg-alarm'); turnTip.hidden = true; mark.hidden = true; }
@@ -423,7 +435,7 @@
         if (a.dataset.q !== 'y') return;
         var b2 = bag('catch'); b2.got = b2.got || {}; b2.stars = (b2.stars || 0) - cost; b2.got[id + '/' + kind] = (b2.got[id + '/' + kind] || 0) + 1; setBag('catch', b2);
         if (G() && G().addStat) G().addStat(kind, sx.id || id, 1);
-        toast(L, fmt(T('got'), { name: nm + ' ' + sx.label + ' +1' }), 'buy'); draw();
+        draw(); gotCard(L);
       });
     });
   }

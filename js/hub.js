@@ -44,7 +44,7 @@
       task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
       pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
       taskNow: '當前任務', taskCore: '核心任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
-      catchGame: '接住祈願', wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', wishAsk: '這是誰的祈願？', wishDunno: '不知道', wishActAsk: '要怎麼做？', wishNothing: '什麼都不做。', wishMore: '還有 {n} 則祈願', wishNext: '繼續聽', wishEnd: '好', wishMemo: '祈願筆記', wishGuessed: '我猜：', wishDid: '我做了：', am: '上午', pm: '下午', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', toTitleRow: '回到標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
+      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', wishAsk: '這是誰的祈願？', wishDunno: '不知道', wishActAsk: '要怎麼做？', wishNothing: '什麼都不做。', wishMore: '還有 {n} 則祈願', wishNext: '繼續聽', wishEnd: '好', wishMemo: '祈願筆記', wishGuessed: '我猜：', wishDid: '我做了：', am: '上午', pm: '下午', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', toTitleRow: '回到標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
       saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
       setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
       sound: '音效', buzz: '震動', lang: '文字', langTw: '繁體', langCn: '简体', name: '玩家名字', rename: '改名字',
@@ -90,7 +90,15 @@
    *   一次聽一則；做完一個行動才算聽過（之後不再出現），中途按 ✕ 離開 = 下次重新聽這一則 */
   function WG() { return H().wishGame || null; }
   // 小紅點：wishGame.dot = 有還沒聽過的祈願 → 「傾聽祈願」按鈕、有這個按鈕的型態（型態轉換）都有紅點
-  function wishDot(a) { return !!(WG() && WG().dot && a && a.do === 'wish' && wishes().length); }
+  function wishDot(a) { return !!(WG() && WG().dot && a && (a.do === 'wish' || a.do === 'menu' && (a.items || []).some(function (x) { return x && x.do === 'wish'; })) && wishes().length); }
+  // 選單（do: "menu"）：方塊裡放好幾個按鈕，items: [{ label, sub, do, … }]（do 跟型態按鈕一樣，例：wish 傾聽祈願、catch 蒐集祈願小遊戲）
+  function openMenu(a) {
+    var its = (a.items || []).filter(function (x) { return x && x.label; });
+    var w = pop('<h3>' + esc(a.title || a.label || '') + '</h3><div class="hub-list">' + its.map(function (x, i) {
+      return '<button type="button" class="hub-row" data-hub-mi="' + i + '"><span><b>' + esc(x.label) + '</b>' + (x.sub && hints() ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' + (wishDot(x) ? '<i class="hub-dot"></i>' : '') + '</button>';
+    }).join('') + '</div>', 'hub-menu');
+    w.addEventListener('click', function (e) { var b = e.target.closest('[data-hub-mi]'); if (!b) return; w.remove(); act(its[+b.dataset.hubMi]); });
+  }
   function formAlert(x) { return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot); }
   function wishKey(x, i) { return 'wish_' + (x.id || ('w' + (H().wishes || []).indexOf(x))); }
   function wishRight() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i) + '_ok')) n++; }); return n; }
@@ -345,18 +353,14 @@
         '<em>' + esc(aff) + ' ' + (G() ? G().stat('aff', c.id) : 0) + '</em></div>';
     }).join('') + '</div>');
   }
-  // 沒有祈願時：那句話下面放「接住祈願」小遊戲按鈕（hub.mini.catch；見 js/mini.js）
-  function catchBtn() { return window.MINI && window.MINI.on() && (H().mini || {}).catch ? '<button type="button" class="hub-card-ok hub-catch" data-hub-catch>' + esc((H().mini.catch || {}).label || T().catchGame) + '</button>' : ''; }
-  function catchOn(w) { w.addEventListener('click', function (e) { if (e.target.closest('[data-hub-catch]')) { w.remove(); window.MINI.start('catch', { back: function () { render(); } }); } }); }
-  function wishNone() { var b = catchBtn(), w = pop('<p class="hub-none">' + esc(T().wishNone) + '</p>' + b); if (b) catchOn(w); }
+  function wishNone() { pop('<p class="hub-none">' + esc(T().wishNone) + '</p>'); }
   function openWish() {
     if (WG()) { openWishGame(); return; }
     var t = T(), ws = wishes();
     var w = pop((!ws.length && H().wishNoTitle ? '' : '<h3>' + esc(t.wish) + '</h3>') + (ws.length ? '<div class="hub-list">' + ws.map(function (x, i) {
       var c = castOf(x.cast);
       return '<button type="button" class="hub-row" data-hub-wish="' + i + '"><span><b>' + esc(c ? c.name : (x.who || '')) + '</b><small>' + esc(x.text || '') + '</small></span>' + (x.scene ? '<em>›</em>' : '') + '</button>';
-    }).join('') + '</div>' : '<p class="hub-none">' + esc(t.wishNone) + '</p>' + catchBtn()));
-    if (!ws.length) catchOn(w);
+    }).join('') + '</div>' : '<p class="hub-none">' + esc(t.wishNone) + '</p>'));
     w.addEventListener('click', function (e) {
       var b = e.target.closest('[data-hub-wish]'); if (!b) return;
       var x = ws[+b.dataset.hubWish]; if (!x || !x.scene) return;
@@ -525,6 +529,8 @@
     if (a.do === 'app') { openPhone('#/' + (a.app || 'home')); return; }
     if (a.do === 'map') { openMap(); return; }
     if (a.do === 'wish') { openWish(); return; }
+    if (a.do === 'catch') { if (window.MINI) window.MINI.start('catch', { back: function () { render(); } }); return; }   // 蒐集祈願小遊戲（hub.mini.catch；見 js/mini.js）
+    if (a.do === 'menu') { openMenu(a); return; }
     if (a.do === 'people') { openPeople(); return; }
     if (a.do === 'scene') {
       var list = actScenes(a);
