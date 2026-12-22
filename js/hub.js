@@ -44,7 +44,7 @@
       task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
       pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
       taskNow: '當前任務', taskCore: '核心任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
-      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', wishAsk: '這是誰的祈願？', wishDunno: '不知道', wishActAsk: '要怎麼做？', wishNothing: '什麼都不做。', wishMore: '還有 {n} 則祈願', wishNext: '繼續聽', wishEnd: '好', wishMemo: '祈願筆記', wishGuessed: '我猜：', wishDid: '我做了：', am: '上午', pm: '下午', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', toTitleRow: '回到標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
+      catchGame: '接住祈願', wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', wishAsk: '這是誰的祈願？', wishDunno: '不知道', wishActAsk: '要怎麼做？', wishNothing: '什麼都不做。', wishMore: '還有 {n} 則祈願', wishNext: '繼續聽', wishEnd: '好', wishMemo: '祈願筆記', wishGuessed: '我猜：', wishDid: '我做了：', am: '上午', pm: '下午', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', toTitleRow: '回到標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
       saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
       setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
       sound: '音效', buzz: '震動', lang: '文字', langTw: '繁體', langCn: '简体', name: '玩家名字', rename: '改名字',
@@ -121,7 +121,7 @@
     }
     function next() {
       var x = wishes()[0];
-      if (!x) { if (w) w.remove(); w = null; if (!wishes().length && !arguments.length) pop('<p class="hub-none">' + esc(t.wishNone) + '</p>'); return; }
+      if (!x) { if (w) w.remove(); w = null; if (!wishes().length && !arguments.length) wishNone(); return; }
       var ns = names();
       box(head + '<div class="hub-tk hub-card-lines"><p>「' + esc(x.text || '') + '」</p></div><p class="hub-h">' + esc(g.ask || t.wishAsk) + '</p>' +
         rows(ns.map(function (n) { return n.name; }).concat([g.dunno || t.wishDunno])), '', function (i) {
@@ -341,13 +341,18 @@
         '<em>' + esc(aff) + ' ' + (G() ? G().stat('aff', c.id) : 0) + '</em></div>';
     }).join('') + '</div>');
   }
+  // 沒有祈願時：那句話下面放「接住祈願」小遊戲按鈕（hub.mini.catch；見 js/mini.js）
+  function catchBtn() { return window.MINI && window.MINI.on() && (H().mini || {}).catch ? '<button type="button" class="hub-card-ok hub-catch" data-hub-catch>' + esc((H().mini.catch || {}).label || T().catchGame) + '</button>' : ''; }
+  function catchOn(w) { w.addEventListener('click', function (e) { if (e.target.closest('[data-hub-catch]')) { w.remove(); window.MINI.start('catch', { back: function () { render(); } }); } }); }
+  function wishNone() { var b = catchBtn(), w = pop('<p class="hub-none">' + esc(T().wishNone) + '</p>' + b); if (b) catchOn(w); }
   function openWish() {
     if (WG()) { openWishGame(); return; }
     var t = T(), ws = wishes();
     var w = pop((!ws.length && H().wishNoTitle ? '' : '<h3>' + esc(t.wish) + '</h3>') + (ws.length ? '<div class="hub-list">' + ws.map(function (x, i) {
       var c = castOf(x.cast);
       return '<button type="button" class="hub-row" data-hub-wish="' + i + '"><span><b>' + esc(c ? c.name : (x.who || '')) + '</b><small>' + esc(x.text || '') + '</small></span>' + (x.scene ? '<em>›</em>' : '') + '</button>';
-    }).join('') + '</div>' : '<p class="hub-none">' + esc(t.wishNone) + '</p>'));
+    }).join('') + '</div>' : '<p class="hub-none">' + esc(t.wishNone) + '</p>' + catchBtn()));
+    if (!ws.length) catchOn(w);
     w.addEventListener('click', function (e) {
       var b = e.target.closest('[data-hub-wish]'); if (!b) return;
       var x = ws[+b.dataset.hubWish]; if (!x || !x.scene) return;
@@ -569,6 +574,7 @@
   }
   // 地點有還沒看過的東西：條件成立、沒看過的劇情，或還沒打開過的 card
   function placeNew(p) { return !!placeScene(p) || !!(p.card && !(load().cardSeen || {})[p.id]); }
+  function miniKind(p, o) { return !o && p && window.MINI && window.MINI.on() && !placeScene(p) && !p.card ? window.MINI.forForm(form().id) : null; }
   function placeScene(p) {
     return [].concat(p.scenes || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
       .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && (x.repeat || !seen(x.id)); })[0] || null;
@@ -597,16 +603,19 @@
       if ((b = e.target.closest('[data-hub-pin]'))) {
         cur = list[+b.dataset.hubPin];
         [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.toggle('on', x === b); });
-        sheet.innerHTML = '<b>' + esc(cur.name) + '</b>' + (cur.text ? '<p>' + esc(cur.text) + '</p>' : '') + '<button type="button" class="hub-map-go" data-hub-go>' + esc(t.mapGo) + '</button>';
+        var mk = miniKind(cur, o), ms = mk ? window.MINI.sheet(mk) : null;   // 型態小遊戲（hub.mini）：沒有劇情的地點 → 這個型態的小遊戲
+        sheet.innerHTML = '<b>' + esc(cur.name) + '</b>' + (cur.text ? '<p>' + esc(cur.text) + '</p>' : '') + (ms ? '<p class="hub-map-mini">' + esc(ms.text) + '</p>' : '') + '<button type="button" class="hub-map-go" data-hub-go>' + esc(ms ? ms.go : t.mapGo) + '</button>';
         sheet.hidden = false; toast.hidden = true; return;
       }
       if (e.target.closest('[data-hub-go]') && cur) {
         var p = cur, sc = placeScene(p), s2 = load();
         if (!o) { s2.mapAt = p.id; store(s2); }
         sheet.hidden = true;
+        var mk2 = miniKind(p, o);
         if (dog) { dog.style.left = ((+p.x || 50) + ((+p.x || 50) > 80 ? -12 : 12)) + '%'; dog.style.top = ((+p.y || 50) - 5) + '%'; }
         setTimeout(function () {
           if (o) { host.remove(); if (o.done) o.done(p.id); return; }
+          if (mk2) { w.remove(); window.MINI.start(mk2, { bg: p.bg, place: p.name, back: function () { openMap(); } }); return; }
           if (sc) { if (p.card) { var s4 = load(); s4.cardSeen = s4.cardSeen || {}; s4.cardSeen[p.id] = 1; store(s4); } fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); if (sc.thenCard && p.card) popCard(p.card, function () {}); else if (!sc.toHub) openMap(); }); }); return; }   // scenes 裡寫 toHub: true = 劇情結束回主畫面（不再打開地圖）；thenCard: true = 劇情結束跳出這個地點的 card（按 OK 回主畫面）
           if (p.card) { var s3 = load(); s3.cardSeen = s3.cardSeen || {}; s3.cardSeen[p.id] = 1; store(s3); w.remove(); render(); popCard(p.card, function () { if (p.cardBack === 'map') openMap(); }); return; }   // cardBack: "map" = 按 OK 後回到地圖   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
           toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
