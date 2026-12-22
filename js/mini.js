@@ -2,7 +2,7 @@
  *   hub.mini: {
  *     run:   { form: "dog",   bg: "沒有地點背景時用的圖", cost: 30, max: 3, stat: { kind: "vars", id: "close", label: "將太郎親近值" }, cgCost: 50 },
  *            // 狗型態賽跑：地圖點沒有劇情的地點就玩（背景 = 地點的 bg）。點一下跳過長椅、點兩下跳過站牌、按住趴鑽過雲
- *     hide:  { form: "human", bg: "images/bg/street_eve.jpg", npc: "images/hub/m1-walk.png" },
+ *     hide:  { form: "human", bg: "images/bg/street_eve.jpg", npc: "images/hub/m1-walk.png", npcTurn: "回頭時的圖（可省略）" },
  *            // 人類型態不要被發現：一樣從地圖進（沒有劇情的地點）；按住往前走，放開躲到大樓後面
  *     catch: { bg: "images/bg/heaven.png", cost: 20, max: 3 },
  *            // 接住祈願：傾聽祈願沒有祈願時，「沒有人在祈禱」下面出現按鈕（label = 按鈕字）；換「好感度／親密值 +1」（看 hub.people 每個人的 stats）
@@ -288,6 +288,9 @@
       }
     })();
     var npc = el('mg-pic mg-npc', '<img src="' + esc(cfg.npc || '') + '" alt="">', world);
+    var npcImg = npc.querySelector('img');   // npcTurn: "圖" = 回頭時換成這張（去背 PNG）；沒寫 = 不換
+    function npcPic(t) { if (cfg.npcTurn) npcImg.src = t ? cfg.npcTurn : (cfg.npc || ''); }
+    if (cfg.npcTurn) new Image().src = cfg.npcTurn;
     var nh = Math.round(ph * 1.12); npc.style.cssText = 'right:10px;height:' + nh + 'px;bottom:' + Z.floor + 'px';
     var bub = el('mg-tip mg-g mg-say', '', ui); bub.style.bottom = (Z.floor + nh + 14) + 'px'; bub.hidden = true;
     var mark = el('mg-big mg-mark', '', ui); mark.style.bottom = (Z.floor + nh + 6) + 'px'; mark.hidden = true;
@@ -323,10 +326,10 @@
           sayT -= dt; if (sayT <= 0) { var ss = TL('says'); bub.textContent = ss[Math.floor(Math.random() * ss.length)]; bub.hidden = false; sayT = 3 + Math.random() * 2; setTimeout(function () { bub.hidden = true; }, 1800); }
           if (ptime <= 0) { phase = 'soon'; ptime = 0.9; bub.hidden = true; mark.textContent = T('soon'); mark.className = 'mg-big mg-mark soon'; mark.hidden = false; SFX('soon'); }
         } else if (phase === 'soon') {
-          if (ptime <= 0) { phase = 'turned'; ptime = 1.3 + Math.random() * 0.6; npc.classList.add('turned'); fx.classList.add('mg-alarm'); turnTip.hidden = !T('turn'); mark.hidden = true; SFX('turn'); }
+          if (ptime <= 0) { phase = 'turned'; ptime = 1.3 + Math.random() * 0.6; npc.classList.add('turned'); npcPic(true); fx.classList.add('mg-alarm'); turnTip.hidden = !T('turn'); mark.hidden = true; SFX('turn'); }
         } else if (phase === 'turned') {
           if (!safe) { seen = Math.min(100, seen + 85 * dt); mark.textContent = T('caughtMark'); mark.className = 'mg-big mg-mark bad'; mark.hidden = false; } else mark.hidden = true;
-          if (ptime <= 0) { phase = 'walk'; ptime = 2.2 + Math.random() * 3; npc.classList.remove('turned'); fx.classList.remove('mg-alarm'); turnTip.hidden = true; mark.hidden = true; }
+          if (ptime <= 0) { phase = 'walk'; ptime = 2.2 + Math.random() * 3; npc.classList.remove('turned'); npcPic(false); fx.classList.remove('mg-alarm'); turnTip.hidden = true; mark.hidden = true; }
         }
         seenEl.style.width = seen + '%'; homeEl.style.width = Math.min(100, pos / len * 100) + '%';
         if (seen >= 100) end(false);
