@@ -6,7 +6,7 @@
  *            // 人類型態不要被發現：一樣從地圖進（沒有劇情的地點）；按住往前走，放開躲到大樓後面
  *     catch: { bg: "images/bg/heaven.png", cost: 20, max: 3 },
  *            // 接住祈願：傾聽祈願沒有祈願時，「沒有人在祈禱」下面出現按鈕（label = 按鈕字）；換「好感度／親密值 +1」（看 hub.people 每個人的 stats）
- *     text: { … }   // 畫面上的字（見 TX），寫了就蓋掉
+ *     text: { … }   // 畫面上的字（見 T_DEFAULT；SORT「遊戲裡所有的字」），寫了就蓋掉
  *   }
  *   星星每個遊戲分開存（中途離開也算）。 */
 (function () {
@@ -20,23 +20,23 @@
     bus: { w: 68, h: 153, svg: '<svg viewBox="0 0 80 180"><circle cx="40" cy="40" r="36" ' + SW + '/><path d="M40 76 V180" ' + SW + '/><path fill-rule="evenodd" fill="#fff" stroke="none" d="M22 20 h36 a5 5 0 0 1 5 5 v29 a3 3 0 0 1 -3 3 h-40 a3 3 0 0 1 -3 -3 v-29 a5 5 0 0 1 5 -5 z M25 27 v12 h30 v-12 z M24 46 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 z M50 46 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 z"/><rect x="24" y="56" width="7" height="6" rx="2" fill="#fff" stroke="none"/><rect x="49" y="56" width="7" height="6" rx="2" fill="#fff" stroke="none"/></svg>' },
     cloud: { w: 92, h: 54, up: 66, svg: '<svg viewBox="0 0 110 64"><path d="M22 60 H86 Q106 60 104 44 Q102 30 86 32 Q84 12 64 14 Q56 2 42 6 Q26 10 26 28 Q8 28 6 42 Q4 60 22 60 Z" ' + SW + '/></svg>' }
   };
-  var TX = {
-    pause: '暫停中', resume: '繼續', leave: '離開', leaveAsk: '要離開嗎？這次撿到的星星會幫你存起來。', leaveOk: '離開', leaveNo: '再想想',
+  var T_DEFAULT = {
+    me: '我', drop: '水滴', pause: '暫停中', resume: '繼續', leave: '離開', leaveAsk: '要離開嗎？這次撿到的星星會幫你存起來。', leaveOk: '離開', leaveNo: '再想想',
     go: '開始！', short: '還差 {n} 顆', full: '已經換滿了', got: '{name} 已到手！', noYet: '現在還無法兌換喔',
     again: '再玩一次', toMap: '回地圖', toHub: '回主畫面', thisRun: '這次', have: '持有', pick: '要換什麼？',
     runSheet: '這裡沒有人⋯⋯要跑一圈嗎？', runBest: '最高紀錄 {n} m', runGo: '汪！出去跑跑',
-    runTitle: '★ {place} ★', runHelp: ['點一下「跳」跳過長椅、點兩下跳過站牌，按住「趴」鑽過雲', '撿綠星星，撞到就結束'],
+    runTitle: '★ {place} ★', runHelp: '點一下「跳」跳過長椅、點兩下跳過站牌，按住「趴」鑽過雲\n撿綠星星，撞到就結束',
     jump: '跳', jumpSub: '點一下・點兩下跳更高', duck: '趴', duckSub: '按住', newBest: '汪！新紀錄！',
     runEnd: '★ 撞到了 ★', runLine: '跑了 {n} m（最高紀錄 {best} m）', runStat: '將太郎親近值 +1', runStatSub: '小遊戲還能換 {n} 次',
     runCg: '解鎖一張 CG', runCgSub: '', runAll: '獎勵都換完了，來刷新紀錄吧！',
-    hideTitle: '★ 不要被發現 ★', hideHelp: ['按住往前走，放開就躲到最近的大樓後面', '他回頭時要躲好，跟到他家就成功'],
+    hideTitle: '★ 不要被發現 ★', hideHelp: '按住往前走，放開就躲到最近的大樓後面\n他回頭時要躲好，跟到他家就成功',
     hideSheet: '將太郎好像要回家了⋯⋯要跟上去嗎？', hideGo: '偷偷跟上去',
     walk: '按住往前走', walkSub: '放開 = 躲到大樓後面', seen: '被發現', home: '離他家', hidden: '躲好了',
     soon: '⋯⋯？', turn: '他回頭了！快放開躲起來！', caughtMark: '！',
-    says: ['♪ 哼歌中⋯⋯', '今天晚餐吃什麼呢⋯⋯', '好想吃布丁哦。', '嗯？剛剛是不是有聲音⋯⋯', '啊，貓咪！'],
-    caught: '★ 被發現了 ★', caughtLines: ['將太郎：⋯⋯同學？你也住這附近嗎？', '{me}：（⋯⋯完蛋。）'],
-    win: '★ 跟到家了 ★', winLines: ['恭喜你成功跟蹤他回家了！'],
-    catchTitle: '★ 接住祈願 ★', catchHelp: ['左右拖曳卡咪撒嗎', '接住 ★，不要接到水滴，接到就結束'],
+    says: '♪ 哼歌中⋯⋯\n今天晚餐吃什麼呢⋯⋯\n好想吃布丁哦。\n嗯？剛剛是不是有聲音⋯⋯\n啊，貓咪！',
+    caught: '★ 被發現了 ★', caughtLines: '將太郎：⋯⋯同學？你也住這附近嗎？\n{me}：（⋯⋯完蛋。）',
+    win: '★ 跟到家了 ★', winLines: '恭喜你成功跟蹤他回家了！',
+    catchTitle: '★ 接住祈願 ★', catchHelp: '左右拖曳卡咪撒嗎\n接住 ★，不要接到水滴，接到就結束',
     catchTop: '接住 ★，不要接到水滴，接到就結束', catchBottom: '左右拖曳移動卡咪撒嗎', faster: '祈願變多了！',
     catchEnd: '★ 接到水滴了 ★', catchPick: '選一個人、一個值 +1（每次 {n} ★）', catchAsk: '要讓 {name} 的 {stat} +1 嗎？', yes: '好', no: '再想想',
     catchAll: '大家的獎勵都換完了，謝謝你一直聽大家的祈願。'
@@ -45,7 +45,8 @@
   function H() { return D().hub || {}; }
   function M() { return H().mini || null; }
   function G() { return window.GAME; }
-  function T(k) { var t = (M() || {}).text || {}; return t[k] != null ? t[k] : TX[k]; }
+  function TL(k) { var v = T(k); return Array.isArray(v) ? v : String(v || '').split('\n').filter(function (x) { return x.trim(); }); }   // 好幾行的字（一行一句）
+  function T(k) { var t = (M() || {}).text || {}; return t[k] != null && t[k] !== '' ? t[k] : T_DEFAULT[k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
@@ -54,7 +55,7 @@
   function setBag(game, b) { var s = load(); s[game] = b; store(s); }
   function addStars(game, n) { if (!n) return; var b = bag(game); b.stars = (b.stars || 0) + n; setBag(game, b); }
   function phone() { return document.getElementById('phone'); }
-  function meName() { var S = window.STORY; try { return (S && S.playerName && S.playerName()) || '我'; } catch (e) { return '我'; } }
+  function meName() { var S = window.STORY; try { return (S && S.playerName && S.playerName()) || T('me'); } catch (e) { return T('me'); } }
   function castOf(id) { return (D().cast || []).filter(function (c) { return c.id === id; })[0]; }
   function abs(u) { return u; }
 
@@ -179,7 +180,7 @@
     pauser(L, g);
     g.quit = function () { addStars('run', g.stars); saveBest(); L.remove(); o.back && o.back(); };
     function saveBest() { var m = Math.floor(g.dist); var b = bag('run'); if (m > (b.best || 0)) { b.best = m; setBag('run', b); } }
-    countdown(L, fmt(T('runTitle'), { place: o.place || '' }), T('runHelp'), function () {
+    countdown(L, fmt(T('runTitle'), { place: o.place || '' }), TL('runHelp'), function () {
       g.on = true;
       loop(g, function (dt) {
         speed = Math.min(440, speed + dt * 6);
@@ -288,7 +289,7 @@
     }
     pauser(L, g);
     g.quit = function () { L.remove(); o.back && o.back(); };
-    countdown(L, T('hideTitle'), T('hideHelp'), function () {
+    countdown(L, T('hideTitle'), TL('hideHelp'), function () {
       g.on = true;
       loop(g, function (dt) {
         if (walking) { var v = 120 * dt; bx += v; pos += v; }
@@ -301,7 +302,7 @@
         // 將太郎：走路 → 快回頭 → 回頭
         ptime -= dt;
         if (phase === 'walk') {
-          sayT -= dt; if (sayT <= 0) { var ss = [].concat(T('says')); bub.textContent = ss[Math.floor(Math.random() * ss.length)]; bub.hidden = false; sayT = 3 + Math.random() * 2; setTimeout(function () { bub.hidden = true; }, 1800); }
+          sayT -= dt; if (sayT <= 0) { var ss = TL('says'); bub.textContent = ss[Math.floor(Math.random() * ss.length)]; bub.hidden = false; sayT = 3 + Math.random() * 2; setTimeout(function () { bub.hidden = true; }, 1800); }
           if (ptime <= 0) { phase = 'soon'; ptime = 0.9; bub.hidden = true; mark.textContent = T('soon'); mark.className = 'mg-big mg-mark soon'; mark.hidden = false; }
         } else if (phase === 'soon') {
           if (ptime <= 0) { phase = 'turned'; ptime = 1.3 + Math.random() * 0.6; npc.classList.add('turned'); fx.classList.add('mg-alarm'); turnTip.hidden = false; mark.hidden = true; }
@@ -318,7 +319,7 @@
       if (g.over) return; g.over = true;
       if (win) { var b = bag('hide'); b.wins = (b.wins || 0) + 1; setBag('hide', b); }
       setTimeout(function () {
-        var lines = [].concat(T(win ? 'winLines' : 'caughtLines')).map(function (l) { return '<p>' + esc(fmt(l, { me: meName() })) + '</p>'; }).join('');
+        var lines = TL(win ? 'winLines' : 'caughtLines').map(function (l) { return '<p>' + esc(fmt(l, { me: meName() })) + '</p>'; }).join('');
         var w = card(L, '<h3>' + esc(T(win ? 'win' : 'caught')) + '</h3><div class="hub-tk hub-card-lines">' + lines + '</div>' +
           '<div class="mg-two"><button type="button" class="hub-card-ok" data-mg-x="again">' + esc(T('again')) + '</button><button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('toMap')) + '</button></div>');
         w.addEventListener('click', function (e) {
@@ -334,7 +335,7 @@
     var cfg = M().catch || {}, L = layer(cfg.bg || 'images/bg/heaven.png'), g = { L: L, stars: 0 };
     var ui = L.querySelector('.mg-ui'), world = L.querySelector('.mg-world'), Z = size(L);
     ui.innerHTML = '<div class="mg-hud"><div class="mg-pill mg-g"><span class="mg-ic">' + STAR + '</span> <span data-s>0</span></div></div>' +
-      '<div class="mg-tip mg-g mg-top">' + esc(T('catchTop')).replace('★', '<b class="mg-ok">★</b>').replace('水滴', '<b class="mg-bad">水滴</b>') + '</div>' +
+      '<div class="mg-tip mg-g mg-top">' + esc(T('catchTop')).replace('★', '<b class="mg-ok">★</b>').replace(esc(T('drop')), '<b class="mg-bad">' + esc(T('drop')) + '</b>') + '</div>' +
       '<div class="mg-btns"><div class="mg-tip mg-g mg-foot">' + esc(T('catchBottom')) + '</div></div>';
     var af = (H().forms || []).filter(function (x) { return x.id === (cfg.form || 'angel'); })[0];
     var aw = 100, ah = Math.round(aw * 760 / 495), ax = Z.w / 2 - aw / 2;
@@ -350,7 +351,7 @@
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (k) { host.addEventListener(k, function () { drag = false; }); });
     pauser(L, g);
     g.quit = function () { addStars('catch', g.stars); L.remove(); o.back && o.back(); };
-    countdown(L, T('catchTitle'), T('catchHelp'), function () {
+    countdown(L, T('catchTitle'), TL('catchHelp'), function () {
       g.on = true;
       loop(g, function (dt) {
         t += dt; nextT -= dt;
