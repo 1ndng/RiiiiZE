@@ -86,7 +86,9 @@
     L.appendChild(w);
     return w;
   }
-  function toast(L, s) {
+  function SFX(k, rate) { if (window.SOSHO_BGM) window.SOSHO_BGM.sfx(k, 0, rate); }   // 音效（data.js 的 game.sounds；沒寫就不響）
+  function toast(L, s, k) {
+    if (k) SFX(k);
     var t = document.createElement('div'); t.className = 'mg-toast mg-g'; t.textContent = s;
     L.appendChild(t); setTimeout(function () { t.remove(); }, 1600);
   }
@@ -103,6 +105,7 @@
     (function tick() {
       if (!L.isConnected) return;
       big.textContent = n > 0 ? n : T('go');
+      if (n >= 0) SFX(n > 0 ? 'count' : 'go');
       if (n < 0) { big.remove(); tip.remove(); done(); return; }
       n--; setTimeout(tick, n < 0 ? 600 : 900);
     })();
@@ -157,10 +160,10 @@
     var sEl = ui.querySelector('[data-s]'), dEl = ui.querySelector('[data-d]');
     var y = 0, vy = 0, jumps = 0, duck = false, speed = 260, obs = [], items = [], nextAt = Z.w + 60, best = bag('run').best || 0, toldBest = false;
     var GR = 2000, V1 = 760, V2 = 640;
-    function jump() { if (g.over || g.paused || !g.on) return; if (y <= 0.5) { vy = V1; jumps = 1; } else if (jumps === 1) { vy = V2; jumps = 2; } }
+    function jump() { if (g.over || g.paused || !g.on) return; if (y <= 0.5) { vy = V1; jumps = 1; SFX('jump'); } else if (jumps === 1) { vy = V2; jumps = 2; SFX('jump2'); } }
     var jb = ui.querySelector('[data-jump]'), db = ui.querySelector('[data-duck]');
     jb.addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
-    function setDuck(v) { duck = v; db.classList.toggle('on', v); dog.classList.toggle('duck', v); }
+    function setDuck(v) { if (v && !duck && g.on && !g.over) SFX('duck'); duck = v; db.classList.toggle('on', v); dog.classList.toggle('duck', v); }
     db.addEventListener('pointerdown', function (e) { e.preventDefault(); setDuck(true); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (k) { db.addEventListener(k, function () { setDuck(false); }); });
     function star(x, h, sz) { var e = el('mg-sym mg-item', STAR, world); sz = sz || 30; e.style.width = e.style.height = sz + 'px'; items.push({ e: e, x: x, y: h, s: sz }); }
@@ -199,16 +202,16 @@
         items = items.filter(function (s) {
           s.x -= dx; s.e.style.transform = 'translate(' + s.x + 'px,' + (-(Z.floor + s.y)) + 'px)';
           if (s.x < -40) { s.e.remove(); return false; }
-          if (hit(22 + 10, y, dogW - 20, dh, s.x, s.y, s.s, s.s)) { s.e.remove(); g.stars++; sEl.textContent = g.stars; return false; }
+          if (hit(22 + 10, y, dogW - 20, dh, s.x, s.y, s.s, s.s)) { s.e.remove(); g.stars++; sEl.textContent = g.stars; SFX('star'); return false; }
           return true;
         });
         var m = Math.floor(g.dist); dEl.textContent = m;
-        if (!toldBest && best && m > best) { toldBest = true; toast(L, T('newBest')); }
+        if (!toldBest && best && m > best) { toldBest = true; toast(L, T('newBest'), 'best'); }
       });
     });
     function crash() {
       if (g.over) return; g.over = true;
-      dog.classList.add('mg-hit'); addStars('run', g.stars); saveBest();
+      dog.classList.add('mg-hit'); addStars('run', g.stars); saveBest(); SFX('hit');
       setTimeout(function () { runEnd(L, g, o); }, 700);
     }
   }
@@ -230,13 +233,13 @@
       var x = k.dataset.mgX, b = bag('run'), have = b.stars || 0, used = b.got || 0;
       if (x === 'again') { L.remove(); run(o); return; }
       if (x === 'back') { L.remove(); o.back && o.back(); return; }
-      if (x === 'cg') { toast(L, have < cgCost ? fmt(T('short'), { n: cgCost - have }) : T('noYet')); return; }
+      if (x === 'cg') { toast(L, have < cgCost ? fmt(T('short'), { n: cgCost - have }) : T('noYet'), 'no'); return; }
       if (x === 'stat') {
-        if (used >= max) { toast(L, T('full')); return; }
-        if (have < cost) { toast(L, fmt(T('short'), { n: cost - have })); return; }
+        if (used >= max) { toast(L, T('full'), 'no'); return; }
+        if (have < cost) { toast(L, fmt(T('short'), { n: cost - have }), 'no'); return; }
         b.stars = have - cost; b.got = used + 1; setBag('run', b);
         if (G() && G().addStat) G().addStat(st.kind || 'vars', st.id || 'close', 1);
-        toast(L, fmt(T('got'), { name: T('runStat') })); draw();
+        toast(L, fmt(T('got'), { name: T('runStat') }), 'buy'); draw();
       }
     });
   }
@@ -277,7 +280,7 @@
     var hid = el('mg-tip mg-g mg-hid', esc(T('hidden')), ui); hid.style.bottom = (Z.floor + ph + 12) + 'px'; hid.hidden = true;
     var turnTip = el('mg-tip mg-g mg-turn', esc(T('turn')), ui); turnTip.hidden = true;
     var seenEl = ui.querySelector('[data-seen]'), homeEl = ui.querySelector('[data-home]'), wb = ui.querySelector('[data-walk]');
-    var seen = 0, phase = 'walk', ptime = 2.5 + Math.random() * 2.5, sayT = 1.5;
+    var wasSafe = true, seen = 0, phase = 'walk', ptime = 2.5 + Math.random() * 2.5, sayT = 1.5;
     wb.addEventListener('pointerdown', function (e) { e.preventDefault(); if (g.on && !g.over) { walking = true; snap = null; wb.classList.add('on'); } });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (k) { wb.addEventListener(k, function () { if (!walking) return; walking = false; wb.classList.remove('on'); hideNear(); }); });
     function covered() { var a = px + 8, b = px + pw - 8; return bl.some(function (q) { var x = q.x - bx; return a >= x && b <= x + q.w; }); }
@@ -297,15 +300,16 @@
         bl.forEach(function (q) { q.e.style.transform = 'translateX(' + (q.x - bx) + 'px)'; });
         me.classList.toggle('mg-walking', walking);
         var safe = covered();
+        if (!walking && snap == null && safe && !wasSafe) SFX('hidein'); wasSafe = !walking && snap == null && safe;   // 躲好的那一刻
         hid.hidden = walking || !safe || phase === 'turned' && !safe;
         if (!walking && safe) hid.style.left = (px + pw / 2) + 'px';
         // 將太郎：走路 → 快回頭 → 回頭
         ptime -= dt;
         if (phase === 'walk') {
           sayT -= dt; if (sayT <= 0) { var ss = TL('says'); bub.textContent = ss[Math.floor(Math.random() * ss.length)]; bub.hidden = false; sayT = 3 + Math.random() * 2; setTimeout(function () { bub.hidden = true; }, 1800); }
-          if (ptime <= 0) { phase = 'soon'; ptime = 0.9; bub.hidden = true; mark.textContent = T('soon'); mark.className = 'mg-big mg-mark soon'; mark.hidden = false; }
+          if (ptime <= 0) { phase = 'soon'; ptime = 0.9; bub.hidden = true; mark.textContent = T('soon'); mark.className = 'mg-big mg-mark soon'; mark.hidden = false; SFX('soon'); }
         } else if (phase === 'soon') {
-          if (ptime <= 0) { phase = 'turned'; ptime = 1.3 + Math.random() * 0.6; npc.classList.add('turned'); fx.classList.add('mg-alarm'); turnTip.hidden = false; mark.hidden = true; }
+          if (ptime <= 0) { phase = 'turned'; ptime = 1.3 + Math.random() * 0.6; npc.classList.add('turned'); fx.classList.add('mg-alarm'); turnTip.hidden = false; mark.hidden = true; SFX('turn'); }
         } else if (phase === 'turned') {
           if (!safe) { seen = Math.min(100, seen + 85 * dt); mark.textContent = T('caughtMark'); mark.className = 'mg-big mg-mark bad'; mark.hidden = false; } else mark.hidden = true;
           if (ptime <= 0) { phase = 'walk'; ptime = 2.2 + Math.random() * 3; npc.classList.remove('turned'); fx.classList.remove('mg-alarm'); turnTip.hidden = true; mark.hidden = true; }
@@ -318,6 +322,7 @@
     function end(win) {
       if (g.over) return; g.over = true;
       if (win) { var b = bag('hide'); b.wins = (b.wins || 0) + 1; setBag('hide', b); }
+      SFX(win ? 'win' : 'caught');
       setTimeout(function () {
         var lines = TL(win ? 'winLines' : 'caughtLines').map(function (l) { return '<p>' + esc(fmt(l, { me: meName() })) + '</p>'; }).join('');
         var w = card(L, '<h3>' + esc(T(win ? 'win' : 'caught')) + '</h3><div class="hub-tk hub-card-lines">' + lines + '</div>' +
@@ -355,7 +360,7 @@
       g.on = true;
       loop(g, function (dt) {
         t += dt; nextT -= dt;
-        var L2 = Math.floor(t / 15); if (L2 > lvl) { lvl = L2; toast(L, T('faster')); }
+        var L2 = Math.floor(t / 15); if (L2 > lvl) { lvl = L2; toast(L, T('faster'), 'level'); }
         var sp = 150 + lvl * 35 + t * 1.5;
         if (nextT <= 0) {
           var bad = Math.random() < Math.min(0.45, 0.28 + lvl * 0.04), sz = bad ? 36 : 34, e = el('mg-sym mg-item', bad ? DROP : STAR, world);
@@ -370,8 +375,8 @@
           if (s.y < Z.floor - 10) { s.e.remove(); return false; }
           if (s.y < top && s.y > Z.floor + ah * 0.25 && s.x + s.s > ax + 14 && s.x < ax + aw - 14) {
             s.e.remove();
-            if (s.bad) { end(); return false; }
-            g.stars++; sEl.textContent = g.stars; return false;
+            if (s.bad) { SFX('drop'); end(); return false; }
+            g.stars++; sEl.textContent = g.stars; SFX('star', 1 + Math.min(0.25, (g.stars % 8) * 0.03)); return false;
           }
           return true;
         });
@@ -409,8 +414,8 @@
       if (k.dataset.mgX === 'again') { L.remove(); catcher(o); return; }
       if (k.dataset.mgX === 'back') { L.remove(); o.back && o.back(); return; }
       var id = k.dataset.mgP, kind = k.dataset.mgK, b = bag('catch'), got = b.got || {}, have = b.stars || 0, n = got[id + '/' + kind] || 0;
-      if (n >= max) { toast(L, T('full')); return; }
-      if (have < cost) { toast(L, fmt(T('short'), { n: cost - have })); return; }
+      if (n >= max) { toast(L, T('full'), 'no'); return; }
+      if (have < cost) { toast(L, fmt(T('short'), { n: cost - have }), 'no'); return; }
       var p = catchPeople().filter(function (x) { return x.c.id === id; })[0], sx = p.st.filter(function (x) { return x.kind === kind; })[0], nm = p.c.short || p.c.name;
       var q = card(L, '<div class="hub-tk hub-card-lines"><p>' + esc(fmt(T('catchAsk'), { name: nm, stat: sx.label })) + '</p></div><div class="mg-two"><button type="button" class="hub-card-ok" data-q="y">' + esc(T('yes')) + '</button><button type="button" class="hub-card-ok" data-q="n">' + esc(T('no')) + '</button></div>');
       q.addEventListener('click', function (ev) {
@@ -418,7 +423,7 @@
         if (a.dataset.q !== 'y') return;
         var b2 = bag('catch'); b2.got = b2.got || {}; b2.stars = (b2.stars || 0) - cost; b2.got[id + '/' + kind] = (b2.got[id + '/' + kind] || 0) + 1; setBag('catch', b2);
         if (G() && G().addStat) G().addStat(kind, sx.id || id, 1);
-        toast(L, fmt(T('got'), { name: nm + ' ' + sx.label + ' +1' })); draw();
+        toast(L, fmt(T('got'), { name: nm + ' ' + sx.label + ' +1' }), 'buy'); draw();
       });
     });
   }

@@ -10,6 +10,10 @@
  *   all    全部場景都放這首（有寫就蓋過下面幾首；鬧鐘、來電、介紹影片照舊）
  *   awake  覺醒音樂：找到線索後的反應（強制聊天／留言、awake_ 劇情）、結局（最後的選擇、結局、後日談）
  *   音效（game.sounds）：message = KakaoTalk 收到訊息（跟震動一樣，1.5 秒內只響一次）
+ *     其他（沒寫檔案就不響）：type 劇情打字、choice 選項出現、card 劇情小卡；pop 主畫面方塊、form 型態轉換、map 地圖、
+ *     wish 聽到祈願、right 猜對、wrong 猜錯、power 神力恢復；小遊戲 count／go 倒數、star 星星、jump／jump2 跳、duck 趴、hit 撞到、
+ *     drop 接到水滴、level 變難、best 新紀錄、hidein 躲好、soon 他快回頭、turn 回頭了、caught 被發現、win 成功、buy 兌換、no 不行
+ *     同一瞬間叫了好幾個音效 → 只放一個：特別的音效優先，其他放最後一個（例：按按鈕的 click、方塊的 pop 會被地圖、祈願的音效取代）
  *   「音效」關掉 → 全部不放；切換頁籤（看不到網頁）→ 暫停；換天的黑畫面 → 不換曲
  * 瀏覽器不讓網頁一打開就自己出聲音：玩家第一次點畫面之後才會開始放
  * Safari（iPhone／iPad）：只有「點畫面當下」開始播的播放器之後才能出聲，而且不能用 volume 調音量 →
@@ -132,7 +136,7 @@
     if (!ctx && AC) { try { ctx = new AC(); } catch (e) {} }
     if (ctx && ctx.state !== 'running' && ctx.resume) { var r = ctx.resume(); if (r && r.catch) r.catch(function () {}); }
     var cs = ((window.SITE_DATA || {}).game || {}).sounds || {};
-    if (cs.click) loadBuf('click', cs.click);
+    Object.keys(cs).forEach(function (k) { if (typeof cs[k] === 'string') loadBuf(k, cs[k]); });   // 音效先解碼好（之後放不會慢半拍）
     if (unlocked) return;
     unlocked = true;
     decks.concat([fx]).forEach(function (d) {
@@ -156,14 +160,21 @@
       return new Promise(function (ok, no) { var p = ctx.decodeAudioData(a, ok, no); if (p && p.then) p.then(ok, no); });
     }).then(function (buf) { bufs[k] = buf; }, function () { bufs[k] = 0; });
   }
-  function sfx(k, gap) {
+  // 同一瞬間叫了好幾個：只放最後一個；rate = 音高（1 = 原本）
+  var pend = null, LOW = { click: 1, pop: 1 };
+  function sfx(k, gap, rate) {
+    if (!pend) setTimeout(function () { var p = pend; pend = null; if (p) play(p[0], p[1], p[2]); }, 0);
+    if (pend && LOW[k] && !LOW[pend[0]]) return;   // click、pop 這種一般的聲音不蓋過特別的音效
+    pend = [k, gap, rate];
+  }
+  function play(k, gap, rate) {
     var S = ((window.SITE_DATA || {}).game || {}).sounds || {}, src = S[k];
     if (!src || !soundOn() || !unlocked) return;
     var t = Date.now(); if (gap && t - (lastSfx[k] || 0) < gap) return; lastSfx[k] = t;
     // 短音效改用 Web Audio 直接播（解碼好的聲音每次新開一個來源）：連點、手機上都不會時有時無
     var vol = (S.volume || {})[k] != null ? S.volume[k] : .7, b = bufs[k];
     if (ctx && b && b !== 1) {
-      try { var bs = ctx.createBufferSource(), g = ctx.createGain(); bs.buffer = b; g.gain.value = vol; bs.connect(g); g.connect(ctx.destination); bs.start(0); return; } catch (e) {}
+      try { var bs = ctx.createBufferSource(), g = ctx.createGain(); bs.buffer = b; if (rate) bs.playbackRate.value = rate; g.gain.value = vol; bs.connect(g); g.connect(ctx.destination); bs.start(0); return; } catch (e) {}
     }
     loadBuf(k, src);
     if (fx.k !== k) { fx.k = k; fx.el.src = src; }

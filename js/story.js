@@ -421,6 +421,7 @@
     if (mode === 'skip') setMode(null);
     var mine = cur, box = cur.el.querySelector('#vn-box'), done = false, ready = false, viewed = false;
     cur.waiting = true; if (box) box.classList.add('hide');
+    SFX('card');
     var w = document.createElement('div');
     w.className = 'vn-card';
     w.innerHTML = '<div class="vn-card-box">' + (c.title ? '<h3>' + esc(fill(c.title)) + '</h3>' : '') +
@@ -692,6 +693,7 @@
   // 逐字出現：點一下 → 整句顯示；再點 → 下一句
   // 成員的對話頭像先載入（第一次說話時不會晚一下才出現）
   setTimeout(function () { (D().cast || []).forEach(function (c) { if (c.portrait) { var im = new Image(); im.src = c.portrait; } }); }, 1500);
+  function SFX(k, gap, rate) { if (window.SOSHO_BGM) window.SOSHO_BGM.sfx(k, gap, rate); }   // 音效（data.js 的 game.sounds；沒寫就不響）
   function say(who, text, resumed) {
     var name = nameOf(who), full = fill(text, who).replace(/\{wish\}/g, cur.wishText || '');
     cur.said = true;   // 這段劇情已經出現過台詞（之後換背景才用漸黑轉場）
@@ -718,6 +720,7 @@
     clearInterval(cur.timer);
     cur.timer = setInterval(function () {
       n++;
+      if (n % 2 === 1 && /\S/.test(chars[n - 1] || '')) SFX('type', 0, 0.94 + Math.random() * 0.14);   // 打字聲（game.sounds.type；每兩個字輕輕一聲）
       tx.textContent = chars.slice(0, n).join('');
       if (n >= chars.length) finishTyping();
     }, (D().storySpeed || 38));
@@ -740,6 +743,7 @@
       return '<button type="button" data-vn-choice="' + i + '">' + esc(fill(c.text)) + '</button>';
     }).join('');
     box.classList.add('show');
+    SFX('choice');
   }
   function choose(i) {
     var c = cur.choices[i];

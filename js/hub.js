@@ -123,10 +123,12 @@
       var x = wishes()[0];
       if (!x) { if (w) w.remove(); w = null; if (!wishes().length && !arguments.length) wishNone(); return; }
       var ns = names();
+      SFX('wish');
       box(head + '<div class="hub-tk hub-card-lines"><p>「' + esc(x.text || '') + '」</p></div><p class="hub-h">' + esc(g.ask || t.wishAsk) + '</p>' +
         rows(ns.map(function (n) { return n.name; }).concat([g.dunno || t.wishDunno])), '', function (i) {
         if (i < 0) return;
         var pick = ns[i], right = !!pick && pick.id === x.cast;
+        SFX(right ? 'right' : 'wrong');
         var acts = x.acts && x.acts.length ? x.acts : [{ text: g.none || t.wishNothing }];
         box(head + '<div class="hub-tk hub-card-lines"><p>' + esc(right ? (g.right || '') : (g.wrong || '')) + '</p>' + (x.hint ? '<p>' + esc(x.hint) + '</p>' : '') + '</div>' +
           '<p class="hub-h">' + esc(g.actAsk || t.wishActAsk) + '</p>' + rows(acts.map(function (a) { return a.text || ''; })), '', function (j) {
@@ -143,7 +145,7 @@
           var left = wishes().length;
           function after() {
             if (done) { S().setFlag('wish_done'); if (g.doneFlag) S().setFlag(g.doneFlag); if (w) w.remove(); w = null;
-              popCard(g.doneCard || { title: '★', lines: [] }, function () { render(); if (left) next(1); }); return; }
+              popCard(g.doneCard || { title: '★', lines: [] }, function () { render(); if (left) next(1); }); SFX('power'); return; }
             if (left) next(1); else { if (w) w.remove(); w = null; render(); }
           }
           if (!a.result) { after(); return; }
@@ -221,7 +223,9 @@
     host.appendChild(w);
     return w;
   }
+  function SFX(k) { if (window.SOSHO_BGM) window.SOSHO_BGM.sfx(k); }   // 音效（data.js 的 game.sounds；沒寫就不響）
   function pop(html, cls) {
+    SFX('pop');
     var w = document.createElement('div');
     w.className = 'hub-pop-wrap';
     if (H().noneCenter && /^<p class="hub-none">[^<]*<\/p>$/.test(html)) cls = (cls || '') + ' hub-solo';   // noneCenter: true = 只有一句話的方塊（例：將太郎睡著了。）字放在方塊正中間
@@ -254,7 +258,7 @@
       var lf = forms().filter(function (x) { return x.id === b.dataset.hubForm; })[0];
       if (lf && !formOpen(lf)) { var m = w.querySelector('.hub-lockmsg'); m.textContent = lf.lockText || ''; m.hidden = !lf.lockText; m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); return; }   // 還沒開放的型態：變灰，點了跳一句 lockText
       var st = load(); st.form = b.dataset.hubForm; store(st);
-      w.remove(); render();
+      w.remove(); render(); SFX('form');
     });
   }
   function openTask() {
@@ -597,6 +601,7 @@
       }).join('') +
       (me ? '<img class="hub-map-me" src="' + esc(me) + '" alt="" style="left:' + (at ? (+at.x || 50) + ((+at.x || 50) > 80 ? -12 : 12) : 50) + '%;top:' + (at ? (+at.y || 50) - 5 : 46) + '%">' : '') +
       '<div class="hub-map-sheet" hidden></div><div class="hub-map-toast" hidden></div></div>', 'hub-tall hub-mappop');
+    SFX('map');
     var sheet = w.querySelector('.hub-map-sheet'), toast = w.querySelector('.hub-map-toast'), dog = w.querySelector('.hub-map-me'), cur = null;
     w.addEventListener('click', function (e) {
       var b;
@@ -690,7 +695,7 @@
       e.stopPropagation();
       var b = e.target.closest('[data-hub-form]'); if (!b || b.disabled) return;
       var st = load(); st.form = b.dataset.hubForm; store(st);
-      host.remove(); render();
+      host.remove(); render(); SFX('form');
       if (done) done(st.form);
     });
   }
