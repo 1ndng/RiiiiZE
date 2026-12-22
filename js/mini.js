@@ -24,11 +24,11 @@
   var T_DEFAULT = {
     me: '我', drop: '水滴', pause: '暫停中', resume: '繼續', leave: '離開', leaveAsk: '要離開嗎？星星不會不見。', leaveOk: '離開', leaveNo: '再想想',
     go: '開始！', short: '還差 {n} 顆', full: '兌換完畢', got: '兌換完成！', gotOk: 'OK', noYet: '現在還無法兌換喔',
-    again: '再玩一次', toMap: '回地圖', toHub: '回主畫面', thisRun: '', have: '共持有', runThisRun: '', runHave: '共持有', pick: '★ 兌換商店 ★',
+    again: '再玩一次', toMap: '回地圖', toHub: '回主畫面', thisRun: '', have: '共持有', runThisRun: '', runHave: '共持有', pick: '兌換商店',
     runSheet: '這裡暫時沒有人。', runBest: '最高紀錄 {n} m', runGo: '汪！出去跑跑',
     runTitle: '★ {place} ★', runHelp: '點擊「跳起」或「蹲下」避開障礙物，並收集星星。撞到就結束。',
     jump: '跳起', jumpSub: '', duck: '蹲下', duckSub: '', newBest: '新紀錄！',
-    runEnd: '★ GAME OVER ★', runLine: '跑了 {n} m（最高紀錄 {best} m）', runStat: '與將太郎的親近值 +1', runStatSub: '小遊戲還能換 {n} 次',
+    runEnd: '★ GAME OVER ★', runLine: '跑了 {n} m（最高紀錄 {best} m）', runStat: '與將太郎的親近值 +1', runStatSub: '{n}/{max}',
     runCg: '將太郎寫真照一張', runCgSub: '還有 {n} 張', runAll: '獎勵已兌換完畢。',
     hideTitle: '★ 跟蹤大作戰 ★', hideHelp: '按住按鈕即可跟著他走，放開自動躲到最近的建築後方\n小心別被將太郎發現！',
     hideSheet: '將太郎好像在這裡⋯⋯要跟蹤他嗎？', hideGo: '偷偷跟蹤他',
@@ -39,7 +39,7 @@
     win: '★ 跟蹤成功 ★', winLines: '將太郎完全沒發現你。',
     catchTitle: '★ 蒐集祈願 ★', catchHelp: '左右拖曳移動天使\n接住 ★，不要接到水滴，接到就結束',
     catchTop: '接住 ★，不要接到水滴，接到就結束', catchBottom: '左右拖曳移動天使', faster: 'LEVEL UP！',
-    catchEnd: '★ GAME OVER ★', catchPick: '{n} ★ / +1 數值', catchAsk: '要兌換與 {name} 的 {stat} +1 嗎？', yes: 'OK', no: '取消',
+    catchEnd: '★ GAME OVER ★', catchPick: '（{n} ★ / +1 數值）', catchAsk: '要兌換與 {name} 的 {stat} +1 嗎？', yes: 'OK', no: '取消',
     catchAll: '獎勵已兌換完畢。'
   };
   function D() { return window.SITE_DATA || {}; }
@@ -236,7 +236,7 @@
           if (left <= 0 && cgLeft === 0) return '<div class="hub-tk hub-card-lines"><p>' + esc(T('runAll')) + '</p></div>';
           var sub = function (n, ok, x) { return n <= 0 ? T('full') : !ok ? fmt(T('short'), { n: x }) : ''; };
           return '<p class="hub-h">' + esc(T('pick')) + '</p><div class="hub-list">' +
-            row('data-mg-x="stat"', T('runStat'), sub(left, have >= cost, cost - have) || fmt(T('runStatSub'), { n: left }), cost, left <= 0 || have < cost) +
+            row('data-mg-x="stat"', T('runStat'), sub(left, have >= cost, cost - have) || fmt(T('runStatSub'), { n: used, max: max }), cost, left <= 0 || have < cost) +
             row('data-mg-x="cg"', T('runCg'), sub(cgLeft < 0 ? 1 : cgLeft, have >= cgCost, cgCost - have) || (cgLeft > 0 ? fmt(T('runCgSub'), { n: cgLeft }) : ''), cgCost, cgLeft === 0 || have < cgCost) + '</div>';
         })() +
         '<div class="mg-two"><button type="button" class="hub-card-ok" data-mg-x="again">' + esc(T('again')) + '</button><button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('toMap')) + '</button></div>';
@@ -414,7 +414,7 @@
       var all = ppl.every(function (p) { return p.st.every(function (x) { return (got[p.c.id + '/' + x.kind] || 0) >= max; }); });
       w.querySelector('.hub-pop').innerHTML = '<h3>' + esc(T('catchEnd')) + '</h3>' + wallet(g.stars, have, '', PSTAR) +
         (all ? '<div class="hub-tk hub-card-lines"><p>' + esc(T('catchAll')) + '</p></div>' :
-          '<p class="hub-h">' + esc(T('pick')) + (T('catchPick') ? '<small>' + esc(fmt(T('catchPick'), { n: cost })).replace('★', '<span class="mg-ic">' + PSTAR + '</span>') + '</small>' : '') + '</p><div class="hub-list mg-scroll">' + ppl.map(function (p) {
+          '<p class="hub-h">' + esc(T('pick')) + esc(fmt(T('catchPick'), { n: cost })).replace('★', '<span class="mg-ic mg-ic-s">' + PSTAR + '</span>') + '</p><div class="hub-list mg-scroll">' + ppl.map(function (p) {
             return '<div class="mg-prow">' + (p.pic ? '<img src="' + esc(p.pic) + '" alt="" style="object-position:50% ' + (p.y != null && p.y !== '' ? +p.y : 30) + '%">' : '') + '<b>' + esc(p.c.short || p.c.name) + '</b>' + p.st.map(function (x) {
               var n = got[p.c.id + '/' + x.kind] || 0;
               return '<button type="button" class="mg-chip' + (n >= max || have < cost ? ' off' : '') + '" data-mg-p="' + esc(p.c.id) + '" data-mg-k="' + esc(x.kind) + '">' + esc(x.label) + ' +1<small>' + n + '/' + max + '</small></button>';
