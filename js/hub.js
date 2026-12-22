@@ -44,7 +44,7 @@
       task: '任務', people: '人物', save: '存檔', settings: '設定', form: '{name}型態', change: '型態轉換', changeSub: '',
       pick: '要變成哪個型態？', pickHint: '每個型態能做的事不一樣', now: '現在', close: '關閉',
       taskNow: '當前任務', taskCore: '核心任務', taskNone: '目前沒有任務', taskDone: '完成的任務', hint: '提示：',
-      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', toTitleRow: '回到標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
+      wish: '傾聽祈願', wishNone: '現在沒有人在祈禱。', wishAsk: '這是誰的祈願？', wishDunno: '不知道', wishActAsk: '要怎麼做？', wishNothing: '什麼都不做。', wishMore: '還有 {n} 則祈願', wishNext: '繼續聽', wishEnd: '好', wishMemo: '祈願筆記', wishGuessed: '我猜：', wishDid: '我做了：', am: '上午', pm: '下午', peopleTitle: '人物', bday: '{m}月{d}日', memories: '回憶', memTitle: '和{name}的回憶', memLocked: '？？？', memNone: '還沒有回憶。', collectNone: '還沒有收集到。', map: '瀏覽地圖', toTitle: '標題', toTitleRow: '回到標題', mapGo: '過去看看', mapEmpty: '這裡沒有人。',
       saveTitle: '存檔', slot: '存檔 {n}', empty: '空的', saveHere: '存檔', loadHere: '讀檔', saved: '已存檔', overwrite: '要覆蓋這個存檔嗎？', loadAsk: '要讀取這個存檔嗎？目前沒存的進度會不見。',
       setTitle: '設定', secGame: '遊戲', secMe: '個人', secCollect: '收藏', secOther: '其他',
       sound: '音效', buzz: '震動', lang: '文字', langTw: '繁體', langCn: '简体', name: '玩家名字', rename: '改名字',
@@ -78,7 +78,82 @@
   function task() { return (H().tasks || []).filter(function (x) { return !x.pin && live(x); })[0] || null; }
   function pinned() { return (H().tasks || []).filter(function (x) { return x.pin && live(x); }); }   // pin: true = 核心任務，一直置頂
   function doneTasks() { return (H().tasks || []).filter(function (x) { return x.done != null && ok(x.if) && ok(x.done); }); }
-  function wishes() { return (H().wishes || []).filter(function (x) { return ok(x.if); }); }
+  function wishes() { return (H().wishes || []).filter(function (x, i) { return ok(x.if) && !(WG() && S() && S().hasFlag(wishKey(x, i))); }); }
+  /* ---- 猜猜是誰的祈願（hub.wishGame，可不寫；沒寫 = 原本的祈願清單）----
+   *   wishGame: { right: "猜對的一句", wrong: "猜錯／不知道的一句", dunno: "不知道", ask: "這是誰的祈願？", actAsk: "要怎麼做？",
+   *     more: "還有 {n} 則祈願", next: "繼續聽", end: "好",
+   *     guess: ["m1", …]（可以猜的人，沒寫 = 所有祈願裡出現的人），
+   *     goal: 3（猜對幾次＝完成）, doneFlag: "dog_open"（完成時記下的旗標）, doneCard: { title, lines, ok }（完成時跳出的方塊）,
+   *     memo: { title: "祈願筆記" }（聽完記在同一篇備忘錄；沒寫 = 不記）, dot: true（有沒聽過的祈願 → 按鈕、型態轉換出現小紅點） }
+   *   wishes 的每一則：{ id, cast: "答案是誰", text: "祈願", if: 條件, hint: "猜完後的暗示句（不公布答案）",
+   *     acts: [ { text: "行動", stat: "aff" 或 "pair", n: 1（祈願主人的好感度／親密值加幾）, effects: { … }（其他效果）, result: "結果" } ] }
+   *   一次聽一則；做完一個行動才算聽過（之後不再出現），中途按 ✕ 離開 = 下次重新聽這一則 */
+  function WG() { return H().wishGame || null; }
+  // 小紅點：wishGame.dot = 有還沒聽過的祈願 → 「傾聽祈願」按鈕、有這個按鈕的型態（型態轉換）都有紅點
+  function wishDot(a) { return !!(WG() && WG().dot && a && a.do === 'wish' && wishes().length); }
+  function formAlert(x) { return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot); }
+  function wishKey(x, i) { return 'wish_' + (x.id || ('w' + (H().wishes || []).indexOf(x))); }
+  function wishRight() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i) + '_ok')) n++; }); return n; }
+  function wishMemo(x, who, act) {
+    var m = WG().memo; if (!m || !S()) return;
+    var K = 'riiiize-notes', st = S().load(K, null) || {}, id = 'wish-memo', t = new Date().getTime();
+    st.created = st.created || []; st.edits = st.edits || {}; st.deleted = st.deleted || {};
+    var g = G() && G().date ? G().date() : new Date(), date = g.getFullYear() + '年' + (g.getMonth() + 1) + '月' + g.getDate() + '日';
+    var c = G() && G().clock ? G().clock() : new Date(), hh = c.getHours(), tm = (hh < 12 ? T().am : T().pm) + ' ' + (hh % 12 || 12) + ':' + String(c.getMinutes()).padStart(2, '0');
+    var add = '\n\n「' + (x.text || '') + '」\n' + (m.guess || T().wishGuessed) + who + '\n' + (m.did || T().wishDid) + act;
+    var n = st.created.filter(function (y) { return y.id === id; })[0];
+    if (!n || st.deleted[id]) { st.created = st.created.filter(function (y) { return y.id !== id; }); delete st.deleted[id]; delete st.edits[id]; n = { id: id, text: (m.title || T().wishMemo), date: date, time: tm, ts: t }; st.created.push(n); }
+    var e = st.edits[id] || n; e.text = (e.text || '') + add; e.ts = t; e.date = date; e.time = tm; n.ts = t;
+    S().save(K, st);
+  }
+  function openWishGame() {
+    var t = T(), g = WG();
+    function names() {
+      var ids = g.guess || (H().wishes || []).map(function (x) { return x.cast; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+      return ids.map(function (id) { var c = castOf(id); return { id: id, name: c ? c.name : id }; });
+    }
+    function rows(a) { return '<div class="hub-list">' + a.map(function (r, i) { return '<button type="button" class="hub-row" data-hub-w="' + i + '"><span><b>' + esc(r) + '</b></span></button>'; }).join('') + '</div>'; }
+    var head = '<h3>' + esc(t.wish) + '</h3>', w = null;
+    function box(html, cls, on) {
+      if (w) w.remove();
+      w = pop(html, cls);
+      w.addEventListener('click', function (e) { var b = e.target.closest('[data-hub-w],[data-hub-ok]'); if (b) on(b.dataset.hubW != null ? +b.dataset.hubW : -1); });
+    }
+    function next() {
+      var x = wishes()[0];
+      if (!x) { if (w) w.remove(); w = null; if (!wishes().length && !arguments.length) pop('<p class="hub-none">' + esc(t.wishNone) + '</p>'); return; }
+      var ns = names();
+      box(head + '<div class="hub-tk hub-card-lines"><p>「' + esc(x.text || '') + '」</p></div><p class="hub-h">' + esc(g.ask || t.wishAsk) + '</p>' +
+        rows(ns.map(function (n) { return n.name; }).concat([g.dunno || t.wishDunno])), '', function (i) {
+        if (i < 0) return;
+        var pick = ns[i], right = !!pick && pick.id === x.cast;
+        var acts = x.acts && x.acts.length ? x.acts : [{ text: g.none || t.wishNothing }];
+        box(head + '<div class="hub-tk hub-card-lines"><p>' + esc(right ? (g.right || '') : (g.wrong || '')) + '</p>' + (x.hint ? '<p>' + esc(x.hint) + '</p>' : '') + '</div>' +
+          '<p class="hub-h">' + esc(g.actAsk || t.wishActAsk) + '</p>' + rows(acts.map(function (a) { return a.text || ''; })), '', function (j) {
+          var a = acts[j]; if (!a) return;
+          var k = wishKey(x);
+          // stat: "aff"（好感度）／"pair"（和將太郎的親密值，peopleStats.focus）, n: 加幾 = 祈願主人的數值（SORT 用這個寫）；effects = 其他效果
+          var fx = a.effects ? JSON.parse(JSON.stringify(a.effects)) : {};
+          if (a.stat && +a.n) { var f0 = ((D().game || {}).peopleStats || {}).focus || 'm1', who = a.stat === 'pair' ? f0 + '-' + x.cast : x.cast; fx[a.stat] = fx[a.stat] || {}; fx[a.stat][who] = (+fx[a.stat][who] || 0) + +a.n; }
+          if (G() && Object.keys(fx).length) G().apply(fx);
+          if (right) S().setFlag(k + '_ok');
+          S().setFlag(k);
+          wishMemo(x, pick ? pick.name : (g.dunno || t.wishDunno), a.text || '');
+          var goal = +g.goal || 0, done = goal && wishRight() >= goal && !(g.doneFlag && S().hasFlag(g.doneFlag)) && !S().hasFlag('wish_done');
+          var left = wishes().length;
+          function after() {
+            if (done) { S().setFlag('wish_done'); if (g.doneFlag) S().setFlag(g.doneFlag); if (w) w.remove(); w = null;
+              popCard(g.doneCard || { title: '★', lines: [] }, function () { render(); if (left) next(1); }); return; }
+            if (left) next(1); else { if (w) w.remove(); w = null; render(); }
+          }
+          if (!a.result) { after(); return; }
+          box(head + '<div class="hub-tk hub-card-lines"><p>' + esc(a.result) + '</p></div>' + (left ? '<p class="hub-h">' + esc(fmt(g.more || t.wishMore, { n: left })) + '</p>' : '') +
+            '<button type="button" class="hub-card-ok" data-hub-ok>' + esc(left ? (g.next || t.wishNext) : (g.end || t.wishEnd)) + '</button>', 'hub-card', function () { after(); });
+        });
+      });
+    }
+    next();
+  }
   function castOf(id) { return (D().cast || []).filter(function (c) { return c.id === id; })[0]; }
 
   var ICON = {
@@ -100,7 +175,7 @@
     if (H().bg) el.style.setProperty('--hub-bg', 'url("' + abs(H().bg) + '")');
     el.classList.toggle('hub-gbar', H().barStyle === 'glass');
     el.classList.toggle('hub-numnear', !!H().barNumNear);   // barNumNear: true = 數值條後面的數字靠近條   // barStyle: "glass" = 人物的數值條用標題頁讀取條的樣子（方格玻璃＋星星）
-    var alertOther = forms().some(function (x) { return x !== f && x.alert != null && ok(x.alert); });
+    var alertOther = forms().some(function (x) { return x !== f && formAlert(x); });
     var say = sayOf(f);
     el.innerHTML =
       '<div class="hub-side">' +
@@ -113,7 +188,7 @@
         (say ? '<div class="hub-say">' + esc(say) + '</div>' : '') + '</div>' +
       '<div class="hub-acts">' +
         (f.acts || []).map(function (a, i) {
-          return '<button type="button" class="hub-btn" data-hub-act="' + i + '"><b>' + esc(a.label || '') + '</b>' + (a.sub && hints() ? '<small>' + esc(a.sub) + '</small>' : '') + '</button>';
+          return '<button type="button" class="hub-btn" data-hub-act="' + i + '"><b>' + esc(a.label || '') + '</b>' + (a.sub && hints() ? '<small>' + esc(a.sub) + '</small>' : '') + (wishDot(a) ? '<i class="hub-dot"></i>' : '') + '</button>';
         }).join('') +
         (forms().length > 1 ? '<button type="button" class="hub-btn hub-sw" data-hub="change"><b>' + esc(t.change) + '</b>' +
           (hints() ? '<small>' + esc(t.changeSub || forms().map(function (x) { return x.name; }).join('・')) + '</small>' : '') + (alertOther ? '<i class="hub-dot"></i>' : '') + '</button>' : '') +
@@ -170,7 +245,7 @@
     var w = pop('<h3>' + esc(t.pick) + '</h3>' + (hints() ? '<p class="hub-h">' + esc(t.pickHint) + '</p>' : '') + '<div class="hub-chs">' +
       forms().map(function (f) {
         return '<button type="button" class="hub-ch' + (f === cur ? ' on' : '') + (formOpen(f) ? '' : ' off') + '" data-hub-form="' + esc(f.id) + '">' +
-          (f === cur ? '<span class="hub-now">' + esc(t.now) + '</span>' : '') + (f !== cur && f.alert != null && ok(f.alert) ? '<i class="hub-dot"></i>' : '') +
+          (f === cur ? '<span class="hub-now">' + esc(t.now) + '</span>' : '') + (f !== cur && formAlert(f) ? '<i class="hub-dot"></i>' : '') +
           '<div>' + (f.image ? '<img src="' + esc(f.image) + '" alt="">' : '') + '</div><b>' + esc(f.name) + '</b>' +
           (hints() ? '<small>' + esc(f.short || (f.acts || []).map(function (a) { return a.label; }).join('・')) + '</small>' : '') + '</button>';
       }).join('') + '</div><p class="hub-lockmsg" hidden></p>', 'hub-pick');
@@ -267,6 +342,7 @@
     }).join('') + '</div>');
   }
   function openWish() {
+    if (WG()) { openWishGame(); return; }
     var t = T(), ws = wishes();
     var w = pop((!ws.length && H().wishNoTitle ? '' : '<h3>' + esc(t.wish) + '</h3>') + (ws.length ? '<div class="hub-list">' + ws.map(function (x, i) {
       var c = castOf(x.cast);
