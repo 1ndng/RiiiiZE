@@ -13,7 +13,8 @@
   'use strict';
   var KEY = 'riiiize-mini';
   var STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.6 L14.8 8.7 L22.4 9.2 L16.6 14.1 L18.4 21.6 L12 17.6 L5.6 21.6 L7.4 14.1 L1.6 9.2 L9.2 8.7 Z" fill="#93f7d6" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg>';
-  var DROP = '<svg viewBox="0 0 24 28"><path d="M12 1.6 C9.2 7 4.2 12.6 4.2 18.6 A7.8 7.8 0 0 0 19.8 18.6 C19.8 12.6 14.8 7 12 1.6 Z" fill="#ffc6e3" stroke="#fff" stroke-width="1.1"/></svg>';
+  var DROP = '<svg viewBox="0 0 24 28"><path d="M12 1.6 C9.2 7 4.2 12.6 4.2 18.6 A7.8 7.8 0 0 0 19.8 18.6 C19.8 12.6 14.8 7 12 1.6 Z" fill="#a8dcff" stroke="#fff" stroke-width="1.1"/></svg>';
+  var PSTAR = STAR.replace('#93f7d6', '#ffb3d9');   // 蒐集祈願的星星：粉色（和狗型態的綠星星分開）
   var SW = 'fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
   var ART = {
     bench: { w: 80, h: 51, svg: '<svg viewBox="0 0 100 64"><rect x="4" y="4" width="92" height="20" rx="3" ' + SW + '/><rect x="2" y="34" width="96" height="10" rx="3" ' + SW + '/><path d="M14 24 V34 M24 24 V34 M76 24 V34 M86 24 V34 M14 44 V62 M24 44 V62 M76 44 V62 M86 44 V62" ' + SW + '/></svg>' },
@@ -23,7 +24,7 @@
   var T_DEFAULT = {
     me: '我', drop: '水滴', pause: '暫停中', resume: '繼續', leave: '離開', leaveAsk: '要離開嗎？星星不會不見。', leaveOk: '離開', leaveNo: '再想想',
     go: '開始！', short: '還差 {n} 顆', full: '兌換完畢', got: '兌換完成！', gotOk: 'OK', noYet: '現在還無法兌換喔',
-    again: '再玩一次', toMap: '回地圖', toHub: '回主畫面', thisRun: '這次', have: '持有', runThisRun: '', runHave: '共持有', pick: '★ 兌換商店 ★',
+    again: '再玩一次', toMap: '回地圖', toHub: '回主畫面', thisRun: '', have: '共持有', runThisRun: '', runHave: '共持有', pick: '★ 兌換商店 ★',
     runSheet: '這裡暫時沒有人。', runBest: '最高紀錄 {n} m', runGo: '汪！出去跑跑',
     runTitle: '★ {place} ★', runHelp: '點擊「跳起」或「蹲下」避開障礙物，並收集星星。撞到就結束。',
     jump: '跳起', jumpSub: '', duck: '蹲下', duckSub: '', newBest: '新紀錄！',
@@ -36,10 +37,10 @@
     says: '♪ ~\n好久沒跟成燦單獨出遊了呢。\n等等要把燦榮在我肩上睡著的照片PO出來hhh\n要陪恩奭去吃油SOBA嗎⋯⋯可是臉一定會腫⋯⋯\n是貓咪！拍給元彬看！\n等等要和炤熙玩哪個遊戲呢⋯⋯',
     caught: '★ GAME OVER ★', caughtLines: '將太郎：⋯⋯{me}同學找我有事嗎？\n{me}：（⋯⋯完蛋。）',
     win: '★ 跟蹤成功 ★', winLines: '將太郎完全沒發現你。',
-    catchTitle: '★ 蒐集祈願 ★', catchHelp: '左右拖曳卡咪撒嗎\n接住 ★，不要接到水滴，接到就結束',
-    catchTop: '接住 ★，不要接到水滴，接到就結束', catchBottom: '左右拖曳移動卡咪撒嗎', faster: '祈願變多了！',
-    catchEnd: '★ 接到水滴了 ★', catchPick: '選一個人、一個值 +1（每次 {n} ★）', catchAsk: '要讓 {name} 的 {stat} +1 嗎？', yes: '好', no: '再想想',
-    catchAll: '大家的獎勵都換完了，謝謝你一直聽大家的祈願。'
+    catchTitle: '★ 蒐集祈願 ★', catchHelp: '左右拖曳移動天使\n接住 ★，不要接到水滴，接到就結束',
+    catchTop: '接住 ★，不要接到水滴，接到就結束', catchBottom: '左右拖曳移動天使', faster: 'LEVEL UP！',
+    catchEnd: '★ GAME OVER ★', catchPick: '{n} ★ / +1 數值', catchAsk: '要兌換與 {name} 的 {stat} +1 嗎？', yes: 'OK', no: '取消',
+    catchAll: '獎勵已兌換完畢。'
   };
   function D() { return window.SITE_DATA || {}; }
   function H() { return D().hub || {}; }
@@ -92,14 +93,15 @@
     var t = document.createElement('div'); t.className = 'mg-toast mg-g'; t.textContent = s;
     L.appendChild(t); setTimeout(function () { t.remove(); }, 1600);
   }
-  function wallet(got, have, pre) {   // pre = 'run'：用 runThisRun／runHave（賽跑和蒐集祈願的寫法不同）
+  function wallet(got, have, pre, ic) {
+    ic = ic || STAR;   // pre = 'run'：用 runThisRun／runHave（賽跑和蒐集祈願的寫法不同）
     var a = pre ? T(pre + 'ThisRun') : T('thisRun'), h = pre ? T(pre + 'Have') : T('have');
-    return '<div class="mg-wal"><span>' + (a ? esc(a) + ' ' : '') + '<b>+' + got + '</b> <span class="mg-ic">' + STAR + '</span></span><span>' + esc(h) + ' <b data-mg-have>' + have + '</b> <span class="mg-ic">' + STAR + '</span></span></div>';
+    return '<div class="mg-wal"><span>' + (a ? esc(a) + ' ' : '') + '<b>+' + got + '</b> <span class="mg-ic">' + ic + '</span></span><span>' + esc(h) + ' <b data-mg-have>' + have + '</b> <span class="mg-ic">' + ic + '</span></span></div>';
   }
   function countdown(L, title, lines, done) {
     var ui = L.querySelector('.mg-ui');
     var tip = document.createElement('div'); tip.className = 'mg-tip mg-g mg-help';
-    tip.innerHTML = esc(title) + '<br>' + [].concat(lines || []).map(esc).join('<br>');
+    tip.innerHTML = '<b>' + esc(title) + '</b><span>' + [].concat(lines || []).map(esc).join('<br>') + '</span>';
     var big = document.createElement('div'); big.className = 'mg-big';
     ui.appendChild(tip); ui.appendChild(big);
     var n = 3;
@@ -265,7 +267,7 @@
   }
   var BLD = [[104, 190, 4, 6], [66, 150, 2, 5], [82, 146, 3, 5], [96, 170, 4, 6], [74, 160, 3, 6], [120, 150, 5, 5]];
   function hide(o) {
-    var cfg = M().hide || {}, L = layer(cfg.bg), g = { L: L };
+    var cfg = M().hide || {}, L = layer(o.bg || cfg.bg), g = { L: L };
     var ui = L.querySelector('.mg-ui'), world = L.querySelector('.mg-world'), fx = L.querySelector('.mg-fx'), Z = size(L);
     ui.innerHTML = '<div class="mg-hud"><div class="mg-pill mg-g" style="flex:1">' + esc(T('seen')) + '<div class="mg-bar pink"><u data-seen></u></div></div></div>' +
       '<div class="mg-hud mg-hud2"><div class="mg-pill mg-g" style="flex:1;font-size:12px">' + esc(T('home')) + '<div class="mg-bar"><u data-home></u></div>⌂</div></div>' +
@@ -351,8 +353,8 @@
   function catcher(o) {
     var cfg = M().catch || {}, L = layer(cfg.bg || 'images/bg/heaven.png'), g = { L: L, stars: 0 };
     var ui = L.querySelector('.mg-ui'), world = L.querySelector('.mg-world'), Z = size(L);
-    ui.innerHTML = '<div class="mg-hud"><div class="mg-pill mg-g"><span class="mg-ic">' + STAR + '</span> <span data-s>0</span></div></div>' +
-      '<div class="mg-tip mg-g mg-top">' + esc(T('catchTop')).replace('★', '<b class="mg-ok">★</b>').replace(esc(T('drop')), '<b class="mg-bad">' + esc(T('drop')) + '</b>') + '</div>' +
+    ui.innerHTML = '<div class="mg-hud"><div class="mg-pill mg-g"><span class="mg-ic">' + PSTAR + '</span> <span data-s>0</span></div></div>' +
+      '<div class="mg-tip mg-g mg-top">' + esc(T('catchTop')).replace('★', '<b class="mg-pk">★</b>').replace(esc(T('drop')), '<b class="mg-bl">' + esc(T('drop')) + '</b>') + '</div>' +
       '<div class="mg-btns"><div class="mg-tip mg-g mg-foot">' + esc(T('catchBottom')) + '</div></div>';
     var af = (H().forms || []).filter(function (x) { return x.id === (cfg.form || 'angel'); })[0];
     var aw = 100, ah = Math.round(aw * 760 / 495), ax = Z.w / 2 - aw / 2;
@@ -375,7 +377,7 @@
         var L2 = Math.floor(t / 15); if (L2 > lvl) { lvl = L2; toast(L, T('faster'), 'level'); }
         var sp = 150 + lvl * 35 + t * 1.5;
         if (nextT <= 0) {
-          var bad = Math.random() < Math.min(0.45, 0.28 + lvl * 0.04), sz = bad ? 36 : 34, e = el('mg-sym mg-item', bad ? DROP : STAR, world);
+          var bad = Math.random() < Math.min(0.45, 0.28 + lvl * 0.04), sz = bad ? 36 : 34, e = el('mg-sym mg-item', bad ? DROP : PSTAR, world);
           e.style.width = sz + 'px'; e.style.height = (bad ? sz * 28 / 24 : sz) + 'px';
           items.push({ e: e, bad: bad, x: 10 + Math.random() * (Z.w - 20 - sz), y: Z.h + 10, s: sz });
           nextT = Math.max(0.32, 0.85 - lvl * 0.1) * (0.7 + Math.random() * 0.6);
@@ -410,9 +412,9 @@
     function draw() {
       var b = bag('catch'), got = b.got || {}, have = b.stars || 0, ppl = catchPeople();
       var all = ppl.every(function (p) { return p.st.every(function (x) { return (got[p.c.id + '/' + x.kind] || 0) >= max; }); });
-      w.querySelector('.hub-pop').innerHTML = '<h3>' + esc(T('catchEnd')) + '</h3>' + wallet(g.stars, have) +
+      w.querySelector('.hub-pop').innerHTML = '<h3>' + esc(T('catchEnd')) + '</h3>' + wallet(g.stars, have, '', PSTAR) +
         (all ? '<div class="hub-tk hub-card-lines"><p>' + esc(T('catchAll')) + '</p></div>' :
-          '<p class="hub-h">' + esc(fmt(T('catchPick'), { n: cost })) + '</p><div class="hub-list mg-scroll">' + ppl.map(function (p) {
+          '<p class="hub-h">' + esc(T('pick')) + (T('catchPick') ? '<small>' + esc(fmt(T('catchPick'), { n: cost })).replace('★', '<span class="mg-ic">' + PSTAR + '</span>') + '</small>' : '') + '</p><div class="hub-list mg-scroll">' + ppl.map(function (p) {
             return '<div class="mg-prow">' + (p.pic ? '<img src="' + esc(p.pic) + '" alt="" style="object-position:50% ' + (p.y != null && p.y !== '' ? +p.y : 30) + '%">' : '') + '<b>' + esc(p.c.short || p.c.name) + '</b>' + p.st.map(function (x) {
               var n = got[p.c.id + '/' + x.kind] || 0;
               return '<button type="button" class="mg-chip' + (n >= max || have < cost ? ' off' : '') + '" data-mg-p="' + esc(p.c.id) + '" data-mg-k="' + esc(x.kind) + '">' + esc(x.label) + ' +1<small>' + n + '/' + max + '</small></button>';
