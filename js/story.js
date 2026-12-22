@@ -740,10 +740,18 @@
     if (mode === 'skip') setMode(null);   // 要選擇：快轉停下來（自動會在選完後繼續）
     cur.choices = list.filter(function (c) { return ok(c.if); });
     box.innerHTML = (title ? '<p class="vn-ch-title">' + esc(fill(title)) + '</p>' : '') + cur.choices.map(function (c, i) {
-      return '<button type="button" data-vn-choice="' + i + '">' + esc(fill(c.text)) + '</button>';
+      return '<button type="button" data-vn-choice="' + i + '">' + chText(fill(c.text)) + '</button>';
     }).join('');
     box.classList.add('show');
     SFX('choice');
+  }
+  // 選項用圖且 theme.choice.wrap：字太長時在最靠近中間的標點後面換行（沒有標點就照原本自動換行）
+  function chText(t) {
+    var ch = (D().theme || {}).choice || {};
+    if (!ch.wrap || !ch.image || t.length <= (+ch.wrapAt || 13)) return esc(t);
+    var best = -1, mid = t.length / 2;
+    for (var k = 1; k < t.length - 2; k++) if (/[，、；：！？,]/.test(t[k]) && (best < 0 || Math.abs(k - mid) < Math.abs(best - mid))) best = k;
+    return best < 0 ? esc(t) : esc(t.slice(0, best + 1)) + '<br>' + esc(t.slice(best + 1));
   }
   function choose(i) {
     var c = cur.choices[i];

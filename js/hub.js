@@ -17,7 +17,7 @@
  *        act 的 do：phone = 打開手機；app = 打開手機的某個 App（app: "map"）；map = 風格方塊裡的地圖（hub.map）；
  *                   scene = 播劇情（scenes: [{ id, if }]，播第一個條件成立、還沒看過的；都看過 = 顯示 empty）；
  *                   wish = 傾聽祈願（hub.wishes）；people = 人物資訊
- *     tasks: [ { id, title, hint, if: 條件, done: 條件, pin: true = 核心任務（一直置頂） } ],   // 當前任務 = 第一個 if 成立、done 還不成立的
+ *     tasks: [ { id, title, hint, if: 條件, done: 條件, pin: true = 核心任務（一直置頂）, also: true = 跟當前任務一起顯示 } ],   // 當前任務 = 第一個 if 成立、done 還不成立的
  *     talk: "一行一句" 或 [{ text, if }], talkName: "將太郎",   // 點主畫面背景 → 上面跳出一句（隨機）
  *     map: { places: { p1: { … } } },               // 瀏覽地圖（見 openMap 上面）
  *     people: { m1: { … } },                        // 人物資訊卡＋詳情頁（見 openPeople 上面）
@@ -76,6 +76,8 @@
   function formOpen(f) { return f.open == null || ok(f.open); }   // 型態寫 open: 條件 = 條件成立才能切換（沒成立：變灰，點了顯示 lockText）
   function live(x) { return ok(x.if) && !(x.done != null && ok(x.done)); }
   function task() { return (H().tasks || []).filter(function (x) { return !x.pin && live(x); })[0] || null; }
+  // also: true = 跟當前任務一起顯示（同時有兩個以上的當前任務）
+  function alsoTasks(tk) { return (H().tasks || []).filter(function (x) { return x !== tk && x.also && !x.pin && live(x); }); }
   function pinned() { return (H().tasks || []).filter(function (x) { return x.pin && live(x); }); }   // pin: true = 核心任務，一直置頂
   function doneTasks() { return (H().tasks || []).filter(function (x) { return x.done != null && ok(x.if) && ok(x.done); }); }
   function wishes() { return (H().wishes || []).filter(function (x, i) { return ok(x.if) && !(WG() && S() && S().hasFlag(wishKey(x, i))); }); }
@@ -274,7 +276,7 @@
     if (tk) { st.seenTask = tk.id; store(st); render(); }
     pop('<h3>' + esc(t.task) + '</h3>' +
       pinned().map(function (x) { return '<div class="hub-tk hub-tk-pin"><small>' + esc(t.taskCore) + '</small><b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('') +
-      (tk ? '<div class="hub-tk"><small>' + esc(t.taskNow) + '</small><b>' + esc(tk.title) + '</b>' + (tk.hint ? '<p>' + esc(t.hint + tk.hint) + '</p>' : '') + '</div>'
+      (tk ? [tk].concat(alsoTasks(tk)).map(function (x) { return '<div class="hub-tk"><small>' + esc(t.taskNow) + '</small><b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('')
           : '<p class="hub-none">' + esc(t.taskNone) + '</p>') +
       (dn.length ? '<div class="hub-sec">' + esc(t.taskDone) + '</div><div class="hub-done">' + dn.map(function (x) { return '<div><span>✓</span>' + esc(x.title) + '</div>'; }).join('') + '</div>' : ''));
   }
