@@ -246,7 +246,7 @@
       var k = e.target.closest('[data-mg-x]'); if (!k) return;
       var x = k.dataset.mgX, b = bag('run'), have = b.stars || 0, used = b.got || 0;
       if (x === 'again') { L.remove(); run(o); return; }
-      if (x === 'back') { L.remove(); o.back && o.back(); return; }
+      if (x === 'back') { L.remove(); o.back && o.back(true); return; }
       if (x === 'cg') { toast(L, have < cgCost ? fmt(T('short'), { n: cgCost - have }) : T('noYet'), 'no'); return; }
       if (x === 'stat') {
         if (used >= max) { toast(L, T('full'), 'no'); return; }
@@ -343,7 +343,7 @@
           '<div class="mg-two"><button type="button" class="hub-card-ok" data-mg-x="again">' + esc(T('again')) + '</button><button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('toMap')) + '</button></div>');
         w.addEventListener('click', function (e) {
           var k = e.target.closest('[data-mg-x]'); if (!k) return;
-          L.remove(); if (k.dataset.mgX === 'again') hide(o); else if (o.back) o.back();
+          L.remove(); if (k.dataset.mgX === 'again') hide(o); else if (o.back) o.back(true);   // true = 玩完了（地圖可以換地方）
         });
       }, 500);
     }
@@ -426,7 +426,7 @@
     w.addEventListener('click', function (e) {
       var k = e.target.closest('[data-mg-x],[data-mg-p]'); if (!k) return;
       if (k.dataset.mgX === 'again') { L.remove(); catcher(o); return; }
-      if (k.dataset.mgX === 'back') { L.remove(); o.back && o.back(); return; }
+      if (k.dataset.mgX === 'back') { L.remove(); o.back && o.back(true); return; }
       var id = k.dataset.mgP, kind = k.dataset.mgK, b = bag('catch'), got = b.got || {}, have = b.stars || 0, n = got[id + '/' + kind] || 0;
       if (n >= max) { toast(L, T('full'), 'no'); return; }
       if (have < cost) { toast(L, fmt(T('short'), { n: cost - have }), 'no'); return; }
