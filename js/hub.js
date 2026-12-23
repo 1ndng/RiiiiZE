@@ -630,9 +630,13 @@
         return '<button type="button" class="hub-pin" data-hub-pin="' + i + '" style="left:' + (+p.x || 50) + '%;top:' + (+p.y || 50) + '%"><i></i><span>' + esc(p.name) + '</span>' + (placeNew(p) ? '<em class="hub-dot"></em>' : '') + '</button>';
       }).join('') +
       (me ? '<img class="hub-map-me" src="' + esc(me) + '" alt="" style="left:' + (at ? (+at.x || 50) + ((+at.x || 50) > 80 ? -12 : 12) : 50) + '%;top:' + (at ? (+at.y || 50) - 5 : 46) + '%">' : '') +
-      '<div class="hub-map-sheet" hidden></div><div class="hub-map-toast" hidden></div></div>', 'hub-tall hub-mappop');
+      (M.sheetBelow ? '' : '<div class="hub-map-sheet" hidden></div>') + '<div class="hub-map-toast" hidden></div></div>' +
+      // sheetBelow: true = 地點說明框固定放在地圖下面（地圖變矮、不會擋到地點）；sheetH: 說明框最小高度（px，讓地圖大小不跳）；pick: 還沒選地點時框裡的字
+      (M.sheetBelow ? '<div class="hub-map-sheet" style="position:relative;left:auto;right:auto;bottom:auto;flex:none;margin-top:10px;min-height:' + (+M.sheetH || 0) + 'px;box-sizing:border-box"></div>' : ''), 'hub-tall hub-mappop');
     SFX('map');
     var sheet = w.querySelector('.hub-map-sheet'), toast = w.querySelector('.hub-map-toast'), dog = w.querySelector('.hub-map-me'), cur = null;
+    function idle() { if (M.sheetBelow) { sheet.hidden = false; sheet.innerHTML = '<p>' + esc(M.pick || '') + '</p>'; } }
+    idle();
     w.addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-hub-pin]'))) {
@@ -645,7 +649,7 @@
       if (e.target.closest('[data-hub-go]') && cur) {
         var p = cur, sc = placeScene(p), s2 = load();
         if (!o) { s2.mapAt = p.id; store(s2); }
-        sheet.hidden = true;
+        sheet.hidden = true; idle();
         var mk2 = miniKind(p, o);
         if (dog) { dog.style.left = ((+p.x || 50) + ((+p.x || 50) > 80 ? -12 : 12)) + '%'; dog.style.top = ((+p.y || 50) - 5) + '%'; }
         setTimeout(function () {
@@ -657,7 +661,7 @@
         }, dog ? 650 : 0);
         return;
       }
-      if (e.target.closest('.hub-map') && !e.target.closest('.hub-map-sheet')) { sheet.hidden = true; toast.hidden = true; [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.remove('on'); }); }
+      if (e.target.closest('.hub-map') && !e.target.closest('.hub-map-sheet')) { sheet.hidden = true; idle(); toast.hidden = true; [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.remove('on'); }); }
     });
   }
 
