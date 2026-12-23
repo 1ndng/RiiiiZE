@@ -207,6 +207,9 @@
       '</div>';
   }
   function show() {
+    // 劇情播到一半就關掉／存檔：按「繼續」或讀檔後從那一句接著播，播完才回主畫面
+    var rs = window.STORY && window.STORY.pending && window.STORY.pending();
+    if (rs) { hide(); window.STORY.resume(rs, function () { show(); }); return; }
     if (!el) {
       el = document.createElement('div');
       el.className = 'hub';
@@ -686,11 +689,13 @@
     function intro() {
       var list = [].concat(H().intro || []).filter(function (id) { return (D().scenes || {})[id]; });
       if (S().hasFlag('hub_intro') || !list.length) { S().setFlag('hub_intro'); show(); againCards(); return; }
-      var i = 0;
-      (function next() {
+      var i = 0, rs = window.STORY.pending && window.STORY.pending(), k = rs ? list.indexOf(rs.scene) : -1;
+      if (k >= 0) { i = k + 1; window.STORY.resume(rs, next); }   // 開場劇情播到一半：從那一句接著播
+      else next();
+      function next() {
         if (i >= list.length) { S().setFlag('hub_intro'); show(); cards(); return; }
         window.STORY.play(list[i++], next);
-      })();
+      }
     }
     var F = function (k) { return !G() || !G().feature || G().feature(k); };
     if (!S().hasFlag('hub_start') && window.INTRO && F('player')) {

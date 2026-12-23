@@ -287,6 +287,7 @@
       if (s.wait && s.text == null) { pause(s.wait); return; }
       if (s.hold && s.text == null) { hold(s.hold); return; }
       cur.at = cur.i - 1;   // 現在畫面上這一步（存檔用）
+      track();
       if (s.sfx && !resumed && window.SOSHO_BGM) window.SOSHO_BGM.sfx(s.sfx);   // 音效（data.js 的 game.sounds，例如 "message"）
       // 手機：回到主畫面、收到 KakaoTalk 訊息（只能點 KakaoTalk）→ 點進去聊完才接著往下
       if (s.phone && window.SOSHO_KAKAO && !cur.replay) { phoneScene(s.phone); return; }
@@ -767,6 +768,7 @@
     step();
   }
   function finish() {
+    if (tracking() && cur && !cur.replay) try { localStorage.removeItem(RKEY); } catch (e) {}   // 這段播完了：不用再接
     if (!cur) return;
     if (mode === 'skip') setMode(null);   // 快轉：一段劇情結束（換場景、換天）就取消
     clearInterval(cur.timer);
@@ -803,6 +805,14 @@
   /* ---- 劇情中存檔：存檔頁面蓋在劇情上，存完或按返回就回到劇情 ----
    * 存檔時另外記下「現在播到哪一句」（riiiize-resume），讀檔後從這一句繼續 */
   var RKEY = 'riiiize-resume';
+  // 主畫面型的遊戲（data.js 有 hub）：播劇情時隨時記下播到哪一句，關掉再開、按「繼續」或讀檔都從這一句接著播
+  function tracking() { return !!D().hub; }
+  function here() {
+    var G = window.GAME || {};
+    return { scene: cur.id, at: cur.at || 0, bg: cur.bg || '', log: cur.log, day: G.day, phase: G.phase,
+      steps: cur.id.indexOf('__') === 0 ? cur.steps : null };
+  }
+  function track() { if (tracking() && cur && !cur.replay && cur.id) store(RKEY, here()); }
   function openSave() {
     var t = T(), G = window.GAME, w = document.createElement('div');
     w.className = 'vn-save';
@@ -826,10 +836,9 @@
       var id = +b.dataset.vnSlot;
       function doSave() {
         // 記下現在這一句，存進存檔裡，再拿掉（目前的進度不需要它）
-        store(RKEY, { scene: cur.id, at: cur.at || 0, bg: cur.bg || '', log: cur.log, day: G.day, phase: G.phase,
-          steps: cur.id.indexOf('__') === 0 ? cur.steps : null });
+        store(RKEY, here());
         G.save(id);
-        try { localStorage.removeItem(RKEY); } catch (err) {}
+        if (!tracking()) try { localStorage.removeItem(RKEY); } catch (err) {}
         if (S()) S().toast(t.saved);
         w.remove();   // 存完回到劇情
       }
@@ -1050,6 +1059,14 @@
     // 這個時段有沒有主線劇情（日程用：放學有主線就不能選日程）
     hasStory: function (phase) { return storyFor(phase).length > 0; },
     // 這個時段是讀檔後接著播的劇情（日程用：放學的活動劇情已經播完，就不再跳選單）
+    // 主畫面型：有沒有播到一半的劇情（{ scene, at, … }），沒有 = null；resume(r, done) 從那一句接著播
+    pending: function () {
+      if (!tracking() || cur) return null;
+      var r = load(RKEY, null);
+      if (!r || !r.scene || !(r.steps || (D().scenes || {})[r.scene])) return null;
+      return r;
+    },
+    resume: function (r, done) { play(r.scene, done, r); },
     resumed: function (phase) { var r = resumedPhase === phase; if (r) resumedPhase = null; return r; }
   };
 })();
