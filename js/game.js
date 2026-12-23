@@ -203,6 +203,8 @@
       if (m) statSet('vars', id, +m[1]); else statAdd('vars', id, +n || 0);
     });
     [].concat(fx.flag || []).forEach(function (f) { if (window.SOSHO) window.SOSHO.setFlag(f); });
+    // 跳到某一天：setDate: "02-03"（月-日）；只會往後跳，不會倒回去（主畫面型遊戲用劇情推進日期）
+    if (fx.setDate) { var sd = dayOfMD(fx.setDate); if (sd > st.day) { st.day = sd; persist(); emit(); } }
     // 找到線索：等目前的劇情、聊天、電話結束後才開始（js/story.js 的 foundBy）
     [].concat(fx.clue || []).forEach(function (k) {
       if (!k) return;
