@@ -632,7 +632,7 @@
       (me ? '<img class="hub-map-me" src="' + esc(me) + '" alt="" style="left:' + (at ? (+at.x || 50) + ((+at.x || 50) > 80 ? -12 : 12) : 50) + '%;top:' + (at ? (+at.y || 50) - 5 : 46) + '%">' : '') +
       (M.sheetBelow ? '' : '<div class="hub-map-sheet" hidden></div>') + '<div class="hub-map-toast" hidden></div></div>' +
       // sheetBelow: true = 地點說明框固定放在地圖下面（地圖變矮、不會擋到地點）；sheetH: 說明框最小高度（px，讓地圖大小不跳）；pick: 還沒選地點時框裡的字
-      (M.sheetBelow ? '<div class="hub-map-sheet" style="position:relative;left:auto;right:auto;bottom:auto;flex:none;margin-top:10px;min-height:' + (+M.sheetH || 0) + 'px;box-sizing:border-box"></div>' : ''), 'hub-tall hub-mappop');
+      (M.sheetBelow ? '<div class="hub-map-sheet" style="position:relative;left:auto;right:auto;bottom:auto;flex:none;display:flex;flex-direction:column;margin-top:10px;min-height:' + (+M.sheetH || 0) + 'px;box-sizing:border-box"></div>' : ''), 'hub-tall hub-mappop');
     SFX('map');
     var sheet = w.querySelector('.hub-map-sheet'), toast = w.querySelector('.hub-map-toast'), dog = w.querySelector('.hub-map-me'), cur = null;
     function idle() { if (M.sheetBelow) { sheet.hidden = false; sheet.innerHTML = '<p>' + esc(M.pick || '') + '</p>'; } }
@@ -643,7 +643,7 @@
         cur = list[+b.dataset.hubPin];
         [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.toggle('on', x === b); });
         var mk = miniKind(cur, o), ms = mk ? window.MINI.sheet(mk) : null;   // 型態小遊戲（hub.mini）：沒有劇情的地點 → 這個型態的小遊戲
-        sheet.innerHTML = '<b>' + esc(cur.name) + '</b>' + (cur.text ? '<p>' + esc(cur.text) + '</p>' : '') + (ms ? '<p class="hub-map-mini">' + esc(ms.text) + '</p>' : '') + '<button type="button" class="hub-map-go" data-hub-go>' + esc(ms ? ms.go : t.mapGo) + '</button>';
+        sheet.innerHTML = '<b>' + esc(cur.name) + '</b>' + (cur.text ? '<p>' + esc(cur.text) + '</p>' : '') + (ms ? '<p class="hub-map-mini">' + esc(ms.text) + '</p>' : '') + '<button type="button" class="hub-map-go" data-hub-go' + (M.sheetBelow ? ' style="margin-top:auto"' : '') + '>' + esc(ms ? ms.go : t.mapGo) + '</button>';
         sheet.hidden = false; toast.hidden = true; return;
       }
       if (e.target.closest('[data-hub-go]') && cur) {
