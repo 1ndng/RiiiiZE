@@ -909,6 +909,7 @@
     if (window.STORY && window.STORY.playing() && !(window.STORY.lookup && window.STORY.lookup())) return;   // 劇情進行中：不打斷（訊息照樣收到，變成未讀）
     var phone = document.getElementById('phone'), old = document.getElementById('kk-banner');
     if (!phone) return;
+    if (phone.classList.contains('hub-on')) return;   // 主畫面型遊戲停在主畫面：不跳橫幅（進手機才看得到，訊息變成未讀）
     if (old) old.remove();
     var who = f.group ? (findFriend(ev.from) || {}).name || f.name : f.name;
     var el = document.createElement('a');
