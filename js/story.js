@@ -821,7 +821,7 @@
       for (var i = 1; i <= G.slots(); i++) {
         var sl = s.slots[i], m = sl && sl.meta;
         rows += '<button type="button" data-vn-slot="' + i + '"><b>' + esc(t.slot.replace('{n}', i)) + '</b>' +
-          (m ? '<small>' + esc(m.date || '') + '</small><small class="dim">' + esc(m.savedAt || '') + '</small>'
+          (m ? (tracking() ? '' : '<small>' + esc(m.date || '') + '</small>') + '<small class="dim">' + esc(m.savedAt || '') + '</small>'
              : '<small class="dim">' + esc(t.empty) + '</small>') + '</button>';
       }
       w.innerHTML = '<div class="vn-save-head"><button type="button" data-vn-saveclose>‹ ' + esc(t.back) + '</button><b>' + esc(t.saveTitle) + '</b><span></span></div>' +

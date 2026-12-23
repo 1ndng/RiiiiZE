@@ -184,7 +184,7 @@
     function loadList() {
       var s = G().saves(), rows = '', n = G().slots();
       function row(id, label, slot) {
-        return '<button type="button" data-slot="' + id + '"><b>' + esc(label) + '</b><small>' + esc(slot.meta.date || '') + '</small></button>';
+        return '<button type="button" data-slot="' + id + '"><b>' + esc(label) + '</b><small>' + esc((D().hub ? slot.meta.savedAt : slot.meta.date) || slot.meta.date || '') + '</small></button>';   // 主畫面型（沒有天數）：顯示存檔的現實時間
       }
       if (s.auto) rows += row('auto', t.autoSave, s.auto);
       if (s.loop) rows += row('loop', t.loopSave, s.loop);
