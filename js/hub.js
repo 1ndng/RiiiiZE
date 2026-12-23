@@ -96,7 +96,10 @@
   // 選單（do: "menu"）：方塊裡放好幾個按鈕，items: [{ label, sub, do, … }]（do 跟型態按鈕一樣，例：wish 傾聽祈願、catch 蒐集祈願小遊戲）
   function openMenu(a) {
     var its = (a.items || []).filter(function (x) { return x && x.label; });
-    var w = pop('<h3>' + esc(a.title || a.label || '') + '</h3><div class="hub-list">' + its.map(function (x, i) {
+    // side: true = 按鈕左右並排（跟「離開／再想想」一樣的按鈕），不排成清單
+    var w = a.side ? pop('<h3>' + esc(a.title || a.label || '') + '</h3><div class="hub-mrow" style="display:flex;gap:12px;margin-top:6px">' + its.map(function (x, i) {
+      return '<button type="button" class="mg-sub" style="flex:1;position:relative" data-hub-mi="' + i + '">' + esc(x.label) + (wishDot(x) ? '<i class="hub-dot"></i>' : '') + '</button>';
+    }).join('') + '</div>', 'hub-menu') : pop('<h3>' + esc(a.title || a.label || '') + '</h3><div class="hub-list">' + its.map(function (x, i) {
       return '<button type="button" class="hub-row" data-hub-mi="' + i + '"><span><b>' + esc(x.label) + '</b>' + (x.sub && hints() ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' + (wishDot(x) ? '<i class="hub-dot"></i>' : '') + '</button>';
     }).join('') + '</div>', 'hub-menu');
     w.addEventListener('click', function (e) { var b = e.target.closest('[data-hub-mi]'); if (!b) return; w.remove(); act(its[+b.dataset.hubMi]); });
