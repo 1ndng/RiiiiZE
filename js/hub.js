@@ -631,8 +631,7 @@
       list = ids.map(function (id) { var x = Array.isArray(P) ? P.filter(function (y) { return y.id === id; })[0] : P[id]; if (x && !x.id) x.id = id; return x; }).filter(Boolean);
     }
     var at = o ? null : list.filter(function (p) { return p.id === st.mapAt; })[0];
-    var dg = forms().filter(function (f) { return f.id === 'dog' && formOpen(f); })[0];
-    var me = o ? form().image : (dg || form()).image;
+    var me = form().image;   // 地圖上的小人 = 現在的型態
     var host = null;
     if (o) { host = document.createElement('div'); host.className = 'hub hub-float'; phone().appendChild(host); }
     var w = (o ? floatPop : pop)('<h3>' + esc(t.map) + '</h3><div class="hub-map">' + (M.image ? '<img class="hub-map-img" src="' + esc(M.image) + '" alt="">' : MAPBG) +
