@@ -206,3 +206,12 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 /* fade：進地圖、進地點劇情的轉場 */
 .hub-fade { position: absolute; inset: 0; z-index: 200; background: #0e0c16; opacity: 0; pointer-events: auto; transition: opacity 400ms ease; }
 .hub-fade.on { opacity: 1; }
+/* 祈願：人名、動作一顆一顆分開（wishGame.buttons） */
+.hub-wbtns { display: flex; flex-direction: column; gap: 6px; }
+.hub-wbtns2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.hub-wbtns2 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.hub-wbtns .mg-sub { margin: 0; }
+/* 小紅點放按鈕左上角貼邊（右上角有星星） */
+.hub-btn .hub-dot { top: 26%; left: 14%; right: auto; }
+.hub-rb .hub-dot { top: 8%; left: 8%; right: auto; }
+.hub-pop .mg-sub .hub-dot { top: 22%; left: 3%; right: auto; }

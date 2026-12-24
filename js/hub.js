@@ -83,7 +83,8 @@
   function wishes() { return (H().wishes || []).filter(function (x, i) { return ok(x.if) && !(WG() && S() && S().hasFlag(wishKey(x, i))); }); }
   /* ---- 猜猜是誰的祈願（hub.wishGame，可不寫；沒寫 = 原本的祈願清單）----
    *   wishGame: { right: "猜對的一句", wrong: "猜錯／不知道的一句", dunno: "不知道", ask: "這是誰的祈願？", actAsk: "要怎麼做？",
-   *     more: "還有 {n} 則祈願", next: "繼續聽", end: "好",
+   *     more: "還有 {n} 則祈願"（寫 "" = 不顯示）, next: "繼續聽", end: "好",
+ *     random: true（已開放的祈願隨機出現，不照順序）, buttons: true（人名、動作改成一顆一顆分開的按鈕）,
    *     guess: ["m1", …]（可以猜的人，沒寫 = 所有祈願裡出現的人），
    *     goal: 3（猜對幾次＝完成）, doneFlag: "dog_open"（完成時記下的旗標）, doneCard: { title, lines, ok }（完成時跳出的方塊）,
    *     memo: { title: "祈願筆記" }（聽完記在同一篇備忘錄；沒寫 = 不記）, dot: true（有沒聽過的祈願 → 按鈕、型態轉換出現小紅點） }
@@ -125,23 +126,33 @@
       var ids = g.guess || (H().wishes || []).map(function (x) { return x.cast; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
       return ids.map(function (id) { var c = castOf(id); return { id: id, name: c ? c.name : id }; });
     }
-    function rows(a) { return '<div class="hub-list">' + a.map(function (r, i) { return '<button type="button" class="hub-row" data-hub-w="' + i + '"><span><b>' + esc(r) + '</b></span></button>'; }).join('') + '</div>'; }
+    function rows(a, cols) {   // wishGame.buttons: true → 一顆一顆分開的按鈕（跟其他按鈕一樣）；cols: 2 = 兩欄（最後一顆單數時佔滿一行）
+      if (g.buttons) return '<div class="hub-wbtns' + (cols === 2 ? ' hub-wbtns2' : '') + '">' + a.map(function (r, i) { return '<button type="button" class="mg-sub" data-hub-w="' + i + '">' + esc(r) + '</button>'; }).join('') + '</div>';
+      return '<div class="hub-list">' + a.map(function (r, i) { return '<button type="button" class="hub-row" data-hub-w="' + i + '"><span><b>' + esc(r) + '</b></span></button>'; }).join('') + '</div>'; }
     var head = '<h3>' + esc(t.wish) + '</h3>', w = null;
-    function box(html, cls, on) {
+    function box(html, cls, on, noX) {
       if (w) w.remove();
-      w = pop(html, cls);
+      w = pop(html, cls, noX);
       w.addEventListener('click', function (e) { var b = e.target.closest('[data-hub-w],[data-hub-ok]'); if (b) on(b.dataset.hubW != null ? +b.dataset.hubW : -1); });
     }
     function next() {
-      var x = wishes()[0];
+      var all = wishes(), ns = names();
+      // mustAct: true = 猜完人就一定要選完動作才能離開（選動作時沒有 ✕）；中途關掉遊戲，下次直接回到選動作，不能重猜
+      var pend = g.mustAct && all.filter(function (y) { return S() && S().hasFlag(wishKey(y) + '_g'); })[0];
+      if (pend) { var pk = ns.filter(function (n) { return S().hasFlag(wishKey(pend) + '_gp_' + n.id); })[0]; act(pend, pk, S().hasFlag(wishKey(pend) + '_gok')); return; }
+      var x = g.random ? all[Math.floor(Math.random() * all.length)] : all[0];
       if (!x) { if (w) w.remove(); w = null; if (!wishes().length && !arguments.length) wishNone(); return; }
-      var ns = names();
       SFX('wish');
       box(head + '<div class="hub-tk hub-card-lines"><p>「' + esc(x.text || '') + '」</p></div><p class="hub-h">' + esc(g.ask || t.wishAsk) + '</p>' +
-        rows(ns.map(function (n) { return n.name; }).concat([g.dunno || t.wishDunno])), '', function (i) {
+        rows(ns.map(function (n) { return n.name; }).concat([g.dunno || t.wishDunno]), 2), '', function (i) {
         if (i < 0) return;
         var pick = ns[i], right = !!pick && pick.id === x.cast;
         SFX(right ? 'right' : 'wrong');
+        if (g.mustAct) { var k0 = wishKey(x); S().setFlag(k0 + '_g'); if (right) S().setFlag(k0 + '_gok'); if (pick) S().setFlag(k0 + '_gp_' + pick.id); }
+        act(x, pick, right);
+      });
+    }
+    function act(x, pick, right) {
         var acts = x.acts && x.acts.length ? x.acts : [{ text: g.none || t.wishNothing }];
         box(head + '<div class="hub-tk hub-card-lines"><p>' + esc(right ? (g.right || '') : (g.wrong || '')) + '</p>' + (x.hint ? '<p>' + esc(x.hint) + '</p>' : '') + '</div>' +
           '<p class="hub-h">' + esc(g.actAsk || t.wishActAsk) + '</p>' + rows(acts.map(function (a) { return a.text || ''; })), '', function (j) {
@@ -162,10 +173,9 @@
             if (left) next(1); else { if (w) w.remove(); w = null; render(); }
           }
           if (!a.result) { after(); return; }
-          box(head + '<div class="hub-tk hub-card-lines"><p>' + esc(a.result) + '</p></div>' + (left ? '<p class="hub-h">' + esc(fmt(g.more || t.wishMore, { n: left })) + '</p>' : '') +
+          box(head + '<div class="hub-tk hub-card-lines"><p>' + esc(a.result) + '</p></div>' + (left && g.more !== '' ? '<p class="hub-h">' + esc(fmt(g.more || t.wishMore, { n: left })) + '</p>' : '') +
             '<button type="button" class="hub-card-ok" data-hub-ok>' + esc(left ? (g.next || t.wishNext) : (g.end || t.wishEnd)) + '</button>', 'hub-card', function () { after(); });
-        });
-      });
+        }, !!g.mustAct);
     }
     next();
   }
@@ -240,15 +250,15 @@
     return w;
   }
   function SFX(k) { if (window.SOSHO_BGM) window.SOSHO_BGM.sfx(k); }   // 音效（data.js 的 game.sounds；沒寫就不響）
-  function pop(html, cls) {
+  function pop(html, cls, noX) {   // noX: true = 沒有 ✕，點外面也不會關（一定要選一個）
     SFX('pop');
     var w = document.createElement('div');
     w.className = 'hub-pop-wrap';
     if (H().noneCenter && /^<p class="hub-none">[^<]*<\/p>$/.test(html)) cls = (cls || '') + ' hub-solo';   // noneCenter: true = 只有一句話的方塊（例：將太郎睡著了。）字放在方塊正中間
-    var xb = '<button type="button" class="hub-x" data-hub-x aria-label="' + esc(T().close) + '">✕</button>';
+    var xb = noX ? '' : '<button type="button" class="hub-x" data-hub-x aria-label="' + esc(T().close) + '">✕</button>';
     if (H().closeBelow) { w.classList.add('hub-xbelow'); w.innerHTML = '<div class="hub-pop ' + (cls || '') + '">' + html + '</div>' + xb; }   // closeBelow: true = 叉叉放在方塊下方（不擋到右上角的星星）
     else w.innerHTML = '<div class="hub-pop ' + (cls || '') + '">' + xb + html + '</div>';
-    w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('[data-hub-x]')) w.remove(); });
+    w.addEventListener('click', function (e) { if (!noX && (e.target === w || e.target.closest('[data-hub-x]'))) w.remove(); });
     el.appendChild(w);
     return w;
   }
