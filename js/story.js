@@ -677,6 +677,21 @@
     cur.el.insertBefore(f, cur.el.querySelector('#vn-box'));
     void f.offsetWidth; f.classList.add('show');
   }
+  var bgBox = null;
+  function fitBox() {
+    var b = bgBox; if (!b) return;
+    var im = new Image();
+    im.onload = function () {
+      if (bgBox !== b) return;
+      var W = b.el.clientWidth, H = b.el.clientHeight, x = b.box[0], y = b.box[1], w = b.box[2], h = b.box[3];
+      if (!W || !H || !w || !h) return;
+      var k = Math.max(W / w, H / h);
+      b.el.style.backgroundSize = (im.naturalWidth * k) + 'px ' + (im.naturalHeight * k) + 'px';
+      b.el.style.backgroundPosition = (W / 2 - (x + w / 2) * k) + 'px ' + (H / 2 - (y + h / 2) * k) + 'px';
+    };
+    im.src = b.src;
+  }
+  window.addEventListener('resize', function () { fitBox(); });
   function setBg(src) {
     var bg = cur.el.querySelector('#vn-bg'), orig = src;
     if (mode === 'skip' && cur.bgSet && src !== cur.bg) setMode(null);   // 快轉：劇情中途換場景就取消
@@ -687,6 +702,10 @@
     document.getElementById('phone').classList.toggle('story-full', src !== 'phone' && src !== 'phone-dim');
     if (src === 'phone' || src === 'phone-dim' || src === 'black') src = '';
     bg.classList.remove('in'); void bg.offsetWidth;
+    // bg: "圖片 152,0,568,1009" = 只用照片的這一塊（左,上,寬,高，照片原本的像素）當背景，任何尺寸的畫面看起來都跟裁好的圖一樣（跟圖鑑共用同一張照片時用）
+    var box = null, m = src && /^(\S+)\s+(\d+),(\d+),(\d+),(\d+)$/.exec(src); if (m) { src = m[1]; box = [+m[2], +m[3], +m[4], +m[5]]; }
+    bgBox = box ? { el: bg, src: src, box: box } : null; bg.style.backgroundSize = ''; bg.style.backgroundPosition = '';
+    if (box) fitBox();
     bg.style.backgroundImage = src ? 'url("' + src + '")' : 'none';
     cur.bg = orig;   // 存檔用（記原本寫的，例如 "phone-dim"）
     bg.classList.add('in');
