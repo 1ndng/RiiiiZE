@@ -83,7 +83,7 @@
   function wishes() { return (H().wishes || []).filter(function (x, i) { return ok(x.if) && !(WG() && S() && S().hasFlag(wishKey(x, i))); }); }
   /* ---- 猜猜是誰的祈願（hub.wishGame，可不寫；沒寫 = 原本的祈願清單）----
    *   wishGame: { right: "猜對的一句", wrong: "猜錯／不知道的一句", dunno: "不知道", ask: "這是誰的祈願？", actAsk: "要怎麼做？",
-   *     more: "還有 {n} 則祈願"（寫 "" = 不顯示）, next: "繼續聽", end: "好",
+   *     more: "還有 {n} 則祈願", noMore: true（不顯示還有幾則）, next: "繼續聽", end: "好",
  *     random: true（已開放的祈願隨機出現，不照順序）, buttons: true（人名、動作改成一顆一顆分開的按鈕）,
    *     guess: ["m1", …]（可以猜的人，沒寫 = 所有祈願裡出現的人），
    *     goal: 3（猜對幾次＝完成）, doneFlag: "dog_open"（完成時記下的旗標）, doneCard: { title, lines, ok }（完成時跳出的方塊）,
@@ -173,7 +173,7 @@
             if (left) next(1); else { if (w) w.remove(); w = null; render(); }
           }
           if (!a.result) { after(); return; }
-          box(head + '<div class="hub-tk hub-card-lines"><p>' + esc(a.result) + '</p></div>' + (left && g.more !== '' ? '<p class="hub-h">' + esc(fmt(g.more || t.wishMore, { n: left })) + '</p>' : '') +
+          box(head + '<div class="hub-tk hub-card-lines"><p>' + esc(a.result) + '</p></div>' + (left && !g.noMore ? '<p class="hub-h">' + esc(fmt(g.more || t.wishMore, { n: left })) + '</p>' : '') +
             '<button type="button" class="hub-card-ok" data-hub-ok>' + esc(left ? (g.next || t.wishNext) : (g.end || t.wishEnd)) + '</button>', 'hub-card', function () { after(); });
         }, !!g.mustAct);
     }
