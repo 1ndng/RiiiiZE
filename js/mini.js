@@ -6,6 +6,7 @@
  *            // 人類型態不要被發現：一樣從地圖進（沒有劇情的地點）；按住往前走，放開躲到大樓後面
  *     catch: { bg: "images/bg/heaven.png", cost: 20, max: 3 },
  *            // 接住祈願：傾聽祈願沒有祈願時，「沒有人在祈禱」下面出現按鈕（label = 按鈕字）；換「好感度／親密值 +1」（看 hub.people 每個人的 stats）
+ *     run／catch 都可加 doneFlag: "旗標" = 能換的數值全部換完時記下這個旗標（例如任務的 done 用）
  *     text: { … }   // 畫面上的字（見 T_DEFAULT；SORT「遊戲裡所有的字」），寫了就蓋掉
  *   }
  *   星星每個遊戲分開存（中途離開也算）。 */
@@ -87,6 +88,8 @@
     L.appendChild(w);
     return w;
   }
+  // doneFlag: "旗標" = 這個小遊戲能換的數值全部換完時記下（任務的 done 可以用）
+  function doneFlag(cfg) { if (cfg && cfg.doneFlag && window.SOSHO && window.SOSHO.setFlag) window.SOSHO.setFlag(cfg.doneFlag); }
   function SFX(k, rate) { if (window.SOSHO_BGM) window.SOSHO_BGM.sfx(k, 0, rate); }   // 音效（data.js 的 game.sounds；沒寫就不響）
   function toast(L, s, k) {
     if (k) SFX(k);
@@ -252,6 +255,7 @@
         if (used >= max) { toast(L, T('full'), 'no'); return; }
         if (have < cost) { toast(L, fmt(T('short'), { n: cost - have }), 'no'); return; }
         b.stars = have - cost; b.got = used + 1; setBag('run', b);
+        if (b.got >= max) doneFlag(cfg);
         if (G() && G().addStat) G().addStat(st.kind || 'vars', st.id || 'close', 1);
         draw(); gotCard(L);
       }
@@ -440,6 +444,8 @@
         if (a.dataset.q !== 'y') return;
         var b2 = bag('catch'); b2.got = b2.got || {}; b2.stars = (b2.stars || 0) - cost; b2.got[id + '/' + kind] = (b2.got[id + '/' + kind] || 0) + 1; setBag('catch', b2);
         if (G() && G().addStat) G().addStat(kind, sx.id || id, 1);
+        var ppl = catchPeople(), g2 = b2.got;
+        if (ppl.every(function (p) { return p.st.every(function (x) { return (g2[p.c.id + '/' + x.kind] || 0) >= max; }); })) doneFlag(cfg);
         draw(); gotCard(L);
       });
     });
