@@ -78,3 +78,4 @@
 .mg-wal { gap: 10px; justify-content: center; }
 .mg-wal > span { flex: 1; justify-content: center; padding: 6px 10px; border-radius: 14px; background: rgba(255,255,255,.65); border: 1.2px solid var(--hl); }
 .mg-ic-s { width: 12px; height: 12px; vertical-align: -1px; }
+.mg-ic-d { width: .85em; height: 1em; vertical-align: -.12em; }

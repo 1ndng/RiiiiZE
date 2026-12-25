@@ -361,7 +361,7 @@
     var cfg = M().catch || {}, L = layer(cfg.bg || 'images/bg/heaven.png'), g = { L: L, stars: 0 };
     var ui = L.querySelector('.mg-ui'), world = L.querySelector('.mg-world'), Z = size(L);
     ui.innerHTML = '<div class="mg-hud"><div class="mg-pill mg-g"><span class="mg-ic">' + PSTAR + '</span> <span data-s>0</span></div></div>' +
-      '<div class="mg-tip mg-g mg-top">' + esc(T('catchTop')).replace('★', '<b class="mg-pk">★</b>').replace(esc(T('drop')), '<b class="mg-bl">' + esc(T('drop')) + '</b>') + '</div>' +
+      '<div class="mg-tip mg-g mg-top">' + esc(T('catchTop')).replace('★', '<b class="mg-pk">★</b>').replace(esc(T('drop')), '<b class="mg-bl">' + esc(T('drop')) + '</b>').replace('💧', '<span class="mg-ic mg-ic-d">' + DROP + '</span>') + '</div>' +   // 說明字寫 💧 = 換成遊戲裡的水滴圖
       '<div class="mg-btns"><div class="mg-tip mg-g mg-foot">' + esc(T('catchBottom')) + '</div></div>';
     var af = (H().forms || []).filter(function (x) { return x.id === (cfg.form || 'angel'); })[0];
     var aw = 100, ah = Math.round(aw * 760 / 495), ax = Z.w / 2 - aw / 2;
