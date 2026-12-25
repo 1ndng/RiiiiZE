@@ -652,7 +652,7 @@
         cur = list[+b.dataset.hubPin];
         [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.toggle('on', x === b); });
         var mk = miniKind(cur, o), ms = mk ? window.MINI.sheet(mk) : null;   // 型態小遊戲（hub.mini）：沒有劇情的地點 → 這個型態的小遊戲
-        sheet.innerHTML = '<b>' + esc(cur.name) + '</b>' + (cur.text ? '<p>' + esc(cur.text) + '</p>' : '') + (ms ? '<p class="hub-map-mini">' + esc(ms.text) + '</p>' : '') + '<button type="button" class="hub-map-go" data-hub-go' + (M.sheetBelow ? ' style="margin-top:auto"' : '') + '>' + esc(ms ? ms.go : t.mapGo) + '</button>';
+        sheet.innerHTML = '<b>' + esc(cur.name) + '</b>' + (cur.text ? '<p>' + esc(cur.text) + '</p>' : '') + (ms && String(ms.text || '').trim() ? '<p class="hub-map-mini">' + esc(ms.text) + '</p>' : '') + '<button type="button" class="hub-map-go" data-hub-go' + (M.sheetBelow ? ' style="margin-top:auto"' : '') + '>' + esc(ms ? ms.go : t.mapGo) + '</button>';
         sheet.hidden = false; toast.hidden = true; return;
       }
       if (e.target.closest('[data-hub-go]') && cur) {
