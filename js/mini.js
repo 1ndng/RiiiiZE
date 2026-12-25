@@ -104,7 +104,8 @@
   function countdown(L, title, lines, done) {
     var ui = L.querySelector('.mg-ui');
     var tip = document.createElement('div'); tip.className = 'mg-tip mg-g mg-help';
-    tip.innerHTML = '<b>' + esc(title) + '</b><span>' + [].concat(lines || []).map(function (l) { return esc(l).replace(/💧/g, '<span class="mg-ic mg-ic-d">' + DROP + '</span>'); }).join('<br>') + '</span>';
+    tip.innerHTML = '<b>' + esc(title) + '</b><span>' + [].concat(lines || []).map(function (l) { var h = esc(l); if ((M() || {}).helpMarks) h = h.replace(/★/g, '<b class="mg-pk">★</b>');   // helpMarks: true = 倒數說明裡的 ★ 也上粉紅色
+      return h.replace(/💧/g, '<span class="mg-ic mg-ic-d">' + DROP + '</span>'); }).join('<br>') + '</span>';
     var big = document.createElement('div'); big.className = 'mg-big';
     ui.appendChild(tip); ui.appendChild(big);
     var n = 3;
