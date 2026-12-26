@@ -224,7 +224,7 @@
   function show() {
     // 劇情播到一半就關掉／存檔：按「繼續」或讀檔後從那一句接著播，播完才回主畫面
     var rs = window.STORY && window.STORY.pending && window.STORY.pending();
-    if (rs) { hide(); window.STORY.resume(rs, function () { show(); }); return; }
+    if (rs) { hide(); window.STORY.resume(rs, function () { show(); againIf(); }); return; }
     if (!el) {
       el = document.createElement('div');
       el.className = 'hub';
@@ -695,7 +695,7 @@
           if (mk2) { w.remove(); window.MINI.start(mk2, { bg: p.bg, place: p.name, back: function (played) { if (played && ((H().mini || {})[mk2] || {}).onePlace) miniAt(mk2, true); if (played && +((H().mini || {})[mk2] || {}).sceneSlots) rollAt(mk2, true); openMap(); } }); return; }   // played = 玩完（不是中途離開）
           var rs2 = !sc && rollStory(p, o);
           if (rs2) { fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(rs2.sc.id, function () { show(); rollAt(rs2.k, true); openMap(); }); }); return; }
-          if (sc) { if (p.card) { var s4 = load(); s4.cardSeen = s4.cardSeen || {}; s4.cardSeen[p.id] = 1; store(s4); } fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); if (sc.thenCard && p.card) popCard(p.card, function () {}); else if (!sc.toHub) openMap(); }); }); return; }   // scenes 裡寫 toHub: true = 劇情結束回主畫面（不再打開地圖）；thenCard: true = 劇情結束跳出這個地點的 card（按 OK 回主畫面）
+          if (sc) { if (p.card) { var s4 = load(); s4.cardSeen = s4.cardSeen || {}; s4.cardSeen[p.id] = 1; store(s4); } fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); if (againIf()) return; if (sc.thenCard && p.card) popCard(p.card, function () {}); else if (!sc.toHub) openMap(); }); }); return; }   // scenes 裡寫 toHub: true = 劇情結束回主畫面（不再打開地圖）；thenCard: true = 劇情結束跳出這個地點的 card（按 OK 回主畫面）
           if (hasCard(p)) { var s3 = load(); s3.cardSeen = s3.cardSeen || {}; s3.cardSeen[p.id] = 1; store(s3); w.remove(); render(); popCard(p.card, function () { if (p.cardBack === 'map') openMap(); }); return; }   // cardBack: "map" = 按 OK 後回到地圖   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
           toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
         }, dog ? 650 : 0);
@@ -707,7 +707,7 @@
 
   /* 開場劇情播完、第一次進主畫面：依序跳出說明方塊（hub.introCards: [ { title, lines: [...] } ]），點一下換下一張 */
   function cards() {
-    var list = [].concat(H().introCards || []), i = 0;
+    var list = [].concat(H().introCards || []).filter(function (c) { return c && (!c.if || ok(c.if)); }), i = 0;
     if (!list.length) return;
     if (S().hasFlag('hub_cards')) { againCards(); return; }
     (function next() {
@@ -716,8 +716,13 @@
     })();
   }
   // again: true = 說明方塊跑完之後，每次進主畫面都再跳出這張（例如「施工中」：按 OK 回標題頁，按「繼續」又回到這張）
-  function againCards() {
-    var list = [].concat(H().introCards || []).filter(function (c) { return c && c.again; }), i = 0;
+  // if: 條件 = 條件成立才跳（例如看完某段劇情才出現的「施工中」）；這種卡片在劇情結束回到主畫面時也會跳（onlyIf = 只跳有 if 的）
+  function againIf() {
+    if (![].concat(H().introCards || []).some(function (c) { return c && c.again && c.if && ok(c.if); })) return false;
+    againCards(true); return true;
+  }
+  function againCards(onlyIf) {
+    var list = [].concat(H().introCards || []).filter(function (c) { return c && c.again && (c.if ? ok(c.if) : !onlyIf); }), i = 0;
     (function next() { if (i < list.length) popCard(list[i++], next); })();
   }
   /* hub.gates: [ { id, if: 條件, title, lines: [...], buttons: [ { text, scene: "劇情 id", card: { title, lines } } ] } ]
