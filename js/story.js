@@ -161,6 +161,38 @@
   // bg = 這段劇情的預設背景（例如日程的背景）；沒給就用 data.js 的 storyBg；劇情裡寫 { bg } 會換掉
   // 看過的劇情（給「劇情回想」用）：記在 riiiizeReplay，重新開始、時間循環都不會清掉
   var REPLAY_KEY = 'riiiizeReplay';   // 不能叫 RKEY：下面「劇情中存檔」也有一個 RKEY，會蓋掉這個
+  /* part：借別段劇情的一部分來播（不用複製台詞）
+   *   { "part": ["fest", "confess_m2", "after_m2"], "if": 條件, "at": { "yes_m2": [步驟…] }, "noFlags": true }
+   *   = 播 fest 從標記 confess_m2 到 after_m2 之前；if 不成立就跳過；at = 經過那個標記後多做的步驟；noFlags = 不記原本的旗標
+   *   標記會改名（同一段借兩次也不會撞名），劇情回想照原本那段劇情的標記記 */
+  var partNo = 0;
+  function expandParts(steps) {
+    var out = [];
+    steps.forEach(function (st) {
+      if (!st || !st.part) { out.push(st); return; }
+      var pt = [].concat(st.part), src = pt[0], all = (D().scenes || {})[src] || [], n = ++partNo, pre = 'p' + n + ':';
+      var lb = function (nm, d) { if (nm == null) return d; for (var k = 0; k < all.length; k++) if (all[k].label === nm) return k; return d; };
+      var seg = all.slice(lb(pt[1], 0), lb(pt[2], all.length)), names = {};
+      seg.forEach(function (x) { if (x && x.label != null) names[x.label] = 1; });
+      if (pt[2] != null) names[pt[2]] = 1;
+      var rn = function (g) { return g != null && names[g] ? pre + g : g; };
+      var skip = pre + '__skip';
+      if (st['if'] != null) out.push({ 'if': { not: st['if'] }, goto: skip });
+      seg.forEach(function (x) {
+        var y = JSON.parse(JSON.stringify(x));
+        if (y.label != null) { y._lbl = y.label; y._src = src; y.label = pre + y.label; }
+        if (y.goto) y.goto = rn(y.goto);
+        if (y.choices) y.choices.forEach(function (c) { if (c.goto) c.goto = rn(c.goto); if (st.noFlags) delete c.flag; });
+        if (st.noFlags) delete y.flag;
+        if (y.ending) return;
+        out.push(y);
+        if (x.label != null && st.at && st.at[x.label]) [].concat(st.at[x.label]).forEach(function (a) { out.push(a); });
+      });
+      if (pt[2] != null) out.push({ label: pre + pt[2], _lbl: pt[2], _src: src });
+      out.push({ label: skip });
+    });
+    return out;
+  }
   function remembered() { try { return JSON.parse(localStorage.getItem(REPLAY_KEY)) || {}; } catch (e) { return {}; } }
   function rememberAt(k) { var r = remembered(); r[k] = Date.now(); try { localStorage.setItem(REPLAY_KEY, JSON.stringify(r)); } catch (e) {} }   // 標記：記最後一次經過的時間（回想時可以挑最近看過的版本）
   function remember(id) { var r = remembered(); if (r[id]) return; r[id] = 1; try { localStorage.setItem(REPLAY_KEY, JSON.stringify(r)); } catch (e) {} }
@@ -177,7 +209,8 @@
   }
   // opts.replay = 回想：不套用效果、不記旗標、不能存檔、遇到結局就停（設定 → 劇情回想、結局圖鑑）
   function play(id, done, resume, bg, opts) {
-    var steps = (resume && resume.steps) || (opts && opts.steps) || (D().scenes || {})[id];   // opts.steps = 回想一段（replayPart）
+    var steps = (resume && resume.steps) || (opts && opts.steps) || (D().scenes || {})[id];
+    if (!(resume && resume.steps) && steps && steps.some(function (st) { return st && st.part; })) steps = expandParts(steps);   // opts.steps = 回想一段（replayPart）
     var replay = !!(opts && opts.replay);
     if (!steps || !steps.length || cur) { done && done(); return; }
     // 沒有對話框劇情的遊戲（game.features.story: false）：所有劇情直接跳過
@@ -255,8 +288,8 @@
       if (!resumed && !ok(s.if)) continue;
       if (s.wishIs && s.wishIs !== cur.wishKind) continue;   // 許願之後：wishIs: "aff" / "pair" = 只在選了那種願望時播
       if (s.end) break;
-      if (s.ending) { if (!cur.replay) cur.ending = s.ending; break; }   // 進入結局（js/ending.js）；回想時只停下來
-      if (s.label != null && s.text == null) { if (!cur.replay && !resumed) rememberAt(cur.id + '#' + s.label); continue; }   // 經過的標記也記起來（劇情回想可以只列一段：hub.replayList）
+      if (s.ending) { if (!cur.replay) { cur.ending = s.ending; cur.endingAfter = s.after || null; } break; }   // after: "hub" = 結局卡看完回主畫面（不回標題）   // 進入結局（js/ending.js）；回想時只停下來
+      if (s.label != null && s.text == null) { if (!cur.replay && !resumed) rememberAt((s._src || cur.id) + '#' + (s._lbl || s.label)); continue; }   // 經過的標記也記起來（劇情回想可以只列一段：hub.replayList）
       // 劇情中換音樂：{ music: "anotherlife" }（data.js 的 game.music 裡的名字）；{ music: null } = 換回原本的背景音樂（劇情結束也會自動換回）
       if ('music' in s) { cur.music = s.music; if (s.text == null && !s.choices && !s.bg && !s.wait) continue; }
       // 劇情中畫面中間淡入一張圖（{ figure: "圖", figureGlow: true = 用主畫面型態圖的描邊效果 }；{ figure: null } = 淡出）
@@ -807,7 +840,7 @@
     setTimeout(function () { c.el.remove(); }, 400);
     if (S()) S().setDarkStatus(false);
     // 這段劇情進入結局 → 結局播完、玩家按「繼續」後才接著往下
-    if (c.ending && window.ENDING) { window.ENDING.run(c.ending, c.done); return; }
+    if (c.ending && window.ENDING) { window.ENDING.run(c.ending, c.done, c.endingAfter ? { after: c.endingAfter } : null); return; }
     c.done && c.done();
   }
 
@@ -1058,6 +1091,7 @@
     // 設定：改名字、改稱呼（稱呼寫空的 = 跟名字一樣）
     setNick: function (v) { var pl = load(PKEY, {}) || {}; v = String(v || '').trim(); if (v && v !== pl.name) pl.nick = v; else delete pl.nick; store(PKEY, pl); },
     // 回想：replay(劇情id, 播完, 背景)；seenScenes() = 看過的劇情 { id: 1 }（包含這一輪的 scene_ 旗標）
+    seen: function (k) { return !!remembered()[k] || (!/#/.test(k) && !!(window.SOSHO && window.SOSHO.hasFlag && window.SOSHO.hasFlag('scene_' + k))); },
     replay: function (id, done, bg) { play(id, done, null, bg, { replay: true }); },
     // 回想一段：parts = [["從哪個標記", "到哪個標記（不含）"], ...]（null = 開頭／結尾）；段落裡的「條件跳轉」拿掉（已經選好哪一段），跳到段落外 = 結束
     replayPart: function (id, parts, done, bg) {

@@ -450,6 +450,7 @@
   }
   function catchEnd(L, g, o) {
     var cfg = M().catch || {}, cost = +cfg.cost || 20, max = cfg.max != null ? +cfg.max : 3;
+    if (cfg.noMaxIf != null && G() && G().check && G().check(cfg.noMaxIf)) max = Infinity;   // noMaxIf：這個條件成立時可以無上限兌換（例如看過結局後）
     var w = card(L, '', 'mg-tall');
     function draw() {
       var b = bag('catch'), got = b.got || {}, have = b.stars || 0, ppl = catchPeople();
@@ -459,7 +460,7 @@
           '<p class="hub-h">' + esc(T('pick')) + esc(fmt(T('catchPick'), { n: cost })).replace('★', '<span class="mg-ic mg-ic-s">' + PSTAR + '</span>') + '</p><div class="hub-list mg-scroll">' + ppl.map(function (p) {
             return '<div class="mg-prow">' + (p.pic ? '<img src="' + esc(p.pic) + '" alt="" style="object-position:50% ' + (p.y != null && p.y !== '' ? +p.y : 30) + '%">' : '') + '<b>' + esc(p.c.short || p.c.name) + '</b>' + p.st.map(function (x) {
               var n = got[p.c.id + '/' + x.kind] || 0;
-              return '<button type="button" class="mg-chip' + (n >= max || have < cost ? ' off' : '') + '" data-mg-p="' + esc(p.c.id) + '" data-mg-k="' + esc(x.kind) + '">' + esc(x.label) + ' +1<small>' + n + '/' + max + '</small></button>';
+              return '<button type="button" class="mg-chip' + (n >= max || have < cost ? ' off' : '') + '" data-mg-p="' + esc(p.c.id) + '" data-mg-k="' + esc(x.kind) + '">' + esc(x.label) + ' +1<small>' + n + (max === Infinity ? '' : '/' + max) + '</small></button>';
             }).join('') + '</div>';
           }).join('') + '</div>') +
         '<div class="mg-two"><button type="button" class="hub-card-ok" data-mg-x="again">' + esc(T('again')) + '</button><button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('toHub')) + '</button></div>';

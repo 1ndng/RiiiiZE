@@ -39,8 +39,9 @@
 
   var running = false, curMusic = null;   // music: "game.music 的名字" = 結局畫面放這首（只有 music.all 的遊戲用得到；沒寫 = 照原本）
   // done = 按「繼續」之後要做的事（讓這一天接著跑下去）
-  function run(id, done) {
+  function run(id, done, opt) {
     var en = E()[id];
+    if (en && opt && opt.after) en = Object.assign({}, en, { after: opt.after });   // 劇情的 ending 步驟寫 after（例如 "hub"）= 這次照這個
     if (!en || running) { done && done(); return; }
     running = true; curMusic = en.music || null;
     if (S()) S().setFlag('ending_' + id);
@@ -107,6 +108,11 @@
       document.getElementById('phone').classList.remove('end-nobar');
       // after: "loop" = 時間循環：存一個檔，回到 9/1 重新過這一年（js/game.js 的 newLoop）
       if (en.after === 'loop') { running = false; window.GAME.newLoop(); return; }
+      if (en.after === 'hub') {   // 回主畫面（結局後的收集：看完結局卡回到主畫面繼續玩）
+        if (S()) S().setDarkStatus(false);
+        running = false; el.classList.remove('show'); setTimeout(function () { el.remove(); }, 600);
+        done && done(); return;
+      }
       if (en.after === 'title' && window.TITLE) {   // 回到標題頁；按「繼續」回到主畫面，遊戲照常可以玩（不鎖住）
         try { localStorage.setItem('riiiize-roundend', '1'); } catch (e) {}   // 這一輪看過結局了（title.endAsk 用；重新開始時跟著清掉）
         if (S()) S().setDarkStatus(false);

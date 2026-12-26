@@ -389,6 +389,10 @@
     if (c.stayed) for (var sk in c.stayed) if (!cmp(window.SOSHO && window.SOSHO.stayed ? window.SOSHO.stayed(sk) : 0, c.stayed[sk])) return false;   // stayed: { photo_p3: ">=10" } 總共停了幾秒
     if (c.before != null && ![].concat(c.before).every(function (f) { return !!memory()[f]; })) return false;      // before: "旗標" = 以前某一輪有過
     if (c.notBefore != null && [].concat(c.notBefore).some(function (f) { return !!memory()[f]; })) return false;                     // loop: ">=2" = 第二輪以後   // awakeCount: ">=3" = 已經覺醒幾位
+    // seen: "劇情#標記" 或 ["fest#yes_m2", …] = 這些都看過（劇情回想的紀錄，每一輪一起算；劇情 id 本身 = 整段播完過）
+    if (c.seen != null && ![].concat(c.seen).every(function (k) { return !!(window.STORY && window.STORY.seen && window.STORY.seen(k)); })) return false;
+    // gotEnding: "end_m1" 或 [...] = 這些結局拿過（結局圖鑑，每一輪一起算）
+    if (c.gotEnding != null) { var eg = ((window.ENDING && window.ENDING.gallery ? window.ENDING.gallery() : {}) || {}).endings || {}; if (![].concat(c.gotEnding).every(function (k) { return !!eg[k]; })) return false; }
     if (c.any && !c.any.some(check)) return false;
     if (c.not && check(c.not)) return false;
     if (c.chance != null && !chanceOk(c)) return false;   // 機率放最後：其他條件都成立才抽
