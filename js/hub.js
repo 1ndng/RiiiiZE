@@ -219,6 +219,7 @@
         (forms().length > 1 ? '<button type="button" class="hub-btn hub-sw" data-hub="change"><b>' + esc(t.change) + '</b>' +
           (hints() ? '<small>' + esc(t.changeSub || forms().map(function (x) { return x.name; }).join('・')) + '</small>' : '') + (alertOther ? '<i class="hub-dot"></i>' : '') + '</button>' : '') +
       '</div>';
+    if (H().gates) setTimeout(gates, 0);
   }
   function show() {
     // 劇情播到一半就關掉／存檔：按「繼續」或讀檔後從那一句接著播，播完才回主畫面
@@ -259,7 +260,7 @@
     var xb = noX ? '' : '<button type="button" class="hub-x" data-hub-x aria-label="' + esc(T().close) + '">✕</button>';
     if (H().closeBelow) { w.classList.add('hub-xbelow'); w.innerHTML = '<div class="hub-pop ' + (cls || '') + '">' + html + '</div>' + xb; }   // closeBelow: true = 叉叉放在方塊下方（不擋到右上角的星星）
     else w.innerHTML = '<div class="hub-pop ' + (cls || '') + '">' + xb + html + '</div>';
-    w.addEventListener('click', function (e) { if (!noX && (e.target === w || e.target.closest('[data-hub-x]'))) w.remove(); });
+    w.addEventListener('click', function (e) { if (!noX && (e.target === w || e.target.closest('[data-hub-x]'))) { w.remove(); if (H().gates) setTimeout(gates, 0); } });
     el.appendChild(w);
     return w;
   }
@@ -602,14 +603,40 @@
     return list.filter(function (x) { return x && x.name && ok(x.if); });
   }
   // 地點有還沒看過的東西：條件成立、沒看過的劇情，或還沒打開過的 card
-  function placeNew(p) { return !!placeScene(p) || !!(p.card && !(load().cardSeen || {})[p.id]); }
+  function placeNew(p) { return !!placeScene(p) || !!(p.card && !(load().cardSeen || {})[p.id]) || !!rollStory(p); }
   // cardOnce: true = card 只跳一次（看過之後這個地點就當作沒東西：這裡沒有人／小遊戲）
   function hasCard(p) { return !!(p.card && !(p.cardOnce && (load().cardSeen || {})[p.id])); }
   function miniKind(p, o) {
     if (o || !p || !window.MINI || !window.MINI.on() || placeScene(p) || hasCard(p)) return null;
     var k = window.MINI.forForm(form().id), c = k && (H().mini || {})[k];
     if (c && c.onePlace && miniAt(k) !== p.id) return null;   // onePlace: true = 一次只出現在一個沒劇情的地點（玩完換地方）
+    if (c && +c.sceneSlots && rollAt(k).indexOf(p.id) >= 0) return null;   // 這一輪輪到放小插曲的地點 → 不能玩小遊戲
     return k;
+  }
+  /* 小遊戲和地點小插曲輪流（hub.mini.<種類>.sceneSlots: 3）：
+   *   地點寫 miniScenes: { run: ["劇情 id" 或 { id, if }] } = 這個型態在這裡的小插曲（每次播一則沒看過的，順序隨機）
+   *   每一輪隨機挑 sceneSlots 個還有小插曲的地點放小插曲（紅點、按鈕跟有劇情時一樣），其他沒劇情的地點玩小遊戲
+   *   看完一則小插曲或玩完一次小遊戲 → 重新抽；小插曲都看完的地點之後只能玩小遊戲 */
+  function miniStory(p, k) {
+    return [].concat(((p && p.miniScenes) || {})[k] || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
+      .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && !seen(x.id); });
+  }
+  function rollAt(k, again) {
+    var c = (H().mini || {})[k] || {}, n = +c.sceneSlots || 0, st = load(), r = (st.miniRoll || {})[k];
+    var cand = mapPlaces().filter(function (p) { return !placeScene(p) && !hasCard(p) && miniStory(p, k).length; }).map(function (p) { return p.id; });
+    if (!again && Array.isArray(r)) { r = r.filter(function (id) { return cand.indexOf(id) >= 0; }); if (r.length || !cand.length) return r; }
+    var pick = cand.slice(), out = [];
+    while (pick.length && out.length < n) out.push(pick.splice(Math.floor(Math.random() * pick.length), 1)[0]);
+    st.miniRoll = st.miniRoll || {}; st.miniRoll[k] = out; store(st);
+    return out;
+  }
+  // 現在的型態在這個地點有輪到的小插曲 → { k, sc }
+  function rollStory(p, o) {
+    if (o || !p || !window.MINI || !window.MINI.on() || placeScene(p) || hasCard(p)) return null;
+    var k = window.MINI.forForm(form().id), c = k && (H().mini || {})[k];
+    if (!c || !+c.sceneSlots || rollAt(k).indexOf(p.id) < 0) return null;
+    var L = miniStory(p, k); if (!L.length) return null;
+    return { k: k, sc: L[Math.floor(Math.random() * L.length)] };
   }
   // 小遊戲現在在哪個地點：記在 st.miniAt；那裡不能玩了（有劇情了）或 again = 玩完 → 從其他沒劇情的地點隨機挑一個
   function miniAt(k, again) {
@@ -664,7 +691,9 @@
         if (dog) { dog.style.left = ((+p.x || 50) + ((+p.x || 50) > 80 ? -12 : 12)) + '%'; dog.style.top = ((+p.y || 50) - 5) + '%'; }
         setTimeout(function () {
           if (o) { host.remove(); if (o.done) o.done(p.id); return; }
-          if (mk2) { w.remove(); window.MINI.start(mk2, { bg: p.bg, place: p.name, back: function (played) { if (played && ((H().mini || {})[mk2] || {}).onePlace) miniAt(mk2, true); openMap(); } }); return; }   // played = 玩完（不是中途離開）
+          if (mk2) { w.remove(); window.MINI.start(mk2, { bg: p.bg, place: p.name, back: function (played) { if (played && ((H().mini || {})[mk2] || {}).onePlace) miniAt(mk2, true); if (played && +((H().mini || {})[mk2] || {}).sceneSlots) rollAt(mk2, true); openMap(); } }); return; }   // played = 玩完（不是中途離開）
+          var rs2 = !sc && rollStory(p, o);
+          if (rs2) { fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(rs2.sc.id, function () { show(); rollAt(rs2.k, true); openMap(); }); }); return; }
           if (sc) { if (p.card) { var s4 = load(); s4.cardSeen = s4.cardSeen || {}; s4.cardSeen[p.id] = 1; store(s4); } fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); if (sc.thenCard && p.card) popCard(p.card, function () {}); else if (!sc.toHub) openMap(); }); }); return; }   // scenes 裡寫 toHub: true = 劇情結束回主畫面（不再打開地圖）；thenCard: true = 劇情結束跳出這個地點的 card（按 OK 回主畫面）
           if (hasCard(p)) { var s3 = load(); s3.cardSeen = s3.cardSeen || {}; s3.cardSeen[p.id] = 1; store(s3); w.remove(); render(); popCard(p.card, function () { if (p.cardBack === 'map') openMap(); }); return; }   // cardBack: "map" = 按 OK 後回到地圖   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
           toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
@@ -689,6 +718,24 @@
   function againCards() {
     var list = [].concat(H().introCards || []).filter(function (c) { return c && c.again; }), i = 0;
     (function next() { if (i < list.length) popCard(list[i++], next); })();
+  }
+  /* hub.gates: [ { id, if: 條件, title, lines: [...], buttons: [ { text, scene: "劇情 id", card: { title, lines } } ] } ]
+   *   條件第一次成立時（回到主畫面、沒有別的方塊時）跳出一次；按鈕：scene = 播這段劇情、card = 跳出這個方塊、都沒寫 = 關掉 */
+  function gates() {
+    if (!el || el.hidden || !S() || phone().querySelector('.hub-pop-wrap')) return;
+    var g = [].concat(H().gates || []).filter(function (x) { return x && x.id && !S().hasFlag('gate_' + x.id) && x.if && ok(x.if); })[0];
+    if (!g) return;
+    S().setFlag('gate_' + g.id);
+    var bs = [].concat(g.buttons || [{ text: 'OK' }]);
+    var w = pop((g.title ? '<h3>' + esc(g.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(g.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
+      bs.map(function (b, i) { return '<button type="button" class="hub-card-ok" data-hub-gate="' + i + '"' + (i ? ' style="margin-top:10px"' : '') + '>' + esc(b.text || 'OK') + '</button>'; }).join(''), 'hub-card', true);
+    w.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hub-gate]'); if (!b) return;
+      var x = bs[+b.dataset.hubGate] || {}; w.remove();
+      if (x.scene && (D().scenes || {})[x.scene] && window.STORY) { fade(function () { hide(); window.STORY.play(x.scene, function () { show(); }); }); return; }
+      if (x.card) { popCard(x.card, function () { render(); }); return; }
+      render();
+    });
   }
   function popCard(c, next) {
     var w = pop((c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
