@@ -204,6 +204,8 @@
     else { void el.offsetWidth; el.classList.add('show'); }
     if (S()) S().setDarkStatus(true);
     cur = { id: id, steps: steps, i: 0, el: el, log: [], done: done, replay: replay, hold: !!(opts && opts.hold) };
+    // title.preloadFirst（讀取條只載一開始用到的）：劇情一開始就先載這段裡的圖，換背景、CG 時不會慢一下才出現
+    if ((D().title || {}).preloadFirst) steps.forEach(function (st) { [st && st.bg, st && st.image].forEach(function (u) { if (typeof u === 'string' && /\.(png|jpe?g|gif|webp)(\s|\?|$)/i.test(u)) { var im = new Image(); im.src = u.split(/\s/)[0]; } }); });
     setBg(bg || D().storyBg || '');   // 預設背景：日程的背景 → data.js 的 storyBg；劇情裡寫 { bg } 會換掉
     if (resume) {
       cur.i = resume.at || 0; cur.log = resume.log || []; cur.resuming = true;
