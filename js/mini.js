@@ -25,7 +25,7 @@
   var T_DEFAULT = {
     me: '我', drop: '水滴', pause: '暫停中', resume: '繼續', leave: '離開', leaveAsk: '要離開嗎？星星不會不見。', leaveOk: '離開', leaveNo: '再想想',
     go: '開始！', short: '還差 {n} 顆', full: '兌換完畢', got: '兌換完成！', gotOk: 'OK', noYet: '現在還無法兌換喔',
-    again: '再玩一次', toMap: '回地圖', toHub: '回主畫面', thisRun: '', have: '共持有', runThisRun: '', runHave: '共持有', pick: '兌換商店',
+    again: '再玩一次', toMap: '回地圖', toHub: '回主畫面', thisRun: '', have: '共持有', runThisRun: '', runHave: '共持有', pick: '兌換商店', shopTitle: '兌換小舖', shopClose: '關閉',
     runSheet: '這裡暫時沒有人。', runBest: '最高紀錄 {n} m', runGo: '汪！出去跑跑',
     runTitle: '★ {place} ★', runHelp: '點擊「跳起」或「蹲下」避開障礙物，並收集星星。撞到就結束。',
     jump: '跳起', jumpSub: '', duck: '蹲下', duckSub: '', newBest: '新紀錄！',
@@ -234,7 +234,9 @@
     var w = card(L, '');
     function draw() {
       var b = bag('run'), used = b.got || 0, left = max - used, have = b.stars || 0;
-      w.querySelector('.hub-pop').innerHTML = '<h3>' + esc(T('runEnd')) + '</h3><div class="hub-tk hub-card-lines"><p>' + esc(fmt(T('runLine'), { n: Math.floor(g.dist), best: b.best || 0 })) + '</p></div>' + wallet(g.stars, have, 'run') +
+      w.querySelector('.hub-pop').innerHTML = (o.shop   // o.shop = 從地圖直接打開兌換小舖（不用先玩）
+          ? '<h3>' + esc(T('shopTitle')) + '</h3><div class="mg-wal"><span>' + esc(T('runHave')) + ' <b data-mg-have>' + have + '</b> <span class="mg-ic">' + STAR + '</span></span></div>'
+          : '<h3>' + esc(T('runEnd')) + '</h3><div class="hub-tk hub-card-lines"><p>' + esc(fmt(T('runLine'), { n: Math.floor(g.dist), best: b.best || 0 })) + '</p></div>' + wallet(g.stars, have, 'run')) +
         (function () {
           var cgLeft = cfg.cgs && cfg.cgs.length ? Math.max(0, cfg.cgs.length - (b.cg || 0)) : -1;   // cgs：可以換的 CG（還沒做好；沒寫 = 不算張數）
           if (left <= 0 && cgLeft === 0) return '<div class="hub-tk hub-card-lines"><p>' + esc(T('runAll')) + '</p></div>';
@@ -243,14 +245,15 @@
             row('data-mg-x="stat"', T('runStat'), sub(left, have >= cost, cost - have) || fmt(T('runStatSub'), { n: used, max: max }), cost, left <= 0 || have < cost) +
             row('data-mg-x="cg"', T('runCg'), sub(cgLeft < 0 ? 1 : cgLeft, have >= cgCost, cgCost - have) || (cgLeft > 0 ? fmt(T('runCgSub'), { n: cgLeft }) : ''), cgCost, cgLeft === 0 || have < cgCost) + '</div>';
         })() +
-        '<div class="mg-two"><button type="button" class="hub-card-ok" data-mg-x="again">' + esc(T('again')) + '</button><button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('toMap')) + '</button></div>';
+        (o.shop ? '<button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('shopClose')) + '</button>'
+          : '<div class="mg-two"><button type="button" class="hub-card-ok" data-mg-x="again">' + esc(T('again')) + '</button><button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('toMap')) + '</button></div>');
     }
     draw();
     w.addEventListener('click', function (e) {
       var k = e.target.closest('[data-mg-x]'); if (!k) return;
       var x = k.dataset.mgX, b = bag('run'), have = b.stars || 0, used = b.got || 0;
       if (x === 'again') { L.remove(); run(o); return; }
-      if (x === 'back') { L.remove(); o.back && o.back(true); return; }
+      if (x === 'back') { L.remove(); o.back && o.back(!o.shop); return; }
       if (x === 'cg') {
         // cgs: ["CG 圖鑑裡的 id", ...] = 依序可以換的 CG；沒寫 = 還不能換
         var cl = [].concat(cfg.cgs || []), got = b.cg || 0;
@@ -381,6 +384,8 @@
           L.remove(); if (k.dataset.mgX === 'again') hide(o); else if (o.back) o.back(true);   // true = 玩完了（地圖可以換地方）
         });
         // 拿到 CG：另外跳出「★ 跟蹤成功 ★／圖／1/3／OK」，按 OK 再看到原本的成功卡片
+        // hide.cgNoWin: true = 有拿到 CG 時不再跳「跟蹤成功」那個方塊，按 OK 直接回地圖
+        if (cgHtml && cfg.cgNoWin) { w.remove(); var cw0 = card(L, cgHtml); cw0.addEventListener('click', function (e) { if (e.target.closest('[data-mg-ok]')) { L.remove(); if (o.back) o.back(true); } }); return; }
         if (cgHtml) { var cw = card(L, cgHtml); cw.addEventListener('click', function (e) { if (e.target.closest('[data-mg-ok]')) cw.remove(); }); }
       }, 500);
     }
@@ -489,5 +494,13 @@
     if (kind === 'catch' && M().catch) { catcher(o); return true; }
     return false;
   }
-  window.MINI = { on: function () { return !!M(); }, forForm: forForm, sheet: sheet, start: start };
+    // 兌換小舖（地圖還沒選地點時的按鈕，hub.map.shopBtn）：這個型態的小遊戲有兌換的才有（目前是狗型態賽跑）
+  function canShop(formId) { return forForm(formId) === 'run'; }
+  function shop(formId, o) {
+    if (!canShop(formId)) return false;
+    var L = document.createElement('div'); L.className = 'hub mg-host mg-shop-host'; phone().appendChild(L);
+    runEnd(L, { dist: 0, stars: 0 }, { shop: true, back: (o || {}).back });
+    return true;
+  }
+  window.MINI = { on: function () { return !!M(); }, forForm: forForm, sheet: sheet, start: start, canShop: canShop, shop: shop };
 })();

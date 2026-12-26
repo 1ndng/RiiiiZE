@@ -703,10 +703,13 @@
     SFX('map');
     if (!o) w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('[data-hub-x]')) setTimeout(render, 0); });   // 關掉地圖 → 主畫面按鈕的紅點重新算
     var sheet = w.querySelector('.hub-map-sheet'), toast = w.querySelector('.hub-map-toast'), dog = w.querySelector('.hub-map-me'), cur = null;
-    function idle() { if (M.sheetBelow) { sheet.hidden = false; sheet.innerHTML = '<p>' + esc(M.pick || '') + '</p>'; } }
+    // map.shopBtn: "兌換小舖" = 還沒選地點時，下面的框裡多一個按鈕，直接打開這個型態小遊戲的兌換（不用先玩）
+    var shopOk = !o && M.shopBtn && window.MINI && window.MINI.canShop && window.MINI.canShop(form().id);
+    function idle() { if (M.sheetBelow) { sheet.hidden = false; sheet.innerHTML = '<p>' + esc(M.pick || '') + '</p>' + (shopOk ? '<button type="button" class="hub-map-go" data-hub-shop style="margin-top:auto">' + esc(M.shopBtn) + '</button>' : ''); } }
     idle();
     w.addEventListener('click', function (e) {
       var b;
+      if (shopOk && e.target.closest('[data-hub-shop]')) { window.MINI.shop(form().id, {}); return; }
       if ((b = e.target.closest('[data-hub-pin]'))) {
         cur = list[+b.dataset.hubPin];
         [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.toggle('on', x === b); });
