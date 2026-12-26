@@ -227,7 +227,7 @@
     var say = sayOf(f);
     el.innerHTML =
       '<div class="hub-side">' +
-        [['task', t.task, tk && st.seenTask !== tk.id], ['people', t.people], ['save', t.save], ['settings', t.settings]].concat(H().titleBtn && window.TITLE ? [['title', t.toTitle]] : []).filter(function (b) { return !inSet(b[0]); }).map(function (b) {
+        [['task', t.task, taskNew(st, tk)], ['people', t.people], ['save', t.save], ['settings', t.settings]].concat(H().titleBtn && window.TITLE ? [['title', t.toTitle]] : []).filter(function (b) { return !inSet(b[0]); }).map(function (b) {
           return '<button type="button" class="hub-rb" data-hub="' + b[0] + '">' + ICON[b[0]] + '<span>' + esc(b[1]) + '</span>' + (b[2] ? '<i class="hub-dot"></i>' : '') + '</button>';
         }).join('') +
       '</div>' +
@@ -328,9 +328,12 @@
       w.remove(); render(); SFX('form');
     });
   }
+  // 任務的小紅點：現在顯示的任務（當前＋also 一起顯示的）有沒看過的就亮；打開任務 = 全部算看過
+  function shownTasks(tk) { return tk ? [tk].concat(alsoTasks(tk)) : []; }
+  function taskNew(st, tk) { var sn = st.seenTasks || (st.seenTask ? [st.seenTask] : []); return shownTasks(tk).some(function (x) { return sn.indexOf(x.id) < 0; }); }
   function openTask() {
     var t = T(), tk = task(), dn = doneTasks(), st = load();
-    if (tk) { st.seenTask = tk.id; store(st); render(); }
+    if (tk) { var sn = st.seenTasks || (st.seenTask ? [st.seenTask] : []); shownTasks(tk).forEach(function (x) { if (sn.indexOf(x.id) < 0) sn.push(x.id); }); st.seenTasks = sn; st.seenTask = tk.id; store(st); render(); }
     pop('<h3>' + esc(t.task) + '</h3>' +
       pinned().map(function (x) { return '<div class="hub-tk hub-tk-pin"><small>' + esc(t.taskCore) + '</small><b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('') +
       (tk ? [tk].concat(alsoTasks(tk)).map(function (x) { return '<div class="hub-tk"><small>' + esc(t.taskNow) + '</small><b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('')
@@ -602,9 +605,11 @@
     window.STORY.play(id, function () { show(); });
   }
   function seen(id) { var s = window.STORY && window.STORY.seenScenes ? window.STORY.seenScenes() : []; return (s.indexOf ? s.indexOf(id) >= 0 : !!s[id]); }
+  // 這一輪（這個存檔）看過沒：決定劇情還會不會出現。不能用上面的 seen（那是劇情回想的紀錄，每一輪一起算，讀舊存檔、重新開始後劇情會不出現）
+  function seenNow(id) { return !!(S() && S().hasFlag('scene_' + id)); }
   function actScenes(a) {
     return [].concat(a.scenes || a.scene || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
-      .filter(function (x) { return x && x.id && ok(x.if) && (D().scenes || {})[x.id] && (x.repeat || !seen(x.id)); });
+      .filter(function (x) { return x && x.id && ok(x.if) && (D().scenes || {})[x.id] && (x.repeat || !seenNow(x.id)); });
   }
   function act(a) {
     var t = T();
@@ -683,7 +688,7 @@
    *   看完一則小插曲或玩完一次小遊戲 → 重新抽；小插曲都看完的地點之後只能玩小遊戲 */
   function miniStory(p, k) {
     return [].concat(((p && p.miniScenes) || {})[k] || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
-      .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && !seen(x.id); });
+      .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && !seenNow(x.id); });
   }
   function rollAt(k, again) {
     var c = (H().mini || {})[k] || {}, n = +c.sceneSlots || 0, st = load(), r = (st.miniRoll || {})[k];
@@ -713,7 +718,7 @@
   }
   function placeScene(p) {
     return [].concat(p.scenes || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
-      .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && (x.repeat || !seen(x.id)) && (!x.form || [].concat(x.form).indexOf(form().id) >= 0); })[0] || null;   // form: "human" = 只有這個型態去才會播
+      .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && (x.repeat || !seenNow(x.id)) && (!x.form || [].concat(x.form).indexOf(form().id) >= 0); })[0] || null;   // form: "human" = 只有這個型態去才會播
   }
   /* o（劇情裡用，story.js 的 { pickPlace: { only: ["p7"] } }）：只顯示這些地點（不看 if）、不能關掉，按「過去看看」就回到劇情（o.done） */
   function openMap(o) {
