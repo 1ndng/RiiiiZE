@@ -86,7 +86,7 @@
    *     more: "還有 {n} 則祈願", noMore: true（不顯示還有幾則）, next: "繼續聽", end: "好",
  *     random: true（已開放的祈願隨機出現，不照順序）, buttons: true（人名、動作改成一顆一顆分開的按鈕）,
    *     guess: ["m1", …]（可以猜的人，沒寫 = 所有祈願裡出現的人），
-   *     goal: 3（猜對幾次＝完成）, doneFlag: "dog_open"（完成時記下的旗標）, doneCard: { title, lines, ok }（完成時跳出的方塊）,
+   *     goal: 3（猜對幾次＝完成；goalBy: "answered" = 改算回答了幾則，猜對猜錯都算）, doneFlag: "dog_open"（完成時記下的旗標）, doneCard: { title, lines, ok }（完成時跳出的方塊）,
    *     memo: { title: "祈願筆記" }（聽完記在同一篇備忘錄；沒寫 = 不記）, dot: true（有沒聽過的祈願 → 按鈕、型態轉換出現小紅點） }
    *   wishes 的每一則：{ id, cast: "答案是誰", text: "祈願", if: 條件, hint: "猜完後的暗示句（不公布答案）",
    *     acts: [ { text: "行動", stat: "aff" 或 "pair", n: 1（祈願主人的好感度／親密值加幾）, effects: { … }（其他效果）, result: "結果" } ] }
@@ -107,6 +107,7 @@
   }
   function formAlert(x) { return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot); }
   function wishKey(x, i) { return 'wish_' + (x.id || ('w' + (H().wishes || []).indexOf(x))); }
+  function wishAnswered() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i))) n++; }); return n; }
   function wishRight() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i) + '_ok')) n++; }); return n; }
   function wishMemo(x, who, act) {
     var m = WG().memo; if (!m || !S()) return;
@@ -165,7 +166,7 @@
           if (right) S().setFlag(k + '_ok');
           S().setFlag(k);
           wishMemo(x, pick ? pick.name : (g.dunno || t.wishDunno), a.text || '');
-          var goal = +g.goal || 0, done = goal && wishRight() >= goal && !(g.doneFlag && S().hasFlag(g.doneFlag)) && !S().hasFlag('wish_done');
+          var goal = +g.goal || 0, done = goal && (g.goalBy === 'answered' ? wishAnswered() : wishRight()) >= goal && !(g.doneFlag && S().hasFlag(g.doneFlag)) && !S().hasFlag('wish_done');
           var left = wishes().length;
           function after() {
             if (done) { S().setFlag('wish_done'); if (g.doneFlag) S().setFlag(g.doneFlag); if (w) w.remove(); w = null;
