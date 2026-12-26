@@ -1,6 +1,6 @@
 /* 型態小遊戲（data.js 的 hub.mini；沒寫就完全不出現）
  *   hub.mini: {
- *     run:   { form: "dog",   bg: "沒有地點背景時用的圖", cost: 30, max: 3, stat: { kind: "vars", id: "close", label: "將太郎親近值" }, cgCost: 50 },
+ *     run:   { form: "dog",   bg: "沒有地點背景時用的圖", cost: 30, max: 3, stat: { kind: "vars", id: "close", label: "將太郎親近值" }, cgCost: 50, cgs: ["CG 圖鑑的 id", ...] = 依序換的 CG },
  *            // 狗型態賽跑：地圖點沒有劇情的地點就玩（背景 = 地點的 bg）。點一下跳過長椅、點兩下跳過站牌、按住趴鑽過雲
  *     hide:  { form: "human", bg: "images/bg/street_eve.jpg", npc: "images/hub/m1-walk.png", npcTurn: "回頭時的圖（可省略）" },
  *            // 人類型態不要被發現：一樣從地圖進（沒有劇情的地點）；按住往前走，放開躲到大樓後面
@@ -30,7 +30,7 @@
     runTitle: '★ {place} ★', runHelp: '點擊「跳起」或「蹲下」避開障礙物，並收集星星。撞到就結束。',
     jump: '跳起', jumpSub: '', duck: '蹲下', duckSub: '', newBest: '新紀錄！',
     runEnd: '★ GAME OVER ★', runLine: '跑了 {n} m（最高紀錄 {best} m）', runStat: '與將太郎的親近值 +1', runStatSub: '{n}/{max}',
-    runCg: '將太郎寫真照一張', runCgSub: '還有 {n} 張', runAll: '獎勵已兌換完畢。',
+    runCg: '將太郎寫真照一張', runCgSub: '還有 {n} 張', cgGotTitle: '★ 獲得寫真照 ★', cgGotLine: '{title}（{n}/{max}）', runAll: '獎勵已兌換完畢。',
     hideTitle: '★ 跟蹤大作戰 ★', hideHelp: '按住按鈕即可跟著他走，放開自動躲到最近的建築後方\n小心別被將太郎發現！',
     hideSheet: '將太郎好像在這裡⋯⋯要跟蹤他嗎？', hideGo: '偷偷跟蹤他',
     walk: '跟著他走', walkSub: '', seen: '疑心', home: '路程', hidden: '',
@@ -251,7 +251,21 @@
       var x = k.dataset.mgX, b = bag('run'), have = b.stars || 0, used = b.got || 0;
       if (x === 'again') { L.remove(); run(o); return; }
       if (x === 'back') { L.remove(); o.back && o.back(true); return; }
-      if (x === 'cg') { toast(L, have < cgCost ? fmt(T('short'), { n: cgCost - have }) : T('noYet'), 'no'); return; }
+      if (x === 'cg') {
+        // cgs: ["CG 圖鑑裡的 id", ...] = 依序可以換的 CG；沒寫 = 還不能換
+        var cl = [].concat(cfg.cgs || []), got = b.cg || 0;
+        if (!cl.length) { toast(L, have < cgCost ? fmt(T('short'), { n: cgCost - have }) : T('noYet'), 'no'); return; }
+        if (got >= cl.length) { toast(L, T('full'), 'no'); return; }
+        if (have < cgCost) { toast(L, fmt(T('short'), { n: cgCost - have }), 'no'); return; }
+        var id = cl[got], info = ((window.SITE_DATA || {}).cg || []).filter(function (c) { return c && c.id === id; })[0] || { id: id };
+        b.stars = have - cgCost; b.cg = got + 1; setBag('run', b);
+        if (window.STORY && window.STORY.markCG) window.STORY.markCG(id);
+        draw(); SFX('buy');
+        var cw = card(L, '<h3>' + esc(T('cgGotTitle')) + '</h3>' + (info.image ? '<img class="mg-cg" src="' + esc(info.image) + '" alt="" style="display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0">' : '') +
+          '<div class="hub-tk hub-card-lines"><p>' + esc(fmt(T('cgGotLine'), { title: info.title || '', n: got + 1, max: cl.length })) + '</p></div><button type="button" class="hub-card-ok" data-mg-ok>' + esc(T('gotOk')) + '</button>');
+        cw.addEventListener('click', function (e) { if (e.target.closest('[data-mg-ok]')) cw.remove(); });
+        return;
+      }
       if (x === 'stat') {
         if (used >= max) { toast(L, T('full'), 'no'); return; }
         if (have < cost) { toast(L, fmt(T('short'), { n: cost - have }), 'no'); return; }
