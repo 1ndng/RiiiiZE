@@ -679,7 +679,7 @@
   }
   function placeScene(p) {
     return [].concat(p.scenes || []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
-      .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && (x.repeat || !seen(x.id)); })[0] || null;
+      .filter(function (x) { return x && x.id && (D().scenes || {})[x.id] && ok(x.if) && (x.repeat || !seen(x.id)) && (!x.form || [].concat(x.form).indexOf(form().id) >= 0); })[0] || null;   // form: "human" = 只有這個型態去才會播
   }
   /* o（劇情裡用，story.js 的 { pickPlace: { only: ["p7"] } }）：只顯示這些地點（不看 if）、不能關掉，按「過去看看」就回到劇情（o.done） */
   function openMap(o) {

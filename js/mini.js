@@ -241,7 +241,7 @@
           var cgLeft = cfg.cgs && cfg.cgs.length ? Math.max(0, cfg.cgs.length - (b.cg || 0)) : -1;   // cgs：可以換的 CG（還沒做好；沒寫 = 不算張數）
           if (left <= 0 && cgLeft === 0) return '<div class="hub-tk hub-card-lines"><p>' + esc(T('runAll')) + '</p></div>';
           var sub = function (n, ok, x) { return n <= 0 ? T('full') : !ok ? fmt(T('short'), { n: x }) : ''; };
-          return '<p class="hub-h">' + esc(T('pick')) + '</p><div class="hub-list">' +
+          return (o.shop ? '' : '<p class="hub-h">' + esc(T('pick')) + '</p>') + '<div class="hub-list">' +   // 兌換小舖：標題就是商店，不再多一行
             row('data-mg-x="stat"', T('runStat'), sub(left, have >= cost, cost - have) || fmt(T('runStatSub'), { n: used, max: max }), cost, left <= 0 || have < cost) +
             row('data-mg-x="cg"', T('runCg'), sub(cgLeft < 0 ? 1 : cgLeft, have >= cgCost, cgCost - have) || (cgLeft > 0 ? fmt(T('runCgSub'), { n: cgLeft }) : ''), cgCost, cgLeft === 0 || have < cgCost) + '</div>';
         })() +
