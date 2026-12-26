@@ -119,13 +119,22 @@
   function wishRight() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i) + '_ok')) n++; }); return n; }
   function wishMemo(x, who, act) {
     var m = WG().memo; if (!m || !S()) return;
-    var K = 'riiiize-notes', st = S().load(K, null) || {}, id = 'wish-memo', t = new Date().getTime();
+    memoAdd('wish-memo', m.title || T().wishMemo, '\n\n「' + (x.text || '') + '」\n' + (m.guess || T().wishGuessed) + who + '\n' + (m.did || T().wishDid) + act);
+  }
+  /* 地點小插曲記進備忘錄：hub.mini.<種類>.memo: { title: "筆記名", place: "地點：", text: "紀錄：" }
+   *   miniScenes 裡寫 { id: "劇情 id", memo: "要記的句子" }：看完那則 → 在同一篇備忘錄後面加上「地點：學校／紀錄：句子」 */
+  function miniMemo(k, p, sc) {
+    var m = ((H().mini || {})[k] || {}).memo; if (!m || !sc || !sc.memo) return;
+    memoAdd('mini-memo-' + k, m.title || '', '\n\n' + (m.place != null ? m.place : '') + (p && p.name || '') + '\n' + (m.text != null ? m.text : '') + sc.memo);
+  }
+  function memoAdd(id, title, add) {
+    if (!S()) return;
+    var K = 'riiiize-notes', st = S().load(K, null) || {}, t = new Date().getTime();
     st.created = st.created || []; st.edits = st.edits || {}; st.deleted = st.deleted || {};
     var g = G() && G().date ? G().date() : new Date(), date = g.getFullYear() + '年' + (g.getMonth() + 1) + '月' + g.getDate() + '日';
     var c = G() && G().clock ? G().clock() : new Date(), hh = c.getHours(), tm = (hh < 12 ? T().am : T().pm) + ' ' + (hh % 12 || 12) + ':' + String(c.getMinutes()).padStart(2, '0');
-    var add = '\n\n「' + (x.text || '') + '」\n' + (m.guess || T().wishGuessed) + who + '\n' + (m.did || T().wishDid) + act;
     var n = st.created.filter(function (y) { return y.id === id; })[0];
-    if (!n || st.deleted[id]) { st.created = st.created.filter(function (y) { return y.id !== id; }); delete st.deleted[id]; delete st.edits[id]; n = { id: id, text: (m.title || T().wishMemo), date: date, time: tm, ts: t }; st.created.push(n); }
+    if (!n || st.deleted[id]) { st.created = st.created.filter(function (y) { return y.id !== id; }); delete st.deleted[id]; delete st.edits[id]; n = { id: id, text: title, date: date, time: tm, ts: t }; st.created.push(n); }
     var e = st.edits[id] || n; e.text = (e.text || '') + add; e.ts = t; e.date = date; e.time = tm; n.ts = t;
     S().save(K, st);
   }
@@ -714,8 +723,8 @@
           if (o) { host.remove(); if (o.done) o.done(p.id); return; }
           if (mk2) { w.remove(); window.MINI.start(mk2, { bg: p.bg, place: p.name, back: function (played) { if (played && ((H().mini || {})[mk2] || {}).onePlace) miniAt(mk2, true); if (played && +((H().mini || {})[mk2] || {}).sceneSlots) rollAt(mk2, true); openMap(); } }); return; }   // played = 玩完（不是中途離開）
           var rs2 = !sc && rollStory(p, o);
-          if (rs2 && ((H().mini || {})[rs2.k] || {}).storyCard) { w.remove(); render(); storyCard(rs2.sc.id, function () { rollAt(rs2.k, true); openMap(); }); return; }   // mini.跑跑.storyCard: true = 地點小插曲用置中方塊顯示（不換背景、不用對話框）
-          if (rs2) { fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(rs2.sc.id, function () { show(); rollAt(rs2.k, true); openMap(); }); }); return; }
+          if (rs2 && ((H().mini || {})[rs2.k] || {}).storyCard) { w.remove(); render(); storyCard(rs2.sc.id, function () { miniMemo(rs2.k, p, rs2.sc); rollAt(rs2.k, true); openMap(); }); return; }   // mini.跑跑.storyCard: true = 地點小插曲用置中方塊顯示（不換背景、不用對話框）
+          if (rs2) { fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(rs2.sc.id, function () { show(); miniMemo(rs2.k, p, rs2.sc); rollAt(rs2.k, true); openMap(); }); }); return; }
           if (sc) { if (p.card) { var s4 = load(); s4.cardSeen = s4.cardSeen || {}; s4.cardSeen[p.id] = 1; store(s4); } fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); if (againIf()) return; if (sc.thenCard && p.card) popCard(p.card, function () {}); else if (!sc.toHub) openMap(); }); }); return; }   // scenes 裡寫 toHub: true = 劇情結束回主畫面（不再打開地圖）；thenCard: true = 劇情結束跳出這個地點的 card（按 OK 回主畫面）
           if (hasCard(p)) { var s3 = load(); s3.cardSeen = s3.cardSeen || {}; s3.cardSeen[p.id] = 1; store(s3); w.remove(); render(); popCard(p.card, function () { if (p.cardBack === 'map') openMap(); }); return; }   // cardBack: "map" = 按 OK 後回到地圖   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
           toast.textContent = p.empty || M.empty || t.mapEmpty; toast.hidden = false;
