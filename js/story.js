@@ -160,9 +160,9 @@
   // resume = 讀取劇情中的存檔時，從存檔的那一句繼續：{ at, bg, log, steps }
   // bg = 這段劇情的預設背景（例如日程的背景）；沒給就用 data.js 的 storyBg；劇情裡寫 { bg } 會換掉
   // 看過的劇情（給「劇情回想」用）：記在 riiiizeReplay，重新開始、時間循環都不會清掉
-  var RKEY = 'riiiizeReplay';
-  function remembered() { try { return JSON.parse(localStorage.getItem(RKEY)) || {}; } catch (e) { return {}; } }
-  function remember(id) { var r = remembered(); if (r[id]) return; r[id] = 1; try { localStorage.setItem(RKEY, JSON.stringify(r)); } catch (e) {} }
+  var REPLAY_KEY = 'riiiizeReplay';   // 不能叫 RKEY：下面「劇情中存檔」也有一個 RKEY，會蓋掉這個
+  function remembered() { try { return JSON.parse(localStorage.getItem(REPLAY_KEY)) || {}; } catch (e) { return {}; } }
+  function remember(id) { var r = remembered(); if (r[id]) return; r[id] = 1; try { localStorage.setItem(REPLAY_KEY, JSON.stringify(r)); } catch (e) {} }
   // 兩段劇情之間至少隔 storyGap 毫秒（data.js，預設 2000）：上一段結束到下一段開始
   var lastEnd = 0, waitingPlay = false;
   // opts.hold = 結束後對話框先留在畫面上（只有一句話的日子）；下一段用 opts.reuse 播 → 直接換字，不轉場
@@ -176,7 +176,7 @@
   }
   // opts.replay = 回想：不套用效果、不記旗標、不能存檔、遇到結局就停（設定 → 劇情回想、結局圖鑑）
   function play(id, done, resume, bg, opts) {
-    var steps = (resume && resume.steps) || (D().scenes || {})[id];
+    var steps = (resume && resume.steps) || (opts && opts.steps) || (D().scenes || {})[id];   // opts.steps = 回想一段（replayPart）
     var replay = !!(opts && opts.replay);
     if (!steps || !steps.length || cur) { done && done(); return; }
     // 沒有對話框劇情的遊戲（game.features.story: false）：所有劇情直接跳過
@@ -255,7 +255,7 @@
       if (s.wishIs && s.wishIs !== cur.wishKind) continue;   // 許願之後：wishIs: "aff" / "pair" = 只在選了那種願望時播
       if (s.end) break;
       if (s.ending) { if (!cur.replay) cur.ending = s.ending; break; }   // 進入結局（js/ending.js）；回想時只停下來
-      if (s.label != null && s.text == null) continue;
+      if (s.label != null && s.text == null) { if (!cur.replay && !resumed) remember(cur.id + '#' + s.label); continue; }   // 經過的標記也記起來（劇情回想可以只列一段：hub.replayList）
       // 劇情中換音樂：{ music: "anotherlife" }（data.js 的 game.music 裡的名字）；{ music: null } = 換回原本的背景音樂（劇情結束也會自動換回）
       if ('music' in s) { cur.music = s.music; if (s.text == null && !s.choices && !s.bg && !s.wait) continue; }
       // 劇情中畫面中間淡入一張圖（{ figure: "圖", figureGlow: true = 用主畫面型態圖的描邊效果 }；{ figure: null } = 淡出）
@@ -1058,6 +1058,19 @@
     setNick: function (v) { var pl = load(PKEY, {}) || {}; v = String(v || '').trim(); if (v && v !== pl.name) pl.nick = v; else delete pl.nick; store(PKEY, pl); },
     // 回想：replay(劇情id, 播完, 背景)；seenScenes() = 看過的劇情 { id: 1 }（包含這一輪的 scene_ 旗標）
     replay: function (id, done, bg) { play(id, done, null, bg, { replay: true }); },
+    // 回想一段：parts = [["從哪個標記", "到哪個標記（不含）"], ...]（null = 開頭／結尾）；段落裡的「條件跳轉」拿掉（已經選好哪一段），跳到段落外 = 結束
+    replayPart: function (id, parts, done, bg) {
+      var all = (D().scenes || {})[id] || [], out = [], lb = function (n, d) { if (n == null) return d; for (var k = 0; k < all.length; k++) if (all[k].label === n) return k; return d; };
+      var first = lb((parts[0] || [])[0], 0), music, bg0;
+      for (var k = 0; k < first; k++) { if (all[k].bg) bg0 = all[k].bg; if ('music' in all[k]) music = all[k].music; }   // 從中間開始：沿用前面最後的背景、音樂
+      if (bg0) out.push({ bg: bg0 }); if (music !== undefined) out.push({ music: music });
+      parts.forEach(function (pt) { all.slice(lb(pt[0], 0), lb(pt[1], all.length)).forEach(function (st) { if (!(st.goto && st.if && st.text == null && !st.choices) && !st.ending) out.push(st); }); });
+      var has = {}; out.forEach(function (st) { if (st.label != null) has[st.label] = 1; });
+      out.push({ end: true });
+      var need = {}; out.forEach(function (st) { if (st.goto) need[st.goto] = 1; (st.choices || []).forEach(function (c) { if (c && c.goto) need[c.goto] = 1; }); });
+      Object.keys(need).forEach(function (n) { if (!has[n]) out.push({ label: n }, { end: true }); });
+      play(id, done, null, bg, { replay: true, steps: out });
+    },
     seenScenes: function () {
       var r = remembered();
       try { Object.keys(JSON.parse(localStorage.getItem('riiiize-flags')) || {}).forEach(function (k) { if (k.indexOf('scene_') === 0) r[k.slice(6)] = 1; }); } catch (e) {}

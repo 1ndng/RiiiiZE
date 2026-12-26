@@ -30,7 +30,7 @@
     runTitle: '★ {place} ★', runHelp: '點擊「跳起」或「蹲下」避開障礙物，並收集星星。撞到就結束。',
     jump: '跳起', jumpSub: '', duck: '蹲下', duckSub: '', newBest: '新紀錄！',
     runEnd: '★ GAME OVER ★', runLine: '跑了 {n} m（最高紀錄 {best} m）', runStat: '與將太郎的親近值 +1', runStatSub: '{n}/{max}',
-    runCg: '將太郎寫真照一張', runCgSub: '還有 {n} 張', cgGotTitle: '★ 獲得寫真照 ★', cgGotLine: '{n}/{max}', runAll: '獎勵已兌換完畢。',
+    runCg: '將太郎寫真照一張', runCgSub: '還有 {n} 張', cgGotTitle: '★ 獲得寫真照 ★', cgGotLine: '{n}/{max}', hideCgLine: '', runAll: '獎勵已兌換完畢。',
     hideTitle: '★ 跟蹤大作戰 ★', hideHelp: '按住按鈕即可跟著他走，放開自動躲到最近的建築後方\n小心別被將太郎發現！',
     hideSheet: '將太郎好像在這裡⋯⋯要跟蹤他嗎？', hideGo: '偷偷跟蹤他',
     walk: '跟著他走', walkSub: '', seen: '疑心', home: '路程', hidden: '',
@@ -370,7 +370,7 @@
           b.cg = got + 1;
           if (window.STORY && window.STORY.markCG) window.STORY.markCG(id);
           cgHtml = '<h3>' + esc(T('win')) + '</h3>' + (info.image ? '<img class="mg-cg" src="' + esc(info.image) + '" alt="" style="display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0">' : '') +
-            '<div class="hub-tk hub-card-lines"><p>' + esc(fmt(T('cgGotLine'), { title: info.title || '', n: got + 1, max: cl.length })) + '</p></div><button type="button" class="hub-card-ok" data-mg-ok>' + esc(T('gotOk')) + '</button>';
+            '<div class="hub-tk hub-card-lines"><p>' + esc(fmt(T('hideCgLine') || T('cgGotLine'), { title: info.title || '', got: info.got || '', n: got + 1, max: cl.length })) + '</p></div><button type="button" class="hub-card-ok" data-mg-ok>' + esc(T('gotOk')) + '</button>';   // hideCgLine：跟蹤拿到 CG 的那句（{got} = CG 寫的 got，只在拿到當下顯示，CG 圖鑑不顯示）
         }
         setBag('hide', b);
       }

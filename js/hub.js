@@ -75,12 +75,16 @@
   function inSet(k) { return [].concat(H().inSettings || []).indexOf(k) >= 0; }   // hub.inSettings: ["save", "title"] = 這些按鈕不放右邊，改放在設定裡
   function setHide(k) { return [].concat(H().settingsHide || []).indexOf(k) >= 0; }   // hub.settingsHide: ["replay", "gallery"] = 設定裡先不顯示這些
   function formOpen(f) { return f.open == null || ok(f.open); }   // 型態寫 open: 條件 = 條件成立才能切換（沒成立：變灰，點了顯示 lockText）
-  function live(x) { return ok(x.if) && !(x.done != null && ok(x.done)); }
+  // hub.tasksEnd: 條件 = 成立後（例如玩到結局）所有任務都算完成；任務寫 fail: 條件 = 完成時打叉（例如核心任務沒達成）
+  function tasksOver() { return H().tasksEnd != null && ok(H().tasksEnd); }
+  function live(x) { return !tasksOver() && ok(x.if) && !(x.done != null && ok(x.done)); }
   function task() { return (H().tasks || []).filter(function (x) { return !x.pin && live(x); })[0] || null; }
   // also: true = 跟當前任務一起顯示（同時有兩個以上的當前任務）
   function alsoTasks(tk) { return (H().tasks || []).filter(function (x) { return x !== tk && x.also && !x.pin && live(x); }); }
   function pinned() { return (H().tasks || []).filter(function (x) { return x.pin && live(x); }); }   // pin: true = 核心任務，一直置頂
-  function doneTasks() { return (H().tasks || []).filter(function (x) { return x.done != null && ok(x.if) && ok(x.done); }); }
+  function doneTasks() {
+    if (tasksOver()) { var seenT = {}; return (H().tasks || []).filter(function (x) { if (seenT[x.title]) return false; seenT[x.title] = 1; return true; }); }   // 同名的任務只列一次
+    return (H().tasks || []).filter(function (x) { return x.done != null && ok(x.if) && ok(x.done); }); }
   function wishes() { return (H().wishes || []).filter(function (x, i) { return ok(x.if) && !(WG() && S() && S().hasFlag(wishKey(x, i))); }); }
   /* ---- 猜猜是誰的祈願（hub.wishGame，可不寫；沒寫 = 原本的祈願清單）----
    *   wishGame: { right: "猜對的一句", wrong: "猜錯／不知道的一句", dunno: "不知道", ask: "這是誰的祈願？", actAsk: "要怎麼做？",
@@ -318,7 +322,7 @@
       pinned().map(function (x) { return '<div class="hub-tk hub-tk-pin"><small>' + esc(t.taskCore) + '</small><b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('') +
       (tk ? [tk].concat(alsoTasks(tk)).map(function (x) { return '<div class="hub-tk"><small>' + esc(t.taskNow) + '</small><b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('')
           : '<p class="hub-none">' + esc(t.taskNone) + '</p>') +
-      (dn.length ? '<div class="hub-sec">' + esc(t.taskDone) + '</div><div class="hub-done">' + dn.map(function (x) { return '<div><span>✓</span>' + esc(x.title) + '</div>'; }).join('') + '</div>' : ''));
+      (dn.length ? '<div class="hub-sec">' + esc(t.taskDone) + '</div><div class="hub-done">' + dn.map(function (x) { var no = x.fail != null && ok(x.fail); return '<div' + (no ? ' class="hub-fail"' : '') + '><span>' + (no ? '✗' : '✓') + '</span>' + esc(x.title) + '</div>'; }).join('') + '</div>' : ''));
   }
   /* ---- 人物（hub.people 有寫 = 資訊卡＋詳情頁；沒寫 = 簡單列表） ----
    *   people: { m1: { card: "圖", cardY: 26, cardZoom: 64, sec: "分組標題", title: "卡片上的名字",
@@ -497,7 +501,16 @@
     var t = T(), C = window.SOSHO_COLLECT, ct = C && C.text ? C.text() : {}, lk = ct.locked || '？？？', html = '', back = 'settings';
     var seenS = window.STORY && window.STORY.seenScenes ? window.STORY.seenScenes() : {};
     var row = function (attr, b, em, dis) { return '<button type="button" class="hub-row' + (dis ? ' hub-lock' : '') + '"' + (dis ? ' disabled' : ' ' + attr) + '><span><b>' + b + '</b></span><em>' + (em || '') + '</em></button>'; };
-    if (k === 'replay' && C) {
+    // hub.replayList: [{ title, scene, parts: [["從標記", "到標記"]], seen: "scene#標記" }] = 劇情回想直接列這些（可以只回想劇情裡的一段）
+    var RL = H().replayList;
+    if (k === 'replay' && RL && RL.length) {
+      var rkey = function (it) { return it.seen || (it.parts && it.parts[0] && it.parts[0][0] ? it.scene + '#' + it.parts[0][0] : it.scene); };
+      var rseen = function (it) { return [].concat(rkey(it)).some(function (x) { return seenS[x]; }); };   // seen 可以寫好幾個（任一個看過就打開）
+      html = '<h3>' + esc(t.replay) + '</h3><p class="hub-h">' + RL.filter(rseen).length + ' / ' + RL.length + '</p><div class="hub-list hub-scroll">' + RL.map(function (it, i) {
+        var open = rseen(it);
+        return row('data-hub-rl="' + i + '"', esc(open ? it.title : lk), open ? '›' : '', !open);
+      }).join('') + '</div>';
+    } else if (k === 'replay' && C) {
       var groups = C.replayGroups().filter(function (g) { return g.items.length; });
       var cnt = function (g) { return g.items.filter(function (it) { return seenS[it.id]; }).length + ' / ' + g.items.length; };
       var g = cat != null ? groups[+cat] : null;
@@ -539,6 +552,12 @@
     w.addEventListener('click', function (e) {
       var b;
       if (e.target.closest('[data-hub-pback]')) { w.remove(); if (back === 'replay') openCollect('replay'); else openSettings(); return; }
+      if ((b = e.target.closest('[data-hub-rl]')) && window.STORY) {
+        var it = RL[+b.dataset.hubRl]; w.remove(); hide();
+        var back2 = function () { show(); openCollect(k); };
+        if (it.parts && window.STORY.replayPart) window.STORY.replayPart(it.scene, it.parts, back2, it.bg || ''); else window.STORY.replay(it.scene, back2, it.bg || '');
+        return;
+      }
       if ((b = e.target.closest('[data-hub-rcat]'))) { w.remove(); openCollect('replay', b.dataset.hubRcat); return; }
       if ((b = e.target.closest('[data-hub-rp]')) && b.dataset.hubRp && window.STORY) {
         var id = b.dataset.hubRp, bg = b.dataset.hubRpbg || '';
