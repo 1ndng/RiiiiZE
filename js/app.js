@@ -2530,7 +2530,8 @@
   /* ---------------- 啟動 ---------------- */
   // 給 js/apps/*.js 用的共用工具
   window.SOSHO = {
-    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, setFlag: setFlag, hasFlag: hasFlag, touch: touch, mark: mark, actFlag: actFlag, loginSheet: loginSheet, viewed: viewed, stayed: stayed, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
+    data: D, $: $, esc: esc, multiline: multiline, toast: toast, paintDots: function () { paintDots(); }, anyNew: function () { return homeIcons().some(function (a) { return NEW_APPS.indexOf(a.id) >= 0 && hasNew(a.id); }); },   // 手機主畫面有任何 App 紅點
+    setFlag: setFlag, hasFlag: hasFlag, touch: touch, mark: mark, actFlag: actFlag, loginSheet: loginSheet, viewed: viewed, stayed: stayed, forceComment: forceComment, buzz: buzz, buzzMessage: buzzMessage, buzzRepeat: buzzRepeat, stopBuzz: stopBuzz, buzzOn: buzzOn, goBack: goBack, prevHash: prevHash, replaceHash: replaceHash,
     setDarkStatus: function (on) { $('#phone').classList.toggle('dark-status', !!on); },
     lock: function (opt) { renderLock(opt); },
     wallpaper: function (kind) { return wallpaperOf(kind); },               // 'home' / 'lock'

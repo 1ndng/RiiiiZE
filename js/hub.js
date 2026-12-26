@@ -107,7 +107,10 @@
     w.addEventListener('click', function (e) { var b = e.target.closest('[data-hub-mi]'); if (!b) return; w.remove(); act(its[+b.dataset.hubMi]); });
   }
   // hub.actDot: true = 「播劇情」按鈕有還沒看過的劇情、「打開地圖」地圖上有紅點 → 按鈕也出現小紅點（型態轉換只看播劇情）
-  function actDot(a, other) { if (!H().actDot || !a) return false; if (a.do === 'scene') return actScenes(a).length > 0; if (a.do === 'map' && !other) return mapPlaces().some(placeNew); return false; }
+  // hub.phoneDot: true = 手機有 App 紅點（未讀訊息、新貼文）→ 「查看手機」按鈕（和型態轉換）出現小紅點
+  var phoneTimer = null;
+  function phoneNew() { return !!(H().phoneDot && window.SOSHO && window.SOSHO.anyNew && window.SOSHO.anyNew()); }
+  function actDot(a, other) { if (a && a.do === 'phone') return (a.open == null || ok(a.open)) && phoneNew(); if (!H().actDot || !a) return false; if (a.do === 'scene') return actScenes(a).length > 0; if (a.do === 'map' && !other) return mapPlaces().some(placeNew); return false; }
   // hub.formMapDot: true = 別的型態「打開地圖」有紅點（那個型態的小插曲、劇情）→ 型態轉換、選型態的方塊也出現紅點
   function formMapNew(x) { if (!H().formMapDot || !(x.acts || []).some(function (a) { return a && a.do === 'map'; })) return false; asForm = x; try { return mapPlaces().some(placeNew); } finally { asForm = null; } }
   function formAlert(x) { return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot) || (x.acts || []).some(function (a) { return actDot(a, true); }) || formMapNew(x); }
@@ -224,6 +227,10 @@
         (forms().length > 1 ? '<button type="button" class="hub-btn hub-sw" data-hub="change"><b>' + esc(t.change) + '</b>' +
           (hints() ? '<small>' + esc(t.changeSub || forms().map(function (x) { return x.name; }).join('・')) + '</small>' : '') + (alertOther ? '<i class="hub-dot"></i>' : '') + '</button>' : '') +
       '</div>';
+    if (H().phoneDot) { clearInterval(phoneTimer); phoneTimer = setInterval(function () {   // 主畫面開著時有新訊息進來 → 紅點跟著出現
+      if (!el.isConnected || el.hidden) return;
+      [].forEach.call(el.querySelectorAll('[data-hub-act]'), function (b) { var a = (f.acts || [])[+b.dataset.hubAct]; if (!a || a.do !== 'phone') return; var d = b.querySelector('.hub-dot'), on = actDot(a);
+        if (on && !d) { d = document.createElement('i'); d.className = 'hub-dot'; b.appendChild(d); } else if (!on && d) d.remove(); }); }, 1500); }
     if (H().gates) setTimeout(gates, 0);
   }
   function show() {
