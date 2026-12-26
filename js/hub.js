@@ -113,7 +113,8 @@
   function actDot(a, other) { if (a && a.do === 'phone') return (a.open == null || ok(a.open)) && phoneNew(); if (!H().actDot || !a) return false; if (a.do === 'scene') return actScenes(a).length > 0; if (a.do === 'map' && !other) return mapPlaces().some(placeNew); return false; }
   // hub.formMapDot: true = 別的型態「打開地圖」有紅點（那個型態的小插曲、劇情）→ 型態轉換、選型態的方塊也出現紅點
   function formMapNew(x) { if (!H().formMapDot || !(x.acts || []).some(function (a) { return a && a.do === 'map'; })) return false; asForm = x; try { return mapPlaces().some(placeNew); } finally { asForm = null; } }
-  function formAlert(x) { return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot) || (x.acts || []).some(function (a) { return actDot(a, true); }) || formMapNew(x); }
+  function formAlert(x) { if (!formOpen(x)) return false;   // 還沒開放的型態不會有紅點
+    return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot) || (x.acts || []).some(function (a) { return actDot(a, true); }) || formMapNew(x); }
   function wishKey(x, i) { return 'wish_' + (x.id || ('w' + (H().wishes || []).indexOf(x))); }
   function wishAnswered() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i))) n++; }); return n; }
   function wishRight() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i) + '_ok')) n++; }); return n; }
