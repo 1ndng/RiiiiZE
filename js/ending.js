@@ -6,6 +6,7 @@
  *     3. 結局畫面：END＋結局名稱；點一下畫面回到手機（重新開始只能在 設定 裡選）
  *   回到手機之後：after = "continue" → 照常過日子（日程、睡覺都還在）；"explore" → 只能探索 App，不再換天；"title" → 回到標題頁
  *   cg: "CG 圖鑑的 id" → 結局畫面放這張圖，並收進 CG 圖鑑（沒寫 = 沒有圖）
+ *   full: true（要有 cg）→ 劇情結束後淡出淡入，CG 填滿全螢幕；過 2 秒才出現 text（沒寫 = 結局名稱）和「點一下」，沒有分享按鈕
  *   結局圖鑑（設定 → 結局圖鑑）：看過的結局、後日談會記住，「重新開始」也不會清掉（存在 riiiizeGallery）
  * ========================================================= */
 (function () {
@@ -58,6 +59,29 @@
     el.className = 'end-card';
     var cgi = en.cg ? ((D().cg || []).filter(function (c) { return c && c.id === en.cg; })[0] || null) : null;
     if (en.cg && window.STORY && window.STORY.markCG) window.STORY.markCG(en.cg);
+    var full = !!(en.full && cgi && cgi.image);
+    if (full) {
+      // 全螢幕 CG：先漸黑，再淡入照片；2 秒後才出現一句話和「點一下」，之前點了沒反應
+      el.className = 'end-card end-full';
+      el.style.cssText = 'padding:0;background:#000;transition:opacity 1s';
+      el.innerHTML = '<img src="' + esc(cgi.image) + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">' +
+        '<div class="end-full-cap" style="position:absolute;left:0;right:0;bottom:0;padding:90px 28px 46px;background:linear-gradient(transparent,rgba(0,0,0,.72));opacity:0;transition:opacity 1s">' +
+          '<p style="margin:0 0 16px;font-size:18px;line-height:1.7;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)">' + esc(en.text || en.title || id) + '</p>' +
+          '<div class="end-tap" style="opacity:.8">' + esc(t.tap) + '</div></div>';
+      var fade = document.createElement('div');
+      fade.style.cssText = 'position:absolute;inset:0;z-index:48;background:#000;opacity:0;transition:opacity .9s';
+      document.getElementById('phone').appendChild(fade);
+      void fade.offsetWidth; fade.style.opacity = 1;
+      setTimeout(function () {
+        document.getElementById('phone').appendChild(el);
+        void el.offsetWidth; el.classList.add('show');
+        if (S()) S().setDarkStatus(true);
+        setTimeout(function () { fade.remove(); }, 1100);
+        setTimeout(function () { el.querySelector('.end-full-cap').style.opacity = 1; el.dataset.ready = 1; }, 1000 + 2000);
+      }, 950);
+      el.addEventListener('click', function () { if (el.dataset.ready) close(); });
+      return;
+    }
     el.innerHTML = '<div class="end-in">' +
       (cgi && cgi.image ? '<img class="end-cg" src="' + esc(cgi.image) + '" alt="" style="display:block;max-width:82%;max-height:46vh;margin:0 auto 14px;border-radius:10px;object-fit:contain">' : '') +
       (t.end ? '<small>' + esc(t.end) + '</small>' : '') + '<b>' + esc(en.title || id) + '</b>' +
@@ -72,12 +96,14 @@
     // 點一下畫面 → 回到手機（重新開始只能在 設定 裡選）
     el.addEventListener('click', function (e) {
       if (e.target.closest('.end-share')) { e.stopPropagation(); shareCard(id, eps); return; }
+      close();
+    });
+    function close() {
       if (el.dataset.closing) return;
       el.dataset.closing = 1;
       // after: "loop" = 時間循環：存一個檔，回到 9/1 重新過這一年（js/game.js 的 newLoop）
       if (en.after === 'loop') { running = false; window.GAME.newLoop(); return; }
-      if (en.after === 'title' && window.TITLE) {   // 回到標題頁（按「繼續」回到主畫面／手機）
-        window.GAME.setEnded('explore');
+      if (en.after === 'title' && window.TITLE) {   // 回到標題頁；按「繼續」回到主畫面，遊戲照常可以玩（不鎖住）
         if (S()) S().setDarkStatus(false);
         running = false;
         if (window.HUB && window.HUB.on && window.HUB.on()) window.HUB.hide();
@@ -97,7 +123,7 @@
         if (S() && S().lock) S().lock();
       }
       done && done();
-    });
+    }
   }
 
   /* ---- 結局卡：一張可以分享的圖（結局名稱、玩家、最親近的人、覺醒、後日談） ----
