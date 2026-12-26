@@ -4,7 +4,8 @@
  *     1. 播結局劇情（endings.結局id.scene）
  *     2. 依序播所有條件成立的後日談（endings.結局id.epilogues：[{ id, title, scene, if }]）
  *     3. 結局畫面：END＋結局名稱；點一下畫面回到手機（重新開始只能在 設定 裡選）
- *   回到手機之後：after = "continue" → 照常過日子（日程、睡覺都還在）；"explore" → 只能探索 App，不再換天
+ *   回到手機之後：after = "continue" → 照常過日子（日程、睡覺都還在）；"explore" → 只能探索 App，不再換天；"title" → 回到標題頁
+ *   cg: "CG 圖鑑的 id" → 結局畫面放這張圖，並收進 CG 圖鑑（沒寫 = 沒有圖）
  *   結局圖鑑（設定 → 結局圖鑑）：看過的結局、後日談會記住，「重新開始」也不會清掉（存在 riiiizeGallery）
  * ========================================================= */
 (function () {
@@ -55,7 +56,10 @@
   function card(id, en, eps, done) {
     var t = T(), el = document.createElement('div');
     el.className = 'end-card';
+    var cgi = en.cg ? ((D().cg || []).filter(function (c) { return c && c.id === en.cg; })[0] || null) : null;
+    if (en.cg && window.STORY && window.STORY.markCG) window.STORY.markCG(en.cg);
     el.innerHTML = '<div class="end-in">' +
+      (cgi && cgi.image ? '<img class="end-cg" src="' + esc(cgi.image) + '" alt="" style="display:block;max-width:82%;max-height:46vh;margin:0 auto 14px;border-radius:10px;object-fit:contain">' : '') +
       (t.end ? '<small>' + esc(t.end) + '</small>' : '') + '<b>' + esc(en.title || id) + '</b>' +
       (en.text ? '<p>' + esc(en.text) + '</p>' : '') +
       (eps.length ? '<div class="end-eps"><i>' + esc(t.epilogues) + '</i>' + eps.map(function (e) { return '<span>' + esc(e.title || e.id) + '</span>'; }).join('') + '</div>' : '') +
@@ -72,6 +76,15 @@
       el.dataset.closing = 1;
       // after: "loop" = 時間循環：存一個檔，回到 9/1 重新過這一年（js/game.js 的 newLoop）
       if (en.after === 'loop') { running = false; window.GAME.newLoop(); return; }
+      if (en.after === 'title' && window.TITLE) {   // 回到標題頁（按「繼續」回到主畫面／手機）
+        window.GAME.setEnded('explore');
+        if (S()) S().setDarkStatus(false);
+        running = false;
+        if (window.HUB && window.HUB.on && window.HUB.on()) window.HUB.hide();
+        window.TITLE.show(function () { if (window.HUB && window.HUB.on && window.HUB.on()) window.HUB.show(); done && done(); });
+        setTimeout(function () { el.remove(); }, 600);
+        return;
+      }
       window.GAME.setEnded(en.after === 'explore' ? 'explore' : 'continue');
       el.classList.remove('show');
       setTimeout(function () { el.remove(); }, 800);
