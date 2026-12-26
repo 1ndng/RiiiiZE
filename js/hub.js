@@ -794,12 +794,15 @@
     (function next() { if (i < list.length) popCard(list[i++], next); })();
   }
   /* hub.gates: [ { id, if: 條件, title, lines: [...], buttons: [ { text, scene: "劇情 id", card: { title, lines } } ] } ]
-   *   條件第一次成立時（回到主畫面、沒有別的方塊時）跳出一次；按鈕：scene = 播這段劇情、card = 跳出這個方塊、都沒寫 = 關掉 */
+   *   條件第一次成立時（回到主畫面、沒有別的方塊時）跳出一次（forever: true = 重新開始後也不再跳）；按鈕：scene = 播這段劇情、card = 跳出這個方塊、都沒寫 = 關掉 */
   function gates() {
     if (!el || el.hidden || !S() || phone().querySelector('.hub-pop-wrap')) return;
-    var g = [].concat(H().gates || []).filter(function (x) { return x && x.id && !S().hasFlag('gate_' + x.id) && x.if && ok(x.if); })[0];
+    // forever: true = 只跳一次（每一輪都算，「重新開始」後也不會再跳；記在 riiiizeGates）
+    var gseen = function () { try { return JSON.parse(localStorage.getItem('riiiizeGates')) || {}; } catch (e) { return {}; } };
+    var g = [].concat(H().gates || []).filter(function (x) { return x && x.id && !S().hasFlag('gate_' + x.id) && !(x.forever && gseen()[x.id]) && x.if && ok(x.if); })[0];
     if (!g) return;
     S().setFlag('gate_' + g.id);
+    if (g.forever) { var gs = gseen(); gs[g.id] = 1; try { localStorage.setItem('riiiizeGates', JSON.stringify(gs)); } catch (e) {} }
     var bs = [].concat(g.buttons || [{ text: 'OK' }]);
     var w = pop((g.title ? '<h3>' + esc(g.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(g.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
       bs.map(function (b, i) { return '<button type="button" class="hub-card-ok" data-hub-gate="' + i + '"' + (i ? ' style="margin-top:10px"' : '') + '>' + esc(b.text || 'OK') + '</button>'; }).join(''), 'hub-card', true);
