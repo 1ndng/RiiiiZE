@@ -86,8 +86,29 @@
       im.src = u;
     }
   }
+  /* title.preloadFirst: true = 讀取條只等「一開始就會用到的」：字型、外觀、標題、主畫面（hub 的背景、型態圖）、手機桌面、音效、
+   *   標題的音樂（game.music.all，沒有就第一首）、開場劇情（hub.intro）裡的圖和音樂；其他的進標題後在背景慢慢載（同時 2 個）
+   *   沒寫 = 跟以前一樣全部載完才進 */
+  function firstList(all) {
+    var d = D(), keep = {}, mu = (d.game || {}).music || {};
+    function walk(o) { if (!o) return; if (typeof o === 'string') { keep[o] = 1; return; } if (typeof o === 'object') for (var k in o) walk(o[k]); }
+    walk(d.theme); walk(d.title); walk(d.home); walk((d.game || {}).sounds);
+    walk(mu.all || mu[Object.keys(mu)[0]]);
+    var h = d.hub || {};
+    ['bg', 'preBg', 'btnImg'].forEach(function (k) { walk(h[k]); });
+    (h.forms || []).forEach(function (f) { walk(f && f.image); });
+    (h.intro || []).forEach(function (id) { walk((d.scenes || {})[id]); });
+    return all.filter(function (u) { return keep[u]; });
+  }
+  var rest = [];
+  function loadRest() {
+    var next = 0, running = 0;
+    (function pump() { while (running < 2 && next < rest.length) { running++; loadOne(rest[next++], function () { running--; pump(); }); } })();
+  }
   function preload(onProgress, done) {
-    var list = assetList(), total = list.length + 1, n = 0, next = 0, running = 0;
+    var list = assetList();
+    if (T().preloadFirst) { var f0 = firstList(list); rest = list.filter(function (u) { return f0.indexOf(u) < 0; }); list = f0; }
+    var total = list.length + 1, n = 0, next = 0, running = 0;
     function tick() { n++; onProgress(Math.min(1, n / total)); if (n >= total) done(); }
     // 字型
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(tick, tick); else tick();
@@ -145,6 +166,7 @@
         pct.textContent = Math.floor(f * 100) + '%';
       }, function () {
         preloaded = true;
+        if (rest.length) setTimeout(loadRest, 600);   // preloadFirst：其他的在背景載
         setTimeout(function () {
           var ld = el.querySelector('.title-load');
           if (ld) ld.classList.add('done');
