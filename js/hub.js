@@ -247,6 +247,18 @@
         if (on && !d) { d = document.createElement('i'); d.className = 'hub-dot'; b.appendChild(d); } else if (!on && d) d.remove(); }); }, 1500); }
     if (H().gates) setTimeout(gates, 0);
   }
+  /* 主畫面開著時：iPhone 從左邊滑（瀏覽器的「上一頁」）不會滑回手機畫面
+   * 先多放一筆一樣網址的紀錄；被滑回去就再放一筆，畫面不動（劇情播放中也一樣） */
+  var guarded = false;
+  function guardBack() {
+    if (!guarded) {
+      guarded = true;
+      window.addEventListener('popstate', function () {
+        if (el && el.parentNode && (phone().classList.contains('hub-on') || document.querySelector('.vn.show'))) { try { history.pushState({ hubGuard: 1 }, '', location.href); } catch (e) {} }
+      });
+    }
+    if (!(history.state && history.state.hubGuard)) { try { history.pushState({ hubGuard: 1 }, '', location.href); } catch (e) {} }
+  }
   function show() {
     // 劇情播到一半就關掉／存檔：按「繼續」或讀檔後從那一句接著播，播完才回主畫面
     var rs = window.STORY && window.STORY.pending && window.STORY.pending();
@@ -260,6 +272,7 @@
     var lk = document.getElementById('lock'); if (lk) lk.remove();
     phone().classList.remove('locked');
     phone().classList.add('hub-on');
+    guardBack();
     phone().classList.toggle('hub-nopull', !!H().noPull);   // noPull: true = 主畫面上往下滑不會拉出手機的通知中心
     el.hidden = false;
     var bk = phone().querySelector('.hub-back'); if (bk) bk.remove();
