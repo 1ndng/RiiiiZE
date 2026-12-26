@@ -18,7 +18,6 @@
  *   { call: { room, from, forced, start, nodes } }   KakaoTalk 來電（格式同 kakao.incoming；forced = 一定要接），講完才往下
  *     keep: true = 講完不掛斷，通話畫面留在後面（配 { bg: "phone" }），之後 { endCall: true } 默認掛斷
  *   { bg: "black" }                           全黑
- *   { pic: "images/xx.png" }                  畫面正中間淡入一張圖（不蓋住整個畫面），對話照常往下；{ pic: null } 拿掉；劇情結束也會拿掉
  *   { media: "images/cg/xx.jpg" 或 ".mp4" }   插入圖片／影片（CG）：蓋住整個畫面，對話框先收起來
  *     next: "auto" = 影片播完（圖片 3 秒後）自動接下一句；不寫 = 停在畫面上，點一下才繼續；sound: true = 播影片本身的聲音
  *   { puzzle: { type, q, answer, … }, fail: "標記" }   謎題（格式寫在 js/engine/kit.js 最上面）：解開才往下；
@@ -306,7 +305,6 @@
       }
       if (s.endCall) { if (window.SOSHO_KAKAO_CALL && window.SOSHO_KAKAO_CALL.drop) window.SOSHO_KAKAO_CALL.drop(); continue; }
       if (s.intro) { if (introVideo(s.intro)) return; continue; }
-      if ('pic' in s) { showPic(s.pic); continue; }
       if (s.media) { if (showMedia(s)) return; continue; }
       if (s.puzzle && !cur.replay) { if (showPuzzle(s)) return; continue; }
       if (s.card) { if (showCard(s.card)) return; continue; }
@@ -380,18 +378,6 @@
   }
   /* 插入圖片／影片（{ media }）：對話框收起來，圖片或影片蓋住整個畫面
    *   影片：播完停在最後一格；圖片：馬上可以點。點一下（或 next: "auto" 自動）淡出，接下一句。快轉中直接跳過 */
-  function showPic(src) {
-    var old = cur.el.querySelector('.vn-pic');
-    if (old) { old.style.opacity = 0; setTimeout(function () { old.remove(); }, 500); }
-    if (!src) return;
-    var w = document.createElement('div'), box = cur.el.querySelector('#vn-box');
-    w.className = 'vn-pic';
-    w.style.cssText = 'position:absolute;inset:0 0 30%;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .8s';
-    w.innerHTML = '<img alt="" style="max-width:62%;max-height:70%;object-fit:contain">';
-    w.firstChild.src = src;
-    if (box) cur.el.insertBefore(w, box); else cur.el.appendChild(w);
-    void w.offsetWidth; w.style.opacity = 1;
-  }
   function showMedia(s) {
     if (mode === 'skip') return false;
     var src = s.media, isV = /\.(mp4|mov|webm|m4v)$/i.test(src), auto = s.next === 'auto';
