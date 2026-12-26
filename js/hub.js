@@ -105,7 +105,9 @@
     }).join('') + '</div>', 'hub-menu');
     w.addEventListener('click', function (e) { var b = e.target.closest('[data-hub-mi]'); if (!b) return; w.remove(); act(its[+b.dataset.hubMi]); });
   }
-  function formAlert(x) { return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot); }
+  // hub.actDot: true = 「播劇情」按鈕有還沒看過的劇情、「打開地圖」地圖上有紅點 → 按鈕也出現小紅點（型態轉換只看播劇情）
+  function actDot(a, other) { if (!H().actDot || !a) return false; if (a.do === 'scene') return actScenes(a).length > 0; if (a.do === 'map' && !other) return mapPlaces().some(placeNew); return false; }
+  function formAlert(x) { return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot) || (x.acts || []).some(function (a) { return actDot(a, true); }); }
   function wishKey(x, i) { return 'wish_' + (x.id || ('w' + (H().wishes || []).indexOf(x))); }
   function wishAnswered() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i))) n++; }); return n; }
   function wishRight() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i) + '_ok')) n++; }); return n; }
@@ -214,7 +216,7 @@
         (say ? '<div class="hub-say">' + esc(say) + '</div>' : '') + '</div>' +
       '<div class="hub-acts">' +
         (f.acts || []).map(function (a, i) {
-          return '<button type="button" class="hub-btn" data-hub-act="' + i + '"><b>' + esc(a.label || '') + '</b>' + (a.sub && hints() ? '<small>' + esc(a.sub) + '</small>' : '') + (wishDot(a) ? '<i class="hub-dot"></i>' : '') + '</button>';
+          return '<button type="button" class="hub-btn" data-hub-act="' + i + '"><b>' + esc(a.label || '') + '</b>' + (a.sub && hints() ? '<small>' + esc(a.sub) + '</small>' : '') + (wishDot(a) || actDot(a) ? '<i class="hub-dot"></i>' : '') + '</button>';
         }).join('') +
         (forms().length > 1 ? '<button type="button" class="hub-btn hub-sw" data-hub="change"><b>' + esc(t.change) + '</b>' +
           (hints() ? '<small>' + esc(t.changeSub || forms().map(function (x) { return x.name; }).join('・')) + '</small>' : '') + (alertOther ? '<i class="hub-dot"></i>' : '') + '</button>' : '') +
@@ -495,6 +497,13 @@
         (list.length ? '<div class="hub-cg hub-scroll">' + list.map(function (c, i) {
           var open = !!cs[c.id];
           return '<button type="button" class="hub-cg-t"' + (open ? ' data-hub-cg="' + i + '"' : ' disabled') + '>' + (open ? '<img src="' + esc(c.thumb || c.image || '') + '" alt="" loading="lazy">' : '<span>' + esc(lk) + '</span>') + '<b>' + esc(open ? c.title || '' : lk) + '</b></button>';
+        }).join('') + '</div>' : '<p class="hub-none">' + esc(t.collectNone) + '</p>');
+    } else if (k === 'gallery' && window.ENDING && H().endingGrid && C) {   // hub.endingGrid: true = 結局圖鑑跟 CG 圖鑑一樣排成圖卡（用結局的 cg；沒有 cg 的結局不列）
+      var eAll = window.ENDING.list(), eg = window.ENDING.gallery().endings || {}, cl = C.cgList(), eIds = Object.keys(eAll).filter(function (id) { return eAll[id].cg; });
+      html = '<h3>' + esc(t.gallery) + '</h3><p class="hub-h">' + eIds.filter(function (id) { return eg[id]; }).length + ' / ' + eIds.length + '</p>' +
+        (eIds.length ? '<div class="hub-cg hub-scroll">' + eIds.map(function (id) {
+          var en = eAll[id], open = !!eg[id], ci = -1; cl.forEach(function (c, i) { if (c.id === en.cg) ci = i; }); var c = cl[ci] || {};
+          return '<button type="button" class="hub-cg-t"' + (open && ci >= 0 ? ' data-hub-cg="' + ci + '"' : ' disabled') + '>' + (open ? '<img src="' + esc(c.thumb || c.image || '') + '" alt="" loading="lazy">' : '<span>' + esc(lk) + '</span>') + '<b>' + esc(open ? en.title || id : lk) + '</b></button>';
         }).join('') + '</div>' : '<p class="hub-none">' + esc(t.collectNone) + '</p>');
     } else if (k === 'gallery' && window.ENDING) {
       var all = window.ENDING.list(), gg = window.ENDING.gallery(), mains = '', eps = '';

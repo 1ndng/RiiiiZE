@@ -1067,6 +1067,9 @@
     cgSeen: function () {
       var c = load(CG_KEY, {}) || {}, seenS = this.seenScenes(), sc = D().scenes || {};
       Object.keys(seenS).forEach(function (id) { (sc[id] || []).forEach(function (st) { if (st && st.intro) c['intro_' + st.intro] = 1; }); });
+      // cg 裡寫 allCG: true = 其他 CG 全部看過才打開（全收集特別 CG）
+      var L = D().cg || [], rest = L.filter(function (x) { return x && !x.allCG; });
+      if (rest.length && rest.every(function (x) { return c[x.id]; })) L.forEach(function (x) { if (x && x.allCG) c[x.id] = 1; });
       return c;
     },
     markCG: markCG,
