@@ -135,7 +135,7 @@
     var g = G() && G().date ? G().date() : new Date(), date = g.getFullYear() + '年' + (g.getMonth() + 1) + '月' + g.getDate() + '日';
     var c = G() && G().clock ? G().clock() : new Date(), hh = c.getHours(), tm = (hh < 12 ? T().am : T().pm) + ' ' + (hh % 12 || 12) + ':' + String(c.getMinutes()).padStart(2, '0');
     var n = st.created.filter(function (y) { return y.id === id; })[0];
-    if (!n || st.deleted[id]) { st.created = st.created.filter(function (y) { return y.id !== id; }); delete st.deleted[id]; delete st.edits[id]; n = { id: id, text: title, date: date, time: tm, ts: t }; st.created.push(n); }
+    if (!n || st.deleted[id]) { st.created = st.created.filter(function (y) { return y.id !== id; }); delete st.deleted[id]; delete st.edits[id]; n = { id: id, text: title, date: date, time: tm, ts: t, game: true }; st.created.push(n); }   // game = 遊戲寫的（notes.rich 時照 iPhone 顯示）
     var e = st.edits[id] || n; e.text = (e.text || '') + add; e.ts = t; e.date = date; e.time = tm; n.ts = t;
     S().save(K, st);
   }
