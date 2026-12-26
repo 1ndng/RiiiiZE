@@ -37,12 +37,12 @@
     (function next() { if (k >= ids.length) { done(); return; } window.STORY.play(ids[k++], next); })();
   }
 
-  var running = false;
+  var running = false, curMusic = null;   // music: "game.music 的名字" = 結局畫面放這首（只有 music.all 的遊戲用得到；沒寫 = 照原本）
   // done = 按「繼續」之後要做的事（讓這一天接著跑下去）
   function run(id, done) {
     var en = E()[id];
     if (!en || running) { done && done(); return; }
-    running = true;
+    running = true; curMusic = en.music || null;
     if (S()) S().setFlag('ending_' + id);
     unlock('endings', id);
     // 後日談：條件現在就決定（播的過程中數值變了也不影響）
@@ -258,6 +258,7 @@
     shareCard: shareCard,
     run: run,
     running: function () { return running; },
+    music: function () { return running ? curMusic : null; },
     gallery: load,
     list: function () { return E(); }
   };

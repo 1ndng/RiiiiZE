@@ -71,6 +71,9 @@
     if (window.STORY && window.STORY.music && window.STORY.music() === 'none') return null;
     // hub.phoneMusic: false = 從主畫面「查看手機」進去手機時不放音樂
     if (((window.SITE_DATA || {}).hub || {}).phoneMusic === false && document.querySelector('.hub-back')) return null;
+    // music.all 的遊戲：劇情指定的音樂（{ music: "名字" }）和結局的 music 還是優先
+    if (cfg().all) { var St0 = window.STORY, E0 = window.ENDING, m0 = St0 && St0.music && St0.music(); if (m0 && cfg()[m0]) return m0;
+      var e0 = E0 && E0.music && E0.music(); if (e0 && cfg()[e0]) return e0; }
     // music.all：整個遊戲（標題頁開始、所有場景）都放同一首；鬧鐘、來電、介紹影片照舊
     if (cfg().all && !document.querySelector('.alarm:not(.sleeping), #kc.ringing, .vn-intro')) return 'all';
     if (document.querySelector('.title-scr, .vn-name')) return 'title';
