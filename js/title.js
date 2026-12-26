@@ -26,7 +26,8 @@
       btnStart: '開始', btnCont: '繼續', btnLoad: '讀取', btnLang: '語言', btnSound: '音效', on: '開', off: '關',
       loading: '讀取中', langTitle: '語言', tw: '繁體中文', cn: '简体中文',
       autoSave: '自動存檔', loopSave: '循環前的存檔', slot: '存檔 {n}', noSaves: '還沒有存檔',
-      restartTitle: '要從頭開始嗎？', restartText: '目前的進度會清除，回到第 1 天。\n存檔會保留。', ok: '從頭開始', cancel: '取消'
+      restartTitle: '要從頭開始嗎？', restartText: '目前的進度會清除，回到第 1 天。\n存檔會保留。', ok: '從頭開始', cancel: '取消',
+      endAskTitle: '要重新開始嗎？', endAskText: '你已經看過結局了。\n重新開始：從頭玩起，CG 圖鑑和結局紀錄會保留。\n繼續遊玩：回到剛才的進度。', endRestart: '重新開始', endCont: '繼續遊玩'
     };
     Object.keys(t).forEach(function (k) { d[k] = t[k]; });
     return d;
@@ -198,6 +199,15 @@
         '<div class="title-btns"><button type="button" data-t="restart-ok">' + esc(t.ok) + '</button>' +
         '<button type="button" class="quiet" data-t="back">' + esc(t.cancel) + '</button></div></div>');
     }
+    /* title.endAsk: true = 這一輪看過結局（after: "title"）後按「繼續」→ 先問要重新開始還是繼續遊玩
+     *   重新開始 = 清掉這一輪的進度（跟「從頭開始」一樣；CG 圖鑑、結局紀錄、存檔不在裡面，會留著）；新的一輪沒看到結局前不會再問 */
+    function endAsk() {
+      panel('<div class="title-panel"><b>' + esc(t.endAskTitle) + '</b><p>' + esc(t.endAskText).replace(/\n/g, '<br>') + '</p>' +
+        '<div class="title-btns"><button type="button" data-t="restart-ok">' + esc(t.endRestart) + '</button>' +
+        '<button type="button" data-t="go-on">' + esc(t.endCont) + '</button>' +
+        '<button type="button" class="quiet" data-t="back">' + esc(t.cancel) + '</button></div></div>');
+    }
+    function roundEnded() { try { return !!localStorage.getItem('riiiize-roundend'); } catch (e) { return false; } }
     function close() {
       el.classList.remove('show');
       phone.classList.remove('story-full');
@@ -209,7 +219,8 @@
       if (!b) return;
       var a = b.getAttribute('data-t'), slot = b.getAttribute('data-slot');
       if (slot) { skipNext(); G().load(slot === 'auto' || slot === 'loop' ? slot : +slot); return; }
-      if (a === 'go') close();
+      if (a === 'go' && D().title && D().title.endAsk && roundEnded() && hasProgress()) endAsk();
+      else if (a === 'go' || a === 'go-on') close();
       else if (a === 'load') loadList();
       else if (a === 'back') main();
       else if (a === 'restart') confirmRestart();

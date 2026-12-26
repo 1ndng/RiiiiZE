@@ -106,6 +106,7 @@
       // after: "loop" = 時間循環：存一個檔，回到 9/1 重新過這一年（js/game.js 的 newLoop）
       if (en.after === 'loop') { running = false; window.GAME.newLoop(); return; }
       if (en.after === 'title' && window.TITLE) {   // 回到標題頁；按「繼續」回到主畫面，遊戲照常可以玩（不鎖住）
+        try { localStorage.setItem('riiiize-roundend', '1'); } catch (e) {}   // 這一輪看過結局了（title.endAsk 用；重新開始時跟著清掉）
         if (S()) S().setDarkStatus(false);
         running = false;
         if (window.HUB && window.HUB.on && window.HUB.on()) window.HUB.hide();
