@@ -25,7 +25,7 @@
 .mg-tip { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 16px; padding: 10px 16px; font-size: 13px; line-height: 1.6; text-align: center; white-space: nowrap; }
 .mg-tip[hidden], .mg-big[hidden] { display: none; }
 .mg-help { top: 46%; white-space: normal; width: calc(100% - 48px); max-width: 360px; }
-.mg-help b { display: block; font-weight: 600; margin-bottom: 2px; } .mg-help span { display: block; white-space: pre-line; }
+.mg-help > b { display: block; font-weight: 600; margin-bottom: 2px; } .mg-help > span { display: block; white-space: pre-line; }
 .mg-top { top: calc(80px + env(safe-area-inset-top, 0px)); font-size: 12px; }
 .mg-foot { position: static; transform: none; flex: 1; }
 .mg-ok { color: #3aa889; } .mg-bad { color: #ff8fc0; }

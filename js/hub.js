@@ -56,7 +56,8 @@
   }
   function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
   function forms() { return H().forms || []; }
-  function form() { var id = load().form, f = forms(); return f.filter(function (x) { return x.id === id; })[0] || f[0]; }
+  var asForm = null;   // formAlert 用：暫時當作是這個型態（看那個型態的地圖有沒有紅點）
+  function form() { if (asForm) return asForm; var id = load().form, f = forms(); return f.filter(function (x) { return x.id === id; })[0] || f[0]; }
   function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
   function sayOf(f) {
     var s = f.say;
@@ -107,7 +108,9 @@
   }
   // hub.actDot: true = 「播劇情」按鈕有還沒看過的劇情、「打開地圖」地圖上有紅點 → 按鈕也出現小紅點（型態轉換只看播劇情）
   function actDot(a, other) { if (!H().actDot || !a) return false; if (a.do === 'scene') return actScenes(a).length > 0; if (a.do === 'map' && !other) return mapPlaces().some(placeNew); return false; }
-  function formAlert(x) { return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot) || (x.acts || []).some(function (a) { return actDot(a, true); }); }
+  // hub.formMapDot: true = 別的型態「打開地圖」有紅點（那個型態的小插曲、劇情）→ 型態轉換、選型態的方塊也出現紅點
+  function formMapNew(x) { if (!H().formMapDot || !(x.acts || []).some(function (a) { return a && a.do === 'map'; })) return false; asForm = x; try { return mapPlaces().some(placeNew); } finally { asForm = null; } }
+  function formAlert(x) { return (x.alert != null && ok(x.alert)) || (x.acts || []).some(wishDot) || (x.acts || []).some(function (a) { return actDot(a, true); }) || formMapNew(x); }
   function wishKey(x, i) { return 'wish_' + (x.id || ('w' + (H().wishes || []).indexOf(x))); }
   function wishAnswered() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i))) n++; }); return n; }
   function wishRight() { var n = 0; (H().wishes || []).forEach(function (x, i) { if (S() && S().hasFlag(wishKey(x, i) + '_ok')) n++; }); return n; }
@@ -681,6 +684,7 @@
       // sheetBelow: true = 地點說明框固定放在地圖下面（地圖變矮、不會擋到地點）；sheetH: 說明框最小高度（px，讓地圖大小不跳）；pick: 還沒選地點時框裡的字
       (M.sheetBelow ? '<div class="hub-map-sheet" style="position:relative;left:auto;right:auto;bottom:auto;flex:none;display:flex;flex-direction:column;margin-top:10px;min-height:' + (+M.sheetH || 0) + 'px;box-sizing:border-box"></div>' : ''), 'hub-tall hub-mappop');
     SFX('map');
+    if (!o) w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('[data-hub-x]')) setTimeout(render, 0); });   // 關掉地圖 → 主畫面按鈕的紅點重新算
     var sheet = w.querySelector('.hub-map-sheet'), toast = w.querySelector('.hub-map-toast'), dog = w.querySelector('.hub-map-me'), cur = null;
     function idle() { if (M.sheetBelow) { sheet.hidden = false; sheet.innerHTML = '<p>' + esc(M.pick || '') + '</p>'; } }
     idle();
