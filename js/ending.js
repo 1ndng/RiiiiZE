@@ -73,6 +73,7 @@
       var fade = document.createElement('div');
       fade.style.cssText = 'position:absolute;inset:0;z-index:48;background:#000;opacity:0;transition:opacity .9s';
       document.getElementById('phone').appendChild(fade);
+      document.getElementById('phone').classList.add('end-nobar');   // 全螢幕 CG 結局：上面不顯示手機狀態列
       void fade.offsetWidth; fade.style.opacity = 1;
       setTimeout(function () {
         document.getElementById('phone').appendChild(el);
@@ -103,6 +104,7 @@
     function close() {
       if (el.dataset.closing) return;
       el.dataset.closing = 1;
+      document.getElementById('phone').classList.remove('end-nobar');
       // after: "loop" = 時間循環：存一個檔，回到 9/1 重新過這一年（js/game.js 的 newLoop）
       if (en.after === 'loop') { running = false; window.GAME.newLoop(); return; }
       if (en.after === 'title' && window.TITLE) {   // 回到標題頁；按「繼續」回到主畫面，遊戲照常可以玩（不鎖住）
