@@ -366,20 +366,22 @@
           var id = cl[got], info = (D().cg || []).filter(function (c) { return c && c.id === id; })[0] || { id: id };
           b.cg = got + 1;
           if (window.STORY && window.STORY.markCG) window.STORY.markCG(id);
-          cgHtml = (info.image ? '<img class="mg-cg" src="' + esc(info.image) + '" alt="" style="display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:10px;margin:6px 0">' : '') +
-            '<p>' + esc(fmt(T('cgGotLine'), { title: info.title || '', n: got + 1, max: cl.length })) + '</p>';
+          cgHtml = '<h3>' + esc(T('win')) + '</h3>' + (info.image ? '<img class="mg-cg" src="' + esc(info.image) + '" alt="" style="display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:10px;margin:6px 0">' : '') +
+            '<div class="hub-tk hub-card-lines"><p>' + esc(fmt(T('cgGotLine'), { title: info.title || '', n: got + 1, max: cl.length })) + '</p></div><button type="button" class="hub-card-ok" data-mg-ok>' + esc(T('gotOk')) + '</button>';
         }
         setBag('hide', b);
       }
       SFX(win ? 'win' : 'caught');
       setTimeout(function () {
         var lines = TL(win ? 'winLines' : 'caughtLines').map(function (l) { return '<p>' + esc(fmt(l, { me: meName() })) + '</p>'; }).join('');
-        var w = card(L, '<h3>' + esc(T(win ? 'win' : 'caught')) + '</h3><div class="hub-tk hub-card-lines">' + lines + cgHtml + '</div>' +
+        var w = card(L, '<h3>' + esc(T(win ? 'win' : 'caught')) + '</h3><div class="hub-tk hub-card-lines">' + lines + '</div>' +
           '<div class="mg-two"><button type="button" class="hub-card-ok" data-mg-x="again">' + esc(T('again')) + '</button><button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('toMap')) + '</button></div>');
         w.addEventListener('click', function (e) {
           var k = e.target.closest('[data-mg-x]'); if (!k) return;
           L.remove(); if (k.dataset.mgX === 'again') hide(o); else if (o.back) o.back(true);   // true = 玩完了（地圖可以換地方）
         });
+        // 拿到 CG：另外跳出「★ 跟蹤成功 ★／圖／1/3／OK」，按 OK 再看到原本的成功卡片
+        if (cgHtml) { var cw = card(L, cgHtml); cw.addEventListener('click', function (e) { if (e.target.closest('[data-mg-ok]')) cw.remove(); }); }
       }, 500);
     }
   }

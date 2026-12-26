@@ -464,7 +464,8 @@
     if (!c || !c.image) return;
     var v = document.createElement('div');
     v.className = 'vn-card-photo hub-cgview';
-    v.innerHTML = '<div class="vn-card-box vn-card-pic"><img src="' + esc(c.image) + '" alt=""></div>';
+    v.innerHTML = '<div class="vn-card-box vn-card-pic"><img src="' + esc(c.image) + '" alt=""></div>' +
+      (c.text ? '<p class="hub-cgtext" style="margin:12px 18px 0;color:#fff;text-align:center;line-height:1.6;text-shadow:0 1px 4px rgba(0,0,0,.6)">' + esc(c.text) + '</p>' : '');   // CG 的 text：圖下面的一句話（沒寫 = 不顯示）
     v.addEventListener('click', function (e) { e.stopPropagation(); v.remove(); });
     phone().appendChild(v);
   }
