@@ -30,7 +30,7 @@
     runTitle: '★ {place} ★', runHelp: '點擊「跳起」或「蹲下」避開障礙物，並收集星星。撞到就結束。',
     jump: '跳起', jumpSub: '', duck: '蹲下', duckSub: '', newBest: '新紀錄！',
     runEnd: '★ GAME OVER ★', runLine: '跑了 {n} m（最高紀錄 {best} m）', runStat: '與將太郎的親近值 +1', runStatSub: '{n}/{max}',
-    runCg: '將太郎寫真照一張', runCgSub: '還有 {n} 張', cgGotTitle: '★ 獲得寫真照 ★', cgGotLine: '{title}（{n}/{max}）', runAll: '獎勵已兌換完畢。',
+    runCg: '將太郎寫真照一張', runCgSub: '還有 {n} 張', cgGotTitle: '★ 獲得寫真照 ★', cgGotLine: '{n}/{max}', runAll: '獎勵已兌換完畢。',
     hideTitle: '★ 跟蹤大作戰 ★', hideHelp: '按住按鈕即可跟著他走，放開自動躲到最近的建築後方\n小心別被將太郎發現！',
     hideSheet: '將太郎好像在這裡⋯⋯要跟蹤他嗎？', hideGo: '偷偷跟蹤他',
     walk: '跟著他走', walkSub: '', seen: '疑心', home: '路程', hidden: '',
