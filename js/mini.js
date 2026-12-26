@@ -2,7 +2,7 @@
  *   hub.mini: {
  *     run:   { form: "dog",   bg: "沒有地點背景時用的圖", cost: 30, max: 3, stat: { kind: "vars", id: "close", label: "將太郎親近值" }, cgCost: 50, cgs: ["CG 圖鑑的 id", ...] = 依序換的 CG },
  *            // 狗型態賽跑：地圖點沒有劇情的地點就玩（背景 = 地點的 bg）。點一下跳過長椅、點兩下跳過站牌、按住趴鑽過雲
- *     hide:  { form: "human", bg: "images/bg/street_eve.jpg", npc: "images/hub/m1-walk.png", npcTurn: "回頭時的圖（可省略）" },
+ *     hide:  { form: "human", bg: "images/bg/street_eve.jpg", npc: "images/hub/m1-walk.png", npcTurn: "回頭時的圖（可省略）", cgs: ["CG 圖鑑的 id", ...] = 跟蹤成功依序拿到的 CG },
  *            // 人類型態不要被發現：一樣從地圖進（沒有劇情的地點）；按住往前走，放開躲到大樓後面
  *     catch: { bg: "images/bg/heaven.png", cost: 20, max: 3 },
  *            // 接住祈願：傾聽祈願沒有祈願時，「沒有人在祈禱」下面出現按鈕（label = 按鈕字）；換「好感度／親密值 +1」（看 hub.people 每個人的 stats）
@@ -357,11 +357,24 @@
     });
     function end(win) {
       if (g.over) return; g.over = true;
-      if (win) { var b = bag('hide'); b.wins = (b.wins || 0) + 1; setBag('hide', b); }
+      var cgHtml = '';
+      if (win) {
+        var b = bag('hide'); b.wins = (b.wins || 0) + 1;
+        // cgs: ["CG 圖鑑裡的 id", ...] = 跟蹤成功時依序拿到的 CG；沒寫 = 沒有
+        var cl = [].concat(cfg.cgs || []), got = b.cg || 0;
+        if (got < cl.length) {
+          var id = cl[got], info = (D().cg || []).filter(function (c) { return c && c.id === id; })[0] || { id: id };
+          b.cg = got + 1;
+          if (window.STORY && window.STORY.markCG) window.STORY.markCG(id);
+          cgHtml = (info.image ? '<img class="mg-cg" src="' + esc(info.image) + '" alt="" style="display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:10px;margin:6px 0">' : '') +
+            '<p>' + esc(fmt(T('cgGotLine'), { title: info.title || '', n: got + 1, max: cl.length })) + '</p>';
+        }
+        setBag('hide', b);
+      }
       SFX(win ? 'win' : 'caught');
       setTimeout(function () {
         var lines = TL(win ? 'winLines' : 'caughtLines').map(function (l) { return '<p>' + esc(fmt(l, { me: meName() })) + '</p>'; }).join('');
-        var w = card(L, '<h3>' + esc(T(win ? 'win' : 'caught')) + '</h3><div class="hub-tk hub-card-lines">' + lines + '</div>' +
+        var w = card(L, '<h3>' + esc(T(win ? 'win' : 'caught')) + '</h3><div class="hub-tk hub-card-lines">' + lines + cgHtml + '</div>' +
           '<div class="mg-two"><button type="button" class="hub-card-ok" data-mg-x="again">' + esc(T('again')) + '</button><button type="button" class="hub-card-ok" data-mg-x="back">' + esc(T('toMap')) + '</button></div>');
         w.addEventListener('click', function (e) {
           var k = e.target.closest('[data-mg-x]'); if (!k) return;
