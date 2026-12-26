@@ -162,6 +162,7 @@
   // 看過的劇情（給「劇情回想」用）：記在 riiiizeReplay，重新開始、時間循環都不會清掉
   var REPLAY_KEY = 'riiiizeReplay';   // 不能叫 RKEY：下面「劇情中存檔」也有一個 RKEY，會蓋掉這個
   function remembered() { try { return JSON.parse(localStorage.getItem(REPLAY_KEY)) || {}; } catch (e) { return {}; } }
+  function rememberAt(k) { var r = remembered(); r[k] = Date.now(); try { localStorage.setItem(REPLAY_KEY, JSON.stringify(r)); } catch (e) {} }   // 標記：記最後一次經過的時間（回想時可以挑最近看過的版本）
   function remember(id) { var r = remembered(); if (r[id]) return; r[id] = 1; try { localStorage.setItem(REPLAY_KEY, JSON.stringify(r)); } catch (e) {} }
   // 兩段劇情之間至少隔 storyGap 毫秒（data.js，預設 2000）：上一段結束到下一段開始
   var lastEnd = 0, waitingPlay = false;
@@ -255,7 +256,7 @@
       if (s.wishIs && s.wishIs !== cur.wishKind) continue;   // 許願之後：wishIs: "aff" / "pair" = 只在選了那種願望時播
       if (s.end) break;
       if (s.ending) { if (!cur.replay) cur.ending = s.ending; break; }   // 進入結局（js/ending.js）；回想時只停下來
-      if (s.label != null && s.text == null) { if (!cur.replay && !resumed) remember(cur.id + '#' + s.label); continue; }   // 經過的標記也記起來（劇情回想可以只列一段：hub.replayList）
+      if (s.label != null && s.text == null) { if (!cur.replay && !resumed) rememberAt(cur.id + '#' + s.label); continue; }   // 經過的標記也記起來（劇情回想可以只列一段：hub.replayList）
       // 劇情中換音樂：{ music: "anotherlife" }（data.js 的 game.music 裡的名字）；{ music: null } = 換回原本的背景音樂（劇情結束也會自動換回）
       if ('music' in s) { cur.music = s.music; if (s.text == null && !s.choices && !s.bg && !s.wait) continue; }
       // 劇情中畫面中間淡入一張圖（{ figure: "圖", figureGlow: true = 用主畫面型態圖的描邊效果 }；{ figure: null } = 淡出）

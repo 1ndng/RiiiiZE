@@ -505,7 +505,9 @@
     var RL = H().replayList;
     if (k === 'replay' && RL && RL.length) {
       var rkey = function (it) { return it.seen || (it.parts && it.parts[0] && it.parts[0][0] ? it.scene + '#' + it.parts[0][0] : it.scene); };
-      var rseen = function (it) { return [].concat(rkey(it)).some(function (x) { return seenS[x]; }); };   // seen 可以寫好幾個（任一個看過就打開）
+      // variants: [{ seen: "scene#標記", parts }] = 同一項有好幾個版本：回想播最近一次看過的那個
+      var pickV = function (it) { var best = null; (it.variants || []).forEach(function (v) { var at = +seenS[v.seen] || 0; if (at && (!best || at > best.at)) best = { at: at, v: v }; }); return best && best.v; };
+      var rseen = function (it) { return it.variants ? !!pickV(it) : [].concat(rkey(it)).some(function (x) { return seenS[x]; }); };   // seen 可以寫好幾個（任一個看過就打開）
       html = '<h3>' + esc(t.replay) + '</h3><p class="hub-h">' + RL.filter(rseen).length + ' / ' + RL.length + '</p><div class="hub-list hub-scroll">' + RL.map(function (it, i) {
         var open = rseen(it);
         return row('data-hub-rl="' + i + '"', esc(open ? it.title : lk), open ? '›' : '', !open);
@@ -553,7 +555,7 @@
       var b;
       if (e.target.closest('[data-hub-pback]')) { w.remove(); if (back === 'replay') openCollect('replay'); else openSettings(); return; }
       if ((b = e.target.closest('[data-hub-rl]')) && window.STORY) {
-        var it = RL[+b.dataset.hubRl]; w.remove(); hide();
+        var it = RL[+b.dataset.hubRl], pv = it.variants && pickV(it); if (pv) it = { scene: it.scene, parts: pv.parts, bg: it.bg }; w.remove(); hide();
         var back2 = function () { show(); openCollect(k); };
         if (it.parts && window.STORY.replayPart) window.STORY.replayPart(it.scene, it.parts, back2, it.bg || ''); else window.STORY.replay(it.scene, back2, it.bg || '');
         return;
