@@ -703,6 +703,7 @@
           if (o) { host.remove(); if (o.done) o.done(p.id); return; }
           if (mk2) { w.remove(); window.MINI.start(mk2, { bg: p.bg, place: p.name, back: function (played) { if (played && ((H().mini || {})[mk2] || {}).onePlace) miniAt(mk2, true); if (played && +((H().mini || {})[mk2] || {}).sceneSlots) rollAt(mk2, true); openMap(); } }); return; }   // played = 玩完（不是中途離開）
           var rs2 = !sc && rollStory(p, o);
+          if (rs2 && ((H().mini || {})[rs2.k] || {}).storyCard) { w.remove(); render(); storyCard(rs2.sc.id, function () { rollAt(rs2.k, true); openMap(); }); return; }   // mini.跑跑.storyCard: true = 地點小插曲用置中方塊顯示（不換背景、不用對話框）
           if (rs2) { fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(rs2.sc.id, function () { show(); rollAt(rs2.k, true); openMap(); }); }); return; }
           if (sc) { if (p.card) { var s4 = load(); s4.cardSeen = s4.cardSeen || {}; s4.cardSeen[p.id] = 1; store(s4); } fade(function () { w.remove(); hide(); if (window.STORY) window.STORY.play(sc.id, function () { show(); if (againIf()) return; if (sc.thenCard && p.card) popCard(p.card, function () {}); else if (!sc.toHub) openMap(); }); }); return; }   // scenes 裡寫 toHub: true = 劇情結束回主畫面（不再打開地圖）；thenCard: true = 劇情結束跳出這個地點的 card（按 OK 回主畫面）
           if (hasCard(p)) { var s3 = load(); s3.cardSeen = s3.cardSeen || {}; s3.cardSeen[p.id] = 1; store(s3); w.remove(); render(); popCard(p.card, function () { if (p.cardBack === 'map') openMap(); }); return; }   // cardBack: "map" = 按 OK 後回到地圖   // 地點寫 card: { title, lines } = 沒有劇情時跳出說明方塊（按 OK 回主畫面）
@@ -751,6 +752,19 @@
       if (x.card) { popCard(x.card, function () { render(); }); return; }
       render();
     });
+  }
+  // 劇情用置中方塊顯示：只取有 text 的句子，effects／flag／cg 照樣生效，看完記成看過
+  function storyCard(id, next) {
+    var steps = (D().scenes || {})[id] || [], St = window.STORY, lines = [];
+    steps.forEach(function (st) {
+      if (!st) return;
+      if (st.text) lines.push(St && St.fill ? St.fill(st.text) : st.text);
+      if (st.effects && G() && G().apply) G().apply(st.effects);
+      if (st.flag) S().setFlag(st.flag);
+      if (st.cg && St && St.markCG) St.markCG(st.cg);
+    });
+    S().setFlag('scene_' + id);
+    popCard({ lines: lines }, next);
   }
   function popCard(c, next) {
     var w = pop((c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '<div class="hub-tk hub-card-lines">' + [].concat(c.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>' +
