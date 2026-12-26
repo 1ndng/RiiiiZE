@@ -86,7 +86,7 @@
    *     more: "還有 {n} 則祈願", noMore: true（不顯示還有幾則）, next: "繼續聽", end: "好",
  *     random: true（已開放的祈願隨機出現，不照順序）, buttons: true（人名、動作改成一顆一顆分開的按鈕）,
    *     guess: ["m1", …]（可以猜的人，沒寫 = 所有祈願裡出現的人），
-   *     goal: 3（猜對幾次＝完成；goalBy: "answered" = 改算回答了幾則，猜對猜錯都算）, doneFlag: "dog_open"（完成時記下的旗標）, doneCard: { title, lines, ok }（完成時跳出的方塊）,
+   *     goal: 3（猜對幾次＝完成；goalBy: "answered" = 改算回答了幾則，猜對猜錯都算）, doneFlag: "dog_open"（完成時記下的旗標）, doneCard: { title, lines, ok }（完成時跳出的方塊）, doneScene: "劇情 id"（按 OK 後接著播這段劇情，沒寫 = 不播）,
    *     memo: { title: "祈願筆記" }（聽完記在同一篇備忘錄；沒寫 = 不記）, dot: true（有沒聽過的祈願 → 按鈕、型態轉換出現小紅點） }
    *   wishes 的每一則：{ id, cast: "答案是誰", text: "祈願", if: 條件, hint: "猜完後的暗示句（不公布答案）",
    *     acts: [ { text: "行動", stat: "aff" 或 "pair", n: 1（祈願主人的好感度／親密值加幾）, effects: { … }（其他效果）, result: "結果" } ] }
@@ -170,7 +170,7 @@
           var left = wishes().length;
           function after() {
             if (done) { S().setFlag('wish_done'); if (g.doneFlag) S().setFlag(g.doneFlag); if (w) w.remove(); w = null;
-              popCard(g.doneCard || { title: '★', lines: [] }, function () { render(); if (left) next(1); }); SFX('power'); return; }
+              popCard(g.doneCard || { title: '★', lines: [] }, function () { if (g.doneScene && window.STORY && (D().scenes || {})[g.doneScene]) { window.STORY.play(g.doneScene, function () { render(); }); return; } render(); if (left) next(1); }); SFX('power'); return; }
             if (left) next(1); else { if (w) w.remove(); w = null; render(); }
           }
           if (!a.result) { after(); return; }
