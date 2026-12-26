@@ -7,6 +7,7 @@
  *   回到手機之後：after = "continue" → 照常過日子（日程、睡覺都還在）；"explore" → 只能探索 App，不再換天；"title" → 回到標題頁
  *   cg: "CG 圖鑑的 id" → 結局畫面放這張圖，並收進 CG 圖鑑（沒寫 = 沒有圖）
  *   full: true（要有 cg）→ 劇情結束後淡出淡入，CG 填滿全螢幕；過 2 秒才出現 text（沒寫 = 結局名稱）和「點一下」，沒有分享按鈕
+ *     titleTop: true（配 full）→ 那一句話改放畫面上方置中，左右有★、有方塊底（「點一下」留在下方）
  *   結局圖鑑（設定 → 結局圖鑑）：看過的結局、後日談會記住，「重新開始」也不會清掉（存在 riiiizeGallery）
  * ========================================================= */
 (function () {
@@ -66,8 +67,9 @@
       el.style.cssText = 'padding:0;background:#000;transition:opacity 1s';
       el.innerHTML = '<img src="' + esc(cgi.image) + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">' +
         '<div class="end-full-cap" style="position:absolute;left:0;right:0;bottom:0;padding:90px 28px 46px;background:linear-gradient(transparent,rgba(0,0,0,.72));opacity:0;transition:opacity 1s">' +
-          '<p style="margin:0 0 16px;font-size:18px;line-height:1.7;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)">' + esc(en.text || en.title || id) + '</p>' +
-          '<div class="end-tap" style="opacity:.8">' + esc(t.tap) + '</div></div>';
+          (en.titleTop ? '' : '<p style="margin:0 0 16px;font-size:18px;line-height:1.7;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)">' + esc(en.text || en.title || id) + '</p>') +
+          '<div class="end-tap" style="opacity:.8">' + esc(t.tap) + '</div></div>' +
+        (en.titleTop ? '<div class="end-full-cap end-full-top"><span class="end-full-star">★</span><b>' + esc(en.text || en.title || id) + '</b><span class="end-full-star">★</span></div>' : '');
       var fade = document.createElement('div');
       fade.style.cssText = 'position:absolute;inset:0;z-index:48;background:#000;opacity:0;transition:opacity .9s';
       document.getElementById('phone').appendChild(fade);
@@ -77,7 +79,7 @@
         void el.offsetWidth; el.classList.add('show');
         if (S()) S().setDarkStatus(true);
         setTimeout(function () { fade.remove(); }, 1100);
-        setTimeout(function () { el.querySelector('.end-full-cap').style.opacity = 1; el.dataset.ready = 1; }, 1000 + 2000);
+        setTimeout(function () { [].forEach.call(el.querySelectorAll('.end-full-cap'), function (c) { c.style.opacity = 1; }); el.dataset.ready = 1; }, 1000 + 2000);
       }, 950);
       el.addEventListener('click', function () { if (el.dataset.ready) close(); });
       return;
