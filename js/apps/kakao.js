@@ -778,6 +778,8 @@
       st.sent = st.sent || {};
       if (ev.unlessSent && st.sent[ev.unlessSent]) return;   // 某則即時訊息已經傳過就不傳
       st.sent[ev.id] = 1;
+      // kakao.dropOldChoices: true = 新的即時訊息傳來時，那個聊天室還沒回的回覆選項收掉（舊的訊息不能再回）
+      if (K().dropOldChoices) { st.usedChoices = st.usedChoices || {}; ((friend(ev.room) || {}).choices || []).forEach(function (c) { if (c.id && !(c.id in st.usedChoices) && ok(c.if)) st.usedChoices[c.id] = -1; }); }
       if (ev.flag) S().setFlag(ev.flag);   // 傳來時記錄旗標（例如讓下一組選項出現）
       var msg = { from: ev.from || 'them', time: ev.time || nowTime() };
       ['text', 'link', 'linkTitle', 'linkSite', 'image', 'video', 'voice', 'voiceLen', 'voiceText', 'clue', 'recalled'].forEach(function (k) { if (ev[k]) msg[k] = ev[k]; });   // recalled: true = 收回的訊息
