@@ -216,3 +216,11 @@ a.hub-row { color: inherit; text-decoration: none; box-sizing: border-box; }
 .hub-rb .hub-dot { top: 8%; left: 8%; right: auto; }
 .hub-pop .mg-sub .hub-dot { top: 15px; left: -20px; right: auto; }   /* 按鈕兩側是圖片邊框，left 從邊框內側算起 → 負數才會落在圓角 */
 .hub-done .hub-fail span { color: #c0697a; }
+
+/* hub.taskPlain：只有核心任務有框 */
+.hub-tasks-plain .hub-tk:not(.hub-tk-pin) { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0; padding: 0 6px; margin-top: 14px; }   /* !important：外觀設定（theme.js）的方格底也是 !important */
+.hub-tasks-plain .hub-tk-pin + .hub-tk { margin-top: 18px; }
+/* hub.map.shopBare：還沒選地點時，兌換按鈕直接放在地圖下面 */
+.hub-pop.hub-tall.hub-map-bare { height: auto; }
+.hub-map-bare .hub-map-sheet { min-height: 0 !important; padding: 0; background: none; border: 0; box-shadow: none; }
+.hub-map-bare .hub-map-sheet > p:empty { display: none; }

@@ -336,9 +336,9 @@
     if (tk) { var sn = st.seenTasks || (st.seenTask ? [st.seenTask] : []); shownTasks(tk).forEach(function (x) { if (sn.indexOf(x.id) < 0) sn.push(x.id); }); st.seenTasks = sn; st.seenTask = tk.id; store(st); render(); }
     pop('<h3>' + esc(t.task) + '</h3>' +
       pinned().map(function (x) { return '<div class="hub-tk hub-tk-pin"><small>' + esc(t.taskCore) + '</small><b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('') +
-      (tk ? [tk].concat(alsoTasks(tk)).map(function (x) { return '<div class="hub-tk"><small>' + esc(t.taskNow) + '</small><b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('')
+      (tk ? [tk].concat(alsoTasks(tk)).map(function (x, i) { return '<div class="hub-tk">' + (H().taskPlain && i ? '' : '<small>' + esc(t.taskNow) + '</small>') + '<b>' + esc(x.title) + '</b>' + (x.hint ? '<p>' + esc(t.hint + x.hint) + '</p>' : '') + '</div>'; }).join('')
           : '<p class="hub-none">' + esc(t.taskNone) + '</p>') +
-      (dn.length ? '<div class="hub-sec">' + esc(t.taskDone) + '</div><div class="hub-done">' + dn.map(function (x) { var no = x.fail != null && ok(x.fail); return '<div' + (no ? ' class="hub-fail"' : '') + '><span>' + (no ? '✗' : '✓') + '</span>' + esc(x.title) + '</div>'; }).join('') + '</div>' : ''));
+      (dn.length ? '<div class="hub-sec">' + esc(t.taskDone) + '</div><div class="hub-done">' + dn.map(function (x) { var no = x.fail != null && ok(x.fail); return '<div' + (no ? ' class="hub-fail"' : '') + '><span>' + (no ? '✗' : '✓') + '</span>' + esc(x.title) + '</div>'; }).join('') + '</div>' : ''), H().taskPlain ? 'hub-tasks-plain' : '');   // hub.taskPlain: true = 只有核心任務有框，當前任務不包框、「當前任務」只寫一次
   }
   /* ---- 人物（hub.people 有寫 = 資訊卡＋詳情頁；沒寫 = 簡單列表） ----
    *   people: { m1: { card: "圖", cardY: 26, cardZoom: 64, sec: "分組標題", title: "卡片上的名字",
@@ -744,7 +744,11 @@
     var sheet = w.querySelector('.hub-map-sheet'), toast = w.querySelector('.hub-map-toast'), dog = w.querySelector('.hub-map-me'), cur = null;
     // map.shopBtn: "兌換小舖" = 還沒選地點時，下面的框裡多一個按鈕，直接打開這個型態小遊戲的兌換（不用先玩）
     var shopOk = !o && M.shopBtn && window.MINI && window.MINI.canShop && window.MINI.canShop(form().id);
-    function idle() { if (M.sheetBelow) { sheet.hidden = false; sheet.innerHTML = '<p>' + esc(M.pick || '') + '</p>' + (shopOk ? '<button type="button" class="hub-map-go" data-hub-shop style="margin-top:auto">' + esc(M.shopBtn) + '</button>' : ''); } }
+    // map.shopBare: true = 還沒選地點時不顯示下面的框，兌換按鈕直接放在地圖下面、整個方塊變矮（地圖大小不變）
+    var mpop = w.querySelector('.hub-mappop'), mapEl = w.querySelector('.hub-map');
+    if (M.shopBare && M.sheetBelow && mapEl) { mapEl.style.height = mapEl.getBoundingClientRect().height + 'px'; mapEl.style.flex = 'none'; }
+    function bare(on) { if (M.shopBare && M.sheetBelow && mpop) mpop.classList.toggle('hub-map-bare', !!on); }
+    function idle() { bare(true); if (M.sheetBelow) { sheet.hidden = false; sheet.innerHTML = '<p>' + esc(M.pick || '') + '</p>' + (shopOk ? '<button type="button" class="hub-map-go" data-hub-shop style="margin-top:auto">' + esc(M.shopBtn) + '</button>' : ''); } }
     idle();
     w.addEventListener('click', function (e) {
       var b;
@@ -754,7 +758,7 @@
         [].forEach.call(w.querySelectorAll('.hub-pin'), function (x) { x.classList.toggle('on', x === b); });
         var mk = miniKind(cur, o), ms = mk ? window.MINI.sheet(mk) : null;   // 型態小遊戲（hub.mini）：沒有劇情的地點 → 這個型態的小遊戲
         sheet.innerHTML = '<b>' + esc(cur.name) + '</b>' + (cur.text ? '<p>' + esc(cur.text) + '</p>' : '') + (ms && String(ms.text || '').trim() ? '<p class="hub-map-mini">' + esc(ms.text) + '</p>' : '') + '<button type="button" class="hub-map-go" data-hub-go' + (M.sheetBelow ? ' style="margin-top:auto"' : '') + '>' + esc(ms ? ms.go : t.mapGo) + '</button>';
-        sheet.hidden = false; toast.hidden = true; return;
+        bare(false); sheet.hidden = false; toast.hidden = true; return;
       }
       if (e.target.closest('[data-hub-go]') && cur) {
         var p = cur, sc = placeScene(p), s2 = load();
