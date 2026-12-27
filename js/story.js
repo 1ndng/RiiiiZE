@@ -314,7 +314,7 @@
       if (s.tools != null) cur.el.classList.toggle('vn-notools', !s.tools);   // tools: false = 先藏起右上角的按鈕（自動、快轉…）；tools: true = 再出現
       if (s.bg != null) {
         // 劇情中途換場景：先漸黑（對話框收起來）→ 換背景 → 再漸亮，接著出現下一句（約 1 秒）
-        if (cur.said && s.bg !== cur.bg && cur.cutAt !== cur.i - 1) { cut(s.bg, cur.i - 1); return; }   // 劇情開頭（還沒有台詞）的背景直接換，不轉場
+        if (cur.said && (s.bg !== cur.bg || s.cut) && cur.cutAt !== cur.i - 1) { cut(s.bg, cur.i - 1); return; }   // cut: true = 同一張背景也轉場（例：一個接一個告白）   // 劇情開頭（還沒有台詞）的背景直接換，不轉場
         setBg(s.bg);
       }
       if (!resumed && !cur.replay && s.effects && window.GAME) window.GAME.apply(s.effects);
